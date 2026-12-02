@@ -1,5 +1,5 @@
 // G177 · ➕ En computador (≥ 900 px) el + del menú lateral quedaba con un RECUADRO al tocarlo (outline cuadrado del foco) y al pasar
-//   el mouse perdía el círculo (el hover del menú le ponía fondo gris). Ahora: círculo limpio siempre (normal, hover, foco; libre y Premium).
+//   el mouse perdía el círculo. Josué: dejarlo SIN fondo ni margen → en PC el + va solo, del color de la app, sin círculo ni recuadro (libre y Premium).
 //   FALLA con lo viejo. Uso: node g177.js [cm despega …]
 const fs = require('fs');
 const { abrir } = require('./h'); const { APPS, entrar, execSync } = require('./apps6');
@@ -24,8 +24,8 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
         await p.mouse.move(700, 400); await b.evaluate((x) => x.blur());
         if (modo === 'hover') await b.hover({ force: true }); if (modo === 'foco') { await p.keyboard.press('Tab'); await b.focus(); }
         await p.waitForTimeout(250);
-        const r = await b.evaluate((x) => { const s = getComputedStyle(x); return { fondo: s.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)/.test(s.backgroundColor), radio: s.borderTopLeftRadius, borde: s.outlineStyle === 'none' || parseFloat(s.outlineWidth) === 0, sombra: s.boxShadow }; });
-        ok(r.fondo && r.radio === '50%' && r.borde && r.sombra === 'none', nom + (prem ? ' Premium' : '') + ' · ' + modo + ': círculo limpio sin recuadro (' + JSON.stringify(r) + ')');
+        const r = await b.evaluate((x) => [x, ...x.querySelectorAll('*')].map((e) => { const s = getComputedStyle(e); return (s.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)/.test(s.backgroundColor) ? 'fondo ' : '') + (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 ? 'marco ' : '') + (s.boxShadow !== 'none' ? 'sombra ' : '') + (parseFloat(s.borderTopWidth) > 0 ? 'borde' : ''); }).filter(Boolean));
+        ok(!r.length, nom + (prem ? ' Premium' : '') + ' · ' + modo + ': + sin fondo, marco, sombra ni borde' + (r.length ? ' → ' + r.join(' | ') : ''));
       }
       await p.setViewportSize({ width: 384, height: 800 }); await p.waitForTimeout(800);
       ok(await b.isVisible(), nom + ' · 384 px: el + del celular sigue');

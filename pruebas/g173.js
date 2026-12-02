@@ -17,7 +17,7 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
       const r = await p.evaluate(() => { const b = document.querySelector('nav.cfx-barra>.cfx-mas'); if (!b) return null; const i = b.firstElementChild;
         return { prem: document.documentElement.classList.contains('cfx-premium'), boton: getComputedStyle(b).backgroundImage, ico: getComputedStyle(i).backgroundImage }; });
       ok(r && r.prem, w + ' px: hay + en el menú y la cuenta es Premium');
-      if (escritorio) ok(r && /gradient/.test(r.boton) && r.ico === 'none', '1280 px: círculo dorado SIN cuadrado adentro (' + (r && r.ico.slice(0, 30)) + ')');
+      if (escritorio) ok(r && !/gradient/.test(r.boton) && r.ico === 'none', '1280 px: + sin fondo ni cuadrado (G177)');
       else ok(r && /gradient/.test(r.ico), '384 px: el + del celular sigue dorado');
     }
   } catch (e) { ok(false, e.message); } finally { await t.cerrar(); }
