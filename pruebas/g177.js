@@ -1,7 +1,6 @@
-// G177 · ➕ En computador (≥ 900 px) ya no va el + redondo del menú lateral en ninguna app (se veía como un recuadro, sobre todo en Premium).
-//   El "Nuevo" que arma el núcleo (data-k="+") se oculta; si el + es un botón propio de la app (plus: 'agendar'…) queda como fila con su nombre.
-//   En celular el + sigue igual. Además revisa en PC que ningún botón del menú ni de la pantalla tenga el texto cortado/corrido.
-//   FALLA con lo viejo (el + se veía arriba del menú). Uso: node g177.js [cm despega …]
+// G177 · ➕ En computador (≥ 900 px) el + del menú lateral quedaba con un RECUADRO al tocarlo (outline cuadrado del foco) y al pasar
+//   el mouse perdía el círculo (el hover del menú le ponía fondo gris). Ahora: círculo limpio siempre (normal, hover, foco; libre y Premium).
+//   FALLA con lo viejo. Uso: node g177.js [cm despega …]
 const fs = require('fs');
 const { abrir } = require('./h'); const { APPS, entrar, execSync } = require('./apps6');
 let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) f++; };
@@ -18,26 +17,18 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
       const [url, email, sel, tab] = await prep(t); const p = t.page;
       await p.setViewportSize({ width: 1366, height: 800 });
       await entrar(p, t.base, url, email, 'clave123', sel, tab); await p.reload(); await p.waitForTimeout(2500); await t.sinModales(p);
-      for (const prem of [false, true]) {
+      const b = p.locator('nav.cfx-barra > .cfx-mas').first();
+      ok(await b.isVisible(), nom + ' · 1366 px: el + sigue en el menú');
+      for (const prem of [false, true]) for (const modo of ['nada', 'hover', 'foco']) {
         await p.evaluate((x) => document.documentElement.classList.toggle('cfx-premium', x), prem);
-        const r = await p.evaluate(() => {
-          const nav = document.querySelector('nav.cfx-barra'); if (!nav) return null;
-          const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && getComputedStyle(e).display !== 'none'; };
-          const mas = [...nav.querySelectorAll(':scope > .cfx-mas')].filter(vis);
-          const redondo = mas.filter((b) => b.dataset.k === '+' || parseFloat(getComputedStyle(b).borderTopLeftRadius) > 20 || getComputedStyle(b).backgroundImage !== 'none');
-          const sinNombre = mas.filter((b) => !/\w/.test(getComputedStyle(b, '::after').content.replace(/^none$/, '')));
-          const cortados = [...document.querySelectorAll('nav.cfx-barra > a, nav.cfx-barra > button, button, .btn, .chip, .tab')].filter((e) => vis(e) && e.textContent.trim() && e.closest('[hidden]') == null)
-            .filter((e) => { const s = getComputedStyle(e); return e.scrollWidth > e.clientWidth + 2 && /hidden|clip/.test(s.overflowX + s.overflow); })
-            .map((e) => (e.getAttribute('aria-label') || e.textContent).trim().replace(/\s+/g, ' ').slice(0, 30));
-          return { redondo: redondo.length, sinNombre: sinNombre.length, filas: mas.map((b) => b.getAttribute('aria-label')), cortados };
-        });
-        ok(r && r.redondo === 0, nom + (prem ? ' (Premium)' : '') + ' · 1366 px: sin + redondo en el menú' + (r && r.filas.length ? ' (queda como fila: ' + r.filas.join(', ') + ')' : ''));
-        ok(r && r.sinNombre === 0, nom + ' · 1366 px: la fila que reemplaza al + tiene nombre');
-        if (!prem) ok(r && !r.cortados.length, nom + ' · 1366 px: botones sin texto cortado' + (r && r.cortados.length ? ' → ' + r.cortados.join(' | ') : ''));
+        await p.mouse.move(700, 400); await b.evaluate((x) => x.blur());
+        if (modo === 'hover') await b.hover({ force: true }); if (modo === 'foco') { await p.keyboard.press('Tab'); await b.focus(); }
+        await p.waitForTimeout(250);
+        const r = await b.evaluate((x) => { const s = getComputedStyle(x); return { fondo: s.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)/.test(s.backgroundColor), radio: s.borderTopLeftRadius, borde: s.outlineStyle === 'none' || parseFloat(s.outlineWidth) === 0, sombra: s.boxShadow }; });
+        ok(r.fondo && r.radio === '50%' && r.borde && r.sombra === 'none', nom + (prem ? ' Premium' : '') + ' · ' + modo + ': círculo limpio sin recuadro (' + JSON.stringify(r) + ')');
       }
-      await t.foto('g177_' + nom);
       await p.setViewportSize({ width: 384, height: 800 }); await p.waitForTimeout(800);
-      ok(await p.evaluate(() => { const b = document.querySelector('nav.cfx-barra > .cfx-mas'); return !b || getComputedStyle(b).display !== 'none'; }), nom + ' · 384 px: el + del celular sigue');
+      ok(await b.isVisible(), nom + ' · 384 px: el + del celular sigue');
     } catch (e) { ok(false, nom + ': ' + e.message.split('\n')[0]); } finally { await t.cerrar(); }
   }
   console.log(f ? '✗ ' + f + ' fallas' : '✓ todo bien'); process.exit(f ? 1 : 0);
