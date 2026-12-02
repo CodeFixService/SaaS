@@ -14,10 +14,10 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     for (const [w, escritorio] of [[1280, true], [384, false]]) {
       await p.setViewportSize({ width: w, height: 800 });
       if (escritorio) await entrar(p, t.base, url, email, 'clave123', sel, tab); await p.reload(); await p.waitForTimeout(2500); await t.sinModales(p);
-      const r = await p.evaluate(() => { const b = document.querySelector('nav.cfx-barra>.cfx-mas'); if (!b) return null; const i = b.firstElementChild;
+      const r = await p.evaluate(() => { const b = document.querySelector('nav.cfx-barra>.cfx-mas'); if (!b) return { prem: document.documentElement.classList.contains('cfx-premium'), boton: 'none', ico: 'none' }; const i = b.firstElementChild;
         return { prem: document.documentElement.classList.contains('cfx-premium'), boton: getComputedStyle(b).backgroundImage, ico: getComputedStyle(i).backgroundImage }; });
       ok(r && r.prem, w + ' px: hay + en el menú y la cuenta es Premium');
-      if (escritorio) ok(r && /gradient/.test(r.boton) && r.ico === 'none', '1280 px: círculo dorado SIN cuadrado adentro (' + (r && r.ico.slice(0, 30)) + ')');
+      if (escritorio) ok(r && r.ico === 'none' && !/gradient/.test(r.boton), '1280 px: sin círculo dorado ni cuadrado (G177: en computador no va el +)');
       else ok(r && /gradient/.test(r.ico), '384 px: el + del celular sigue dorado');
     }
   } catch (e) { ok(false, e.message); } finally { await t.cerrar(); }
