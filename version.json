@@ -1,6 +1,6 @@
 {
-  "version": "6.04",
+  "version": "6.05",
   "bd": "4.82",
   "funcion": "3.7",
-  "notas": "⬆️ G180 (núcleo 3.72): las pestañas y filtros que no caben muestran un difuminado más notorio en el borde (se nota que hay más al deslizar) y la pestaña que tocas se corre para quedar entera a la vista."
+  "notas": "🎯 G181: en pestañas y filtros solo la opción elegida queda pintada con el degradado (antes quedaban todas las que tocabas) y siempre se centra en la tira."
 }
