@@ -1,6 +1,6 @@
 {
-  "version": "6.03",
+  "version": "6.04",
   "bd": "4.82",
   "funcion": "3.7",
-  "notas": "⬆️ G179 (núcleo 3.71): el botón ↑ (volver arriba) aparece recién después de bajar más de una pantalla y se esconde si quedaría encima de un botón, link, campo o tarjeta; vuelve apenas queda libre."
+  "notas": "⬆️ G180 (núcleo 3.72): las pestañas y filtros que no caben muestran un difuminado más notorio en el borde (se nota que hay más al deslizar) y la pestaña que tocas se corre para quedar entera a la vista."
 }
