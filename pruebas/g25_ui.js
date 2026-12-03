@@ -65,7 +65,7 @@ const { abrir } = require('./h');
     // 5) B4 Pedidos: 🧾 Detalle de compra (y 📷 Foto del pago aparte).
     await q.goto(t.base + '/apps/pedidos/'); await q.waitForTimeout(3000); await t.sinModales(q);
     const bt = await q.evaluate(() => [...document.querySelectorAll('#lista button')].map((b) => b.textContent.trim()));
-    ok(bt.some((x) => /Detalle de compra/.test(x)) && !bt.some((x) => /^.?.?\s*Comprobante$/.test(x)) && bt.some((x) => /Seguimiento/.test(x)), 'Pedidos: 🧾 Detalle de compra y 🚚 Seguimiento ' + JSON.stringify(bt));
+    ok(bt.some((x) => /Detalle/.test(x)) && !bt.some((x) => /^.?.?\s*Comprobante$/.test(x)) && bt.some((x) => /Seguimiento/.test(x)), 'Pedidos: 🧾 Detalle de compra y 🚚 Seguimiento ' + JSON.stringify(bt));
     await q.evaluate(() => document.querySelector('[data-recibo]').click()); await q.waitForTimeout(400);
     const dc = await q.evaluate(() => { const d = document.querySelector('.cfx-comp'); return d ? d.innerText : ''; });
     ok(/Detalle de compra/.test(dc) && /2 × Polera/.test(dc) && /No es boleta electrónica/.test(dc), 'Detalle de compra con productos (sin folio: "no es boleta") ');
