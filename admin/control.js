@@ -238,17 +238,20 @@
     try { e = await rpc('cfx_equipos_conf_admin') || {}; } catch (x) { caja().innerHTML = '<p class="sub warn">' + esc(nf(x)) + ' · Falta correr el SQL de esta app (G164).</p>'; return; }
     caja().innerHTML = '<div class="card"><h2>📱 Equipos por cuenta</h2><p class="sub">Cuántos celulares o computadores pueden usar la misma cuenta a la vez en <b>' + esc(app().nombre) +
       '</b>. Si alguien entra en uno más, la app le pide elegir cuál cerrar. Evita cuentas compartidas.</p>' +
-      '<p class="sub">Ahora: ' + esc(e.abiertos || 0) + ' equipos abiertos en ' + esc(e.cuentas || 0) + ' cuentas · ' + esc(e.extras || 0) + ' cuentas con equipos extra.</p>' +
+      '<p class="sub">Ahora: ' + esc(e.abiertos || 0) + ' equipos abiertos en ' + esc(e.cuentas || 0) + ' cuentas · ' + esc(e.extras || 0) + ' negocios con equipos extra' + (e.vendidos ? ' (' + esc(e.vendidos) + ' equipos pagados)' : '') + '.</p>' +
       '<label>Tope por cuenta<input id="eqT" type="number" inputmode="numeric" min="1" max="20" value="' + esc(e.tope || 3) + '"></label>' +
-      '<label>➕ Equipos extra (lo que suma el extra)<input id="eqX" type="number" inputmode="numeric" min="0" max="20" value="' + esc(e.extra == null ? 2 : e.extra) + '"></label>' +
+      '<label>➕ Equipos extra (lo que suma el extra que das por correo)<input id="eqX" type="number" inputmode="numeric" min="0" max="20" value="' + esc(e.extra == null ? 2 : e.extra) + '"></label>' +
+      // G164 b: 📱 venta de equipos extra por cantidad (🧩 Módulos y Mis equipos de cada app). Premium paga el mismo % menos que en módulos.
+      '<label>💲 Precio por equipo extra al mes<input id="eqP" type="number" inputmode="numeric" min="0" max="1000000" step="10" value="' + esc(e.precio == null ? 500 : e.precio) + '"></label>' +
+      '<label class="fila" style="gap:8px"><input type="checkbox" id="eqV" style="width:auto"' + (e.venta === false ? '' : ' checked') + '> Vender equipos extra en la app (🧩 Módulos y Mis equipos)</label>' +
       '<label class="fila" style="gap:8px"><input type="checkbox" id="eqTodas" style="width:auto"> Guardar en todas las apps</label><button type="button" class="block" id="eqG">Guardar</button><div id="eqR"></div></div>' +
       '<div class="card"><h2>➕ Dar equipos extra</h2><p class="sub">A una cuenta de ' + esc(app().nombre) + ' (su negocio entero). 0 días = quitarlos.</p>' +
       '<label>Correo de la cuenta<input id="eqC" type="email" autocomplete="off" placeholder="cliente@correo.cl"></label>' +
       '<label>Días<input id="eqD" type="number" inputmode="numeric" min="0" max="3660" value="30"></label><button type="button" class="block" id="eqDar">Dar extra</button></div>';
     raiz.querySelector('#eqG').onclick = async () => {
-      const t = +raiz.querySelector('#eqT').value, x = +raiz.querySelector('#eqX').value, res = [];
+      const t = +raiz.querySelector('#eqT').value, x = +raiz.querySelector('#eqX').value, pr = Math.round(+raiz.querySelector('#eqP').value), ve = raiz.querySelector('#eqV').checked, res = [];
       const apps = raiz.querySelector('#eqTodas').checked ? M().APPS.filter(conectada) : [app()];
-      for (const a of apps) { try { const r = await M().rpcDe(M().cliente(a), 'cfx_equipos_guardar', { p_tope: t, p_extra: x }); res.push(a.nombre + ': ' + (r && r.error ? r.error : '✓')); } catch (y) { res.push(a.nombre + ': ' + nf(y)); } }
+      for (const a of apps) { try { const r = await M().rpcDe(M().cliente(a), 'cfx_equipos_guardar', { p_tope: t, p_extra: x, p_precio: pr, p_venta: ve }); res.push(a.nombre + ': ' + (r && r.error ? r.error : '✓')); } catch (y) { res.push(a.nombre + ': ' + nf(y)); } }
       raiz.querySelector('#eqR').innerHTML = res.map((z) => '<p class="sub">' + esc(z) + '</p>').join('');
     };
     raiz.querySelector('#eqDar').onclick = async () => {
