@@ -19,7 +19,7 @@
   const clave = () => { const L = 'abcdefghjkmnpqrstuvwxyz', r = crypto.getRandomValues(new Uint32Array(9)), l = (i) => L[r[i] % L.length], n = (i) => String(r[i] % 10); return l(0).toUpperCase() + l(1) + l(2) + n(3) + n(4) + n(5) + n(6) + l(7) + l(8); };
 
   global.PanelApps.registrar('aplicaciones', (X) => {
-    const { esc, toast, confirmar, rpc, fecha, fechaHora, dias, hace, plata, item, vacio, fallo } = X;
+    const { esc, toast, confirmar, rpc, barra, fecha, fechaHora, dias, hace, plata, item, vacio, fallo } = X;
     const semaforo = (e) => { const d = dias(e.visto_at); return d == null || d > 7 ? 'rojo' : d >= 2 ? 'amarillo' : 'verde'; };
     // Los correos y avisos de la app usan este link (antes lo guardaba su panel al abrirse).
     rpc('admin_set_setting', { p_key: 'app_url', p_value: X.a.web }).catch(() => {});
@@ -119,19 +119,21 @@
       { k: 'actividad', ico: '📡', t: 'Actividad de empresas', d: 'Quién entra, quién duerme y motivar', abrir: async (z) => {
         z.innerHTML = '<p class="sub">Cargando…</p>';
         let hoy; try { [, hoy] = await Promise.all([cargarAct(), rpc('admin_actividad_hoy')]); } catch (x) { return fallo(z, x); }
-        let f = '';
         const n = { verde: 0, amarillo: 0, rojo: 0 }; actividad.forEach((e) => { n[e.sem]++; });
         z.innerHTML = '<p><span class="pill">🟢 ' + n.verde + ' · 🟡 ' + n.amarillo + ' · 🔴 ' + n.rojo + '</span></p><p class="sub"><b>Hoy:</b> ' + hoy.empresas + ' empresa(s) activa(s) · ' + hoy.clientes + ' cliente(s) · ' + hoy.productos + ' producto(s) nuevo(s) · ' + hoy.fichas + ' diseño(s) · ' + hoy.pedidos + ' pedido(s)</p>' +
-          '<div class="seg" id="acF"><button type="button" class="on" data-f="">Todas</button><button type="button" data-f="verde">🟢 Activas</button><button type="button" data-f="amarillo">🟡 Tibias</button><button type="button" data-f="rojo">🔴 Dormidas</button></div><ul class="list" id="acL"></ul>' +
+          '<div id="acFx"></div><ul class="list" id="acL"></ul>' +
           '<div class="btns"><button type="button" class="small" id="acTodas">📣 Motivar a las dormidas</button><button type="button" class="small ghost" id="acLimp">🧹 Limpiar historial</button></div>' +
           '<p class="sub">🟢 entró hoy o ayer · 🟡 hace 2 a 7 días · 🔴 más de 7 días o nunca. "Limpiar historial" borra el resumen por día; la última conexión se mantiene.</p>';
-        const pintar = () => { const l = actividad.filter((e) => !f || e.sem === f);
+        let fxA = null;
+        const pintar = () => { if (!fxA) return; const l = fxA.filtrar(actividad, { texto: (e) => (e.empresa || '') + ' ' + e.email, nombre: (e) => e.empresa || e.email, fecha: (e) => e.visto_at, sem: (e) => e.sem, plan: (e) => (e.pro ? 'pro' : 'free') });
           z.querySelector('#acL').innerHTML = l.map((e) => '<li style="flex-wrap:wrap"><span>' + SEM[e.sem] + '</span><div class="grow" style="min-width:200px"><b>' + esc(e.empresa || e.email) + '</b> ' + (e.pro ? '<span class="pill pro">PRO</span>' : '<span class="pill">FREE</span>') +
             '<div class="sub">Entró ' + hace(e.visto_at) + ' · ' + (e.push ? '🔔 con notificaciones' : '🔕 sin notificaciones') + (e.motivado_at && dias(e.motivado_at) < 1 ? ' · 📣 motivada hoy' : '') + '</div>' +
             '<div class="sub">📦 Último producto: ' + hace(e.ultimo_producto) + ' · 🖼️ Diseño: ' + hace(e.ultima_ficha) + ' · 🛒 Pedido: ' + hace(e.ultimo_pedido) + '</div>' +
             '<div class="sub">' + e.productos + ' productos · ' + e.fichas + ' diseños · ' + e.clientes + ' clientes (' + e.clientes_activos + ' activos) · ' + e.pedidos_7d + ' pedidos y ' + e.entradas_7d + ' entradas en 7 días</div></div>' +
             '<button type="button" class="small ghost" data-ver="' + esc(e.id) + '">👁️ Ver</button><button type="button" class="small" data-mot="' + esc(e.id) + '">📣 Motivar</button></li>').join('') || '<li class="empty">' + (actividad.length ? 'Ninguna en este grupo 🎉' : 'Aún no hay empresas') + '</li>'; };
-        pintar(); seg(z, '#acF', (v) => { f = v; pintar(); });
+        fxA = barra(z.querySelector('#acFx'), { buscar: 'Buscar empresa…', clave: 'cm-dp-act', grupos: [{ k: 'sem', t: 'Actividad', todos: 'Todas', op: [['verde', 'Activas (hoy o ayer)'], ['amarillo', 'Tibias (2 a 7 días)'], ['rojo', 'Dormidas (+7 días)']] },
+          { k: 'plan', t: 'Plan', op: [['pro', 'Pro'], ['free', 'Gratis']] }], orden: [['', 'Como vienen'], ['reciente', 'Entró hace poco'], ['antiguo', 'Hace más tiempo'], ['az', 'A–Z']], vacio: 'Ninguna empresa coincide' }, () => pintar());
+        pintar();
         z.querySelector('#acL').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.ver) verEmpresa(b.dataset.ver); if (b.dataset.mot) motivar(b.dataset.mot, () => cargarAct().then(pintar)); };
         z.querySelector('#acLimp').onclick = async () => { if (!(await confirmar('¿Borrar el historial de conexiones? Se mantiene la última vez que entró cada uno.', 'Borrar'))) return; try { toast('🧹 Historial borrado (' + await rpc('admin_limpiar_actividad') + ' registros)'); } catch (x) { toast('⚠️ ' + x.message); } };
         z.querySelector('#acTodas').onclick = async (ev) => {
@@ -147,14 +149,15 @@
         z.innerHTML = '<div class="btns" style="margin-top:0"><button type="button" class="small" id="ngMas">➕ Crear negocio</button></div><div class="card" id="ngForm" hidden><h2>➕ Crear negocio</h2><p class="sub">Parte con la prueba Pro gratis (días en Reglas) y luego pasa solo a Gratis. También se registran solos con el link de 🆕 Registro abierto.</p>' +
           '<label>Nombre del negocio<input id="ngN" maxlength="80" autocomplete="off"></label><label>Correo del dueño<input id="ngE" type="email" autocomplete="off"></label>' +
           '<label>Contraseña<input id="ngC" autocomplete="off"></label><div class="btns"><button type="button" class="small ghost" id="ngGen">Generar clave</button><button type="button" id="ngOk">Crear negocio</button></div><p class="err" id="ngErr"></p><div id="ngCred"></div></div>' +
-          '<input style="margin-top:10px" id="ngQ" type="search" placeholder="Buscar negocio…" aria-label="Buscar negocio">' +
-          '<div class="seg" id="ngF" style="margin-top:8px"><button type="button" class="on" data-f="">Todos</button><button type="button" data-f="pro">⭐ Pro</button><button type="button" data-f="free">Gratis</button><button type="button" data-f="solos">🆕 Se registraron solos</button>' +
-          '<button type="button" data-f="vence">⏳ Por vencer</button><button type="button" data-f="inactivos">💤 Sin actividad 7 días</button><button type="button" data-f="susp">⛔ Suspendidos</button></div><p class="sub" id="ngCt"></p><div id="ngL"><p class="sub">Cargando…</p></div>';
-        let L = [], f = '';
+          '<div id="ngFx" style="margin-top:10px"></div><p class="sub" id="ngCt"></p><div id="ngL"><p class="sub">Cargando…</p></div>';
+        let L = [];
         const pintar = () => {
-          const t = z.querySelector('#ngQ').value.trim().toLowerCase(), semana = Date.now() - 7 * 864e5, siete = Date.now() + 7 * 864e5;
-          const l = L.filter((n) => (!t || ((n.empresa || '') + ' ' + n.email).toLowerCase().includes(t)) && (!f || (f === 'pro' && n.pro) || (f === 'free' && !n.pro) || (f === 'susp' && n.suspendido) || (f === 'solos' && n.autoregistro) ||
-            (f === 'vence' && n.pro && n.pro_until && new Date(n.pro_until) < siete) || (f === 'inactivos' && (!n.visto_at || new Date(n.visto_at) < semana))));
+          if (!z.querySelector('#ngL')) return;
+          const semana = Date.now() - 7 * 864e5, siete = Date.now() + 7 * 864e5;
+          const l = fxN.filtrar(L, { texto: (n) => [n.empresa, n.email, n.rubro, n.telefono, n.slug].join(' '), nombre: (n) => n.empresa || n.email, fecha: (n) => n.creado,
+            plan: (n) => (n.pro ? ['pro'].concat(n.pro_until && new Date(n.pro_until) < siete ? ['vence'] : []) : ['free']), act: (n) => (n.visto_at && new Date(n.visto_at) >= semana ? 'si' : 'no'),
+            cuenta: (n) => (n.suspendido ? 'susp' : 'ok'), origen: (n) => (n.autoregistro ? 'solo' : 'admin'), cobro: (n) => [n.link_pago ? 'link' : 'sinlink'].concat(n.pago_revision ? ['revisar'] : []),
+            pedidos: (n) => n.pedidos_mes, clientes: (n) => n.clientes });
           z.querySelector('#ngCt').textContent = l.length + ' negocio(s)';
           z.querySelector('#ngL').innerHTML = l.map((n) => '<div class="card"><b>' + esc(n.empresa || n.email) + '</b> ' + (n.pro ? '<span class="pill pro">PRO</span>' : '<span class="pill">GRATIS</span>') +
             (n.suspendido ? ' <span class="pill bad">Suspendido</span>' : '') + (n.pago_revision ? ' <span class="pill warn">🧾 Pago por revisar</span>' : '') + (n.link_pago ? '' : ' <span class="pill warn">Sin link de pago</span>') + (n.autoregistro ? ' <span class="pill ok">🆕 Se registró solo</span>' : '') +
@@ -167,7 +170,11 @@
             (n.slug ? '<a class="btn small ghost" target="_blank" rel="noopener" href="' + esc(X.a.web + 't/?s=' + encodeURIComponent(n.slug)) + '">🔗 Tienda</a>' : '') + '</div></div>').join('') || vacio('Sin negocios en este filtro');
         };
         const cargar = async () => { try { L = await rpc('admin_negocios'); pintar(); } catch (x) { fallo(z.querySelector('#ngL'), x); } };
-        z.querySelector('#ngQ').oninput = pintar; seg(z, '#ngF', (v) => { f = v; pintar(); });
+        const fxN = barra(z.querySelector('#ngFx'), { buscar: 'Buscar negocio…', clave: 'cm-dp-neg', grupos: [
+          { k: 'plan', t: 'Plan', op: [['pro', 'Pro'], ['vence', 'Pro por vencer (7 días)'], ['free', 'Gratis']] }, { k: 'act', t: 'Actividad', op: [['si', 'Entró en 7 días'], ['no', 'Sin actividad 7 días']] },
+          { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Habilitada'], ['susp', 'Suspendida']] }, { k: 'origen', t: 'Origen', op: [['solo', 'Se registró solo'], ['admin', 'Creado por ti']] },
+          { k: 'cobro', t: 'Cobro', op: [['link', 'Con link de pago'], ['sinlink', 'Sin link de pago'], ['revisar', 'Pago por revisar']] }],
+          fecha: true, orden: true, ordenes: [['pedidos', 'Más pedidos del mes'], ['clientes', 'Más clientes']], vacio: 'Ningún negocio coincide' }, () => pintar());
         z.querySelector('#ngL').onchange = (ev) => { const id = ev.target.dataset.acc, a = ev.target.value; if (!id || !a) return; ev.target.value = ''; const n = L.find((x) => x.id === id); accion(id, a, n ? n.empresa || n.email : '', cargar); };
         z.querySelector('#ngL').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; const n = L.find((x) => x.id === (b.dataset.ver || b.dataset.mot || b.dataset.msg)); if (!n) return;
           if (b.dataset.ver) verEmpresa(n.id); if (b.dataset.mot) motivar(n.id); if (b.dataset.msg) mensaje(n.id, n.empresa || n.email); };
@@ -211,12 +218,16 @@
         };
       } },
       { k: 'clientes', ico: '👥', t: 'Clientes y equipo', d: 'Premium, inhabilitar y eliminar', abrir: async (z) => {
-        z.innerHTML = '<input id="clQ" type="search" placeholder="Buscar cliente…" aria-label="Buscar cliente"><select id="clN" aria-label="Negocio" style="margin-top:8px"><option value="">Todos los negocios</option></select>' +
-          '<div class="seg" id="clF" style="margin-top:8px"><button type="button" class="on" data-f="">Clientes</button><button type="button" data-f="pro">⭐ Premium</button><button type="button" data-f="susp">⛔ Suspendidos</button><button type="button" data-f="equipo">🧑‍🍳 Equipo</button></div><p class="sub" id="clCt"></p><ul class="list" id="clL"><li class="sub">Cargando…</li></ul>';
-        let C = [], N = [], f = '';
+        z.innerHTML = '<div id="clFx"></div><p class="sub" id="clCt"></p><ul class="list" id="clL"><li class="sub">Cargando…</li></ul>';
+        let C = [], N = [];
+        const opNeg = [];
+        const fxC = barra(z.querySelector('#clFx'), { buscar: 'Buscar cliente…', clave: 'cm-dp-cli', grupos: [{ k: 'rol', t: 'Tipo', op: [['client', 'Clientes'], ['equipo', 'Equipo']] },
+          { k: 'plan', t: 'Plan', op: [['pro', 'Premium'], ['normal', 'Normal']] }, { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Habilitada'], ['susp', 'Suspendida']] }, { k: 'neg', t: 'Negocio', op: opNeg }],
+          inicial: { g: { rol: 'client' } }, fecha: true, orden: true, ordenes: [['pedidos', 'Más pedidos']], vacio: 'Ninguna cuenta coincide' }, () => pintar());
         const pintar = () => {
-          const t = z.querySelector('#clQ').value.trim().toLowerCase(), neg = z.querySelector('#clN').value;
-          const l = C.filter((c) => (!t || ((c.nombre || '') + ' ' + c.email).toLowerCase().includes(t)) && (!neg || c.negocio_id === neg) && (f === 'equipo' ? c.rol === 'equipo' : c.rol === 'client') && (!f || f === 'equipo' || (f === 'pro' && c.pro) || (f === 'susp' && c.suspendido)));
+          if (!z.querySelector('#clL')) return;
+          const l = fxC.filtrar(C, { texto: (c) => [c.nombre, c.email, c.negocio].join(' '), nombre: (c) => c.nombre || c.email, fecha: (c) => c.creado || c.visto_at, rol: (c) => c.rol,
+            plan: (c) => (c.pro ? 'pro' : 'normal'), cuenta: (c) => (c.suspendido ? 'susp' : 'ok'), neg: (c) => c.negocio_id || '', pedidos: (c) => c.pedidos });
           z.querySelector('#clCt').textContent = l.length + ' cuenta(s)';
           z.querySelector('#clL').innerHTML = l.map((c) => '<li style="flex-wrap:wrap"><div class="grow" style="min-width:200px"><b>' + esc(c.nombre || c.email) + '</b> ' + (c.rol === 'equipo' ? '<span class="pill">Equipo</span>' : c.pro ? '<span class="pill pro">PREMIUM</span>' : '<span class="pill">FREE</span>') +
             (c.suspendido ? ' <span class="pill bad">Suspendido</span>' : '') + '<div class="sub" style="overflow-wrap:break-word">' + App.correo(c.email) + ' · ' + esc(c.negocio || 'sin negocio') + ' · entró ' + hace(c.visto_at) + ' · ' + c.pedidos + ' pedidos</div></div>' +
@@ -225,11 +236,9 @@
         };
         const cargar = async () => {
           try { [C, N] = await Promise.all([rpc('admin_clientes'), rpc('admin_negocios')]); } catch (x) { return fallo(z.querySelector('#clL'), x); }
-          const s = z.querySelector('#clN'), v = s.value;
-          s.innerHTML = '<option value="">Todos los negocios</option>' + N.map((n) => '<option value="' + esc(n.id) + '"' + (n.id === v ? ' selected' : '') + '>' + esc(n.empresa || n.email) + ' (' + n.clientes + ')</option>').join('');
-          pintar();
+          opNeg.length = 0; N.slice().sort((a, b) => b.clientes - a.clientes).forEach((n) => opNeg.push([n.id, (n.empresa || n.email) + ' (' + n.clientes + ')']));
+          fxC.refrescar(); pintar();
         };
-        z.querySelector('#clQ').oninput = pintar; z.querySelector('#clN').onchange = pintar; seg(z, '#clF', (v) => { f = v; pintar(); });
         z.querySelector('#clL').onchange = (ev) => { const id = ev.target.dataset.acc, a = ev.target.value; if (!id || !a) return; ev.target.value = ''; const c = C.find((x) => x.id === id); accion(id, a, c ? c.nombre || c.email : '', cargar); };
         cargar();
       } },

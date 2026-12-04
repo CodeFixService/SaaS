@@ -1,6 +1,6 @@
 {
-  "version": "6.06",
+  "version": "6.07",
   "bd": "4.82",
   "funcion": "3.7",
-  "notas": "🎨 Ícono: el ingreso y la barra de arriba muestran el ícono nuevo de la app (o tu logo si lo subiste); las otras apps de CodeFix se ven con su ícono real."
+  "notas": "🔎 Buscar y filtrar en el Centro de Mando: Fallas arreglado (Por revisar = Nuevo + Lista para revisar), Mensajes y los paneles de cada app con todas sus categorías, fecha, orden y contador."
 }

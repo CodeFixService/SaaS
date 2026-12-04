@@ -51,19 +51,29 @@
         };
       } },
       { k: 'denuncias', ico: '🚩', t: 'Denuncias', d: 'Reportes de usuarios', abrir: async (z) => {
-        let estado = 'abierta';
+        // QA 1.8 🔎 barra: Estado se pide al servidor (una a la vez); motivo, tipo, fecha y texto filtran lo cargado.
+        let estado = 'abierta', fx = null;
+        z.innerHTML = '<div id="deFx"></div><div id="deL"><p class="sub">Cargando…</p></div>';
         const pintar = async () => {
-          z.innerHTML = '<div class="seg" id="deF"><button type="button" data-f="abierta">Abiertas</button><button type="button" data-f="resuelta">Resueltas</button><button type="button" data-f="descartada">Descartadas</button></div><div id="deL"><p class="sub">Cargando…</p></div>';
-          z.querySelectorAll('#deF [data-f]').forEach((b) => b.classList.toggle('on', b.dataset.f === estado)); X.seg(z, '#deF', (v) => { estado = v; pintar(); });
           let r; try { r = await rpc('admin_denuncias', { p_estado: estado }); } catch (x) { return fallo(z.querySelector('#deL'), x); }
-          z.querySelector('#deL').innerHTML = r.map((d) => '<div class="card" data-id="' + esc(d.id) + '"><span class="pill bad">' + esc(d.motivo) + '</span> <span class="sub">' + hace(d.creado) + '</span><p style="white-space:pre-line">' + esc(d.detalle) + '</p>' +
+          z.querySelector('#deL').innerHTML = r.map((d) => '<div class="card" data-id="' + esc(d.id) + '" data-cfx-est="' + esc(estado) + '" data-cfx-motivo="' + esc(d.motivo) + '" data-cfx-tipo="' + esc(d.tipo) + '" data-cfx-fecha="' + esc(d.creado) +
+            '" data-cfx-nombre="' + esc(d.denunciado ? d.denunciado.nombre : '') + '"><span class="pill bad">' + esc(d.motivo) + '</span> <span class="sub">' + hace(d.creado) + '</span><p style="white-space:pre-line">' + esc(d.detalle) + '</p>' +
             '<p class="sub">Denuncia: <b>' + esc(d.autor.nombre) + '</b>' + abrirL('#/u/' + d.autor.id) + ' · Denunciado (' + d.previas + ' denuncia' + (d.previas === 1 ? '' : 's') + '): ' + (d.denunciado ? '<b>' + esc(d.denunciado.nombre) + '</b>' + abrirL('#/u/' + d.denunciado.id) : '—') + '</p>' +
             '<p class="sub">Sobre: ' + esc(d.tipo) + (d.tipo === 'estacionamiento' ? abrirL('#/e/' + d.objetivo) : '') + (d.tipo === 'conversacion' ? ' · <button type="button" class="small ghost" data-conv="' + esc(d.objetivo) + '">💬 Leer conversación</button>' : '') + '</p>' +
             (d.evidencia ? '<div class="sub">Evidencia:</div><img ' + img + ' data-priv="' + esc(d.evidencia) + '" alt="Evidencia">' : '') + (d.resolucion ? '<p class="sub"><b>Resolución:</b> ' + esc(d.resolucion) + '</p>' : '') +
             (estado === 'abierta' ? '<div class="btns"><button type="button" class="small danger" data-ac="suspender">Suspender al denunciado</button>' + (d.tipo === 'estacionamiento' ? '<button type="button" class="small ghost" data-ac="ocultar">Ocultar estacionamiento</button>' : '') +
               '<button type="button" class="small" data-ac="resolver">Marcar resuelta</button><button type="button" class="small ghost" data-ac="descartar">Descartar</button></div>' : '') + '</div>').join('') || vacio('No hay denuncias ' + (estado === 'abierta' ? 'abiertas 🎉' : 'aquí'));
           verPrivadas(z);
+          if (fx) fx.refrescar();
         };
+        if (global.CFX_FILTRO) {
+          fx = CFX_FILTRO.montar(z.querySelector('#deFx'), { en: z.querySelector('#deL'), items: '[data-id]', buscar: 'Buscar denuncia…', clave: 'cm-es-den',
+            grupos: [{ k: 'est', t: 'Estado', sinTodos: true, op: [['abierta', 'Abiertas'], ['resuelta', 'Resueltas'], ['descartada', 'Descartadas']] },
+              { k: 'tipo', t: 'Sobre', op: [['estacionamiento', 'Estacionamiento'], ['usuario', 'Usuario'], ['conversacion', 'Conversación']], auto: true }, { k: 'motivo', t: 'Motivo', auto: true }],
+            inicial: { g: { est: 'abierta' } }, fecha: true, orden: true, vacio: 'Ninguna denuncia coincide',
+            alElegir: (k) => { const v = fx ? fx.estado.g.est || 'abierta' : 'abierta'; if (v === estado) return; estado = v; return pintar(); } });
+          estado = fx.estado.g.est || 'abierta';
+        }
         z.onclick = async (ev) => {
           const cv = ev.target.closest('[data-conv]');
           if (cv) { try { const x = await rpc('admin_conversacion', { p_conv: cv.dataset.conv });
@@ -73,15 +83,15 @@
           if (ac === 'suspender' && !(await confirmar('¿Suspender la cuenta denunciada?', 'Suspender'))) return;
           const nota = ac === 'descartar' ? null : await pedir('Nota de resolución (opcional)', { ph: 'Ej: Se suspendió por intento de estafa', si: 'Guardar' });
           if (nota === null && ac !== 'descartar') return;
-          try { await rpc('admin_resolver_denuncia', { p_id: id, p_accion: ac, p_nota: nota }); empujar(); toast('Listo'); estado = 'abierta'; pintar(); } catch (er) { toast('⚠️ ' + er.message); }
+          try { await rpc('admin_resolver_denuncia', { p_id: id, p_accion: ac, p_nota: nota }); empujar(); toast('Listo'); pintar(); } catch (er) { toast('⚠️ ' + er.message); }
         };
         pintar();
       } },
       { k: 'usuarios', ico: '👥', t: 'Usuarios', d: 'Premium, chat, suspender y eliminar', abrir: async (z) => {
-        z.innerHTML = '<input id="usQ" type="search" placeholder="Nombre o RUT" aria-label="Buscar usuario"><div class="seg" id="usF" style="margin-top:8px"><button type="button" class="on" data-f="">Todos</button><button type="button" data-f="premium">⭐ Premium</button><button type="button" data-f="gratis">Gratis</button>' +
-          '<button type="button" data-f="por_vencer">⏳ Por vencer</button><button type="button" data-f="inactivos">💤 Inactivos 30 días</button><button type="button" data-f="verificados">🪪 Verificados</button><button type="button" data-f="sin_verificar">Sin verificar</button><button type="button" data-f="suspendidos">⛔ Suspendidos</button></div>' +
+        z.innerHTML = '<div id="usFx"></div>' +
           '<div id="usL"><p class="sub">Cargando…</p></div><div class="btns"><button type="button" class="small ghost" id="usMas" hidden>Ver más</button></div>';
-        let off = 0, f = '', t, U = [];
+        // QA 1.8 🔎 barra: el texto y "Mostrar" se buscan en el servidor (de a 50).
+        let off = 0, f = '', q = '', t, U = [];
         const card = (u) => '<div class="card" data-id="' + esc(u.id) + '"><b>' + esc(u.nombre) + '</b>' + (u.verificado ? ' 🪪' : '') + (u.suspendido ? ' <span class="pill bad">Suspendido</span>' : '') +
           '<div class="sub" style="overflow-wrap:break-word">' + App.correo(u.email) + (u.rut && u.rut[0] !== 'X' ? ' · RUT ' + esc(rut(u.rut)) : '') + '</div>' +
           '<div class="sub">' + (u.admin ? 'Administrador' : u.premium ? '⭐ ' + (u.plan_origen === 'prueba' ? 'Prueba' : 'Premium') + (u.premium_hasta && !/infinity/i.test(String(u.premium_hasta)) ? ' hasta ' + fecha(u.premium_hasta) : ' de por vida') : 'Gratis') +
@@ -91,12 +101,13 @@
             '<button type="button" class="small ' + (u.suspendido ? '' : 'ghost') + '" data-a="susp" data-s="' + (u.suspendido ? 0 : 1) + '">' + (u.suspendido ? '✅ Reactivar' : '⛔ Suspender') + '</button><button type="button" class="small danger" data-a="borrar">🗑️</button></div>') + '</div>';
         const cargar = async (mas) => {
           off = mas ? off + 50 : 0;
-          try { const r = await rpc('admin_usuarios', { p_q: z.querySelector('#usQ').value, p_filtro: f, p_off: off }); U = mas ? U.concat(r) : r;
+          try { const r = await rpc('admin_usuarios', { p_q: q, p_filtro: f, p_off: off }); U = mas ? U.concat(r) : r;
             const h = r.map(card).join(''); if (mas) z.querySelector('#usL').insertAdjacentHTML('beforeend', h); else z.querySelector('#usL').innerHTML = h || vacio('Sin resultados'); z.querySelector('#usMas').hidden = r.length < 50; }
           catch (x) { fallo(z.querySelector('#usL'), x); }
         };
-        z.querySelector('#usQ').oninput = () => { clearTimeout(t); t = setTimeout(() => cargar(false), 350); };
-        X.seg(z, '#usF', (v) => { f = v; cargar(false); });
+        if (global.CFX_FILTRO) CFX_FILTRO.montar(z.querySelector('#usFx'), { buscar: 'Nombre, correo o RUT', clave: 'cm-es-us', grupos: [{ k: 'f', t: 'Mostrar', op: [['premium', 'Premium'], ['gratis', 'Gratis'], ['por_vencer', 'Premium por vencer'],
+          ['inactivos', 'Inactivos 30 días'], ['verificados', 'Verificados'], ['sin_verificar', 'Sin verificar'], ['suspendidos', 'Suspendidos']] }],
+          alCambiar: (e) => { const nf = e.g.f || '', nq = e.q.trim(); if (nf === f && nq === q && U.length) return; f = nf; q = nq; clearTimeout(t); t = setTimeout(() => cargar(false), 300); } });
         z.querySelector('#usMas').onclick = () => cargar(true);
         z.querySelector('#usL').onchange = async (ev) => { const s = ev.target.closest('[data-prem]'); if (!s || s.value === '') return; const v = +s.value; s.value = '';
           try { await rpc('admin_premium', { p_id: s.closest('[data-id]').dataset.id, p_dias: v }); empujar(); toast('Plan actualizado'); cargar(false); } catch (x) { toast('⚠️ ' + x.message); } };
@@ -109,24 +120,27 @@
             cargar(false);
           } catch (x) { toast('⚠️ ' + x.message); }
         };
-        cargar(false);
+        if (!global.CFX_FILTRO) cargar(false);
       } },
       { k: 'estacionamientos', ico: '🅿️', t: 'Estacionamientos', d: 'Ocultar del mapa o eliminar', abrir: async (z) => {
         z.innerHTML = '<div class="btns" style="margin-top:0"><a class="btn small ghost" target="_blank" rel="noopener" href="' + esc(web + '#/') + '">🗺️ Ver mapa</a><a class="btn small ghost" target="_blank" rel="noopener" href="' + esc(web + '#/publicar') + '">＋ Agregar</a></div>' +
-          '<input id="esQ" type="search" placeholder="Buscar lugar, comuna o dueño" aria-label="Buscar estacionamiento"><div id="esL"><p class="sub">Cargando…</p></div><div class="btns"><button type="button" class="small ghost" id="esMas" hidden>Ver más</button></div>';
-        let off = 0, t;
-        const card = (e) => '<div class="card" data-id="' + esc(e.id) + '"><div style="display:flex;gap:10px">' + (e.foto ? '<img src="' + esc(foto(e.foto)) + '" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none">' : '') +
+          '<div id="esFx"></div><div id="esL"><p class="sub">Cargando…</p></div><div class="btns"><button type="button" class="small ghost" id="esMas" hidden>Ver más</button></div>';
+        let off = 0, t, q = null, fx = null;
+        const card = (e) => '<div class="card" data-id="' + esc(e.id) + '" data-cfx-estado="' + esc(e.estado) + '" data-cfx-comuna="' + esc(e.comuna || '') + '" data-cfx-fecha="' + esc(e.creado) + '" data-cfx-nombre="' + esc(e.titulo) + '" data-cfx-vistas="' + (+e.vistas || 0) + '"><div style="display:flex;gap:10px">' + (e.foto ? '<img src="' + esc(foto(e.foto)) + '" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none">' : '') +
           '<div class="grow"><b>' + esc(e.titulo) + '</b><div class="sub">' + esc(e.direccion) + (e.comuna ? ', ' + esc(e.comuna) : '') + '</div><div class="sub">' + esc(precio(e)) + ' · ' + e.vistas + ' visitas</div>' +
           '<div class="sub">Dueño: ' + esc(e.dueno) + ' · ' + fecha(e.creado) + ' · <span class="pill ' + ((ESTADO[e.estado] || [])[0] || '') + '">' + esc((ESTADO[e.estado] || [, e.estado])[1]) + '</span></div></div></div>' +
           '<div class="btns"><a class="btn small ghost" target="_blank" rel="noopener" href="' + esc(web + '#/e/' + e.id) + '">👁️ Ver</a><button type="button" class="small ghost" data-a="' + (e.estado === 'oculto' ? 'mostrar' : 'ocultar') + '">' + (e.estado === 'oculto' ? 'Volver a mostrar' : 'Ocultar del mapa') + '</button>' +
           '<button type="button" class="small danger" data-a="borrar">🗑️ Eliminar</button></div></div>';
         const cargar = async (mas) => {
           off = mas ? off + 50 : 0;
-          try { const r = await rpc('admin_estacionamientos', { p_q: z.querySelector('#esQ').value, p_off: off }), h = r.map(card).join('');
-            if (mas) z.querySelector('#esL').insertAdjacentHTML('beforeend', h); else z.querySelector('#esL').innerHTML = h || vacio('Sin resultados'); z.querySelector('#esMas').hidden = r.length < 50; }
+          try { const r = await rpc('admin_estacionamientos', { p_q: q || '', p_off: off }), h = r.map(card).join('');
+            if (mas) z.querySelector('#esL').insertAdjacentHTML('beforeend', h); else z.querySelector('#esL').innerHTML = h || vacio('Sin resultados'); z.querySelector('#esMas').hidden = r.length < 50; if (fx) fx.refrescar(); }
           catch (x) { fallo(z.querySelector('#esL'), x); }
         };
-        z.querySelector('#esQ').oninput = () => { clearTimeout(t); t = setTimeout(() => cargar(false), 350); };
+        // QA 1.8 🔎 barra: el texto se busca en el servidor (de a 50); estado, comuna, fecha y orden filtran lo cargado.
+        if (global.CFX_FILTRO) fx = CFX_FILTRO.montar(z.querySelector('#esFx'), { en: z.querySelector('#esL'), items: '[data-id]', buscar: 'Buscar lugar o dueño', clave: 'cm-es-lug',
+          grupos: [{ k: 'estado', t: 'Estado', op: Object.keys(ESTADO).map((k) => [k, ESTADO[k][1]]) }, { k: 'comuna', t: 'Comuna', auto: true }], fecha: true, orden: true, ordenes: [['vistas', 'Más visitas']],
+          vacio: 'Ningún estacionamiento coincide', alCambiar: (e) => { const nq = e.q.trim(); if (nq === q) return; const ini = q === null; q = nq; clearTimeout(t); t = setTimeout(() => cargar(false), ini ? 0 : 350); } });
         z.querySelector('#esMas').onclick = () => cargar(true);
         z.querySelector('#esL').onclick = async (ev) => {
           const b = ev.target.closest('[data-a]'); if (!b) return; const id = b.closest('[data-id]').dataset.id;
@@ -136,7 +150,7 @@
             toast('Listo'); cargar(false);
           } catch (x) { toast('⚠️ ' + x.message); }
         };
-        cargar(false);
+        if (!fx) cargar(false);
       } },
       { k: 'reglas', ico: '⏱️', t: 'Reglas', d: 'Pagos, devoluciones y mensajes', abrir: async (z) => {
         let a; try { a = await rpc('admin_config'); } catch (x) { return fallo(z, x); }

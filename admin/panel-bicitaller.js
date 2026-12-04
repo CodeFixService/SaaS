@@ -60,14 +60,20 @@
         z.innerHTML = '<div class="btns" style="margin-top:0"><button type="button" class="small" id="taMas">➕ Crear taller</button></div><div class="card" id="taForm" hidden><h2>➕ Crear taller</h2><p class="sub">Parte con ' + regalo + ' días de Premium de regalo. Le mandas el acceso por WhatsApp.</p>' +
           '<label>Nombre del taller<input id="taT" maxlength="80" placeholder="Bici Sur"></label><label>Nombre del dueño<input id="taD" maxlength="80"></label><label>Correo del dueño<input id="taE" type="email" autocomplete="off"></label>' +
           '<label>WhatsApp<input id="taW" inputmode="tel"></label><label>Contraseña inicial<input id="taP" autocomplete="off" value="' + clave() + '"></label><div class="btns"><button type="button" id="taOk">Crear taller</button></div><p class="err" id="taErr"></p></div>' +
-          '<input style="margin-top:10px" id="taQ" type="search" placeholder="Buscar taller…" aria-label="Buscar taller">' +
-          '<div class="seg" id="taF" style="margin-top:8px"><button type="button" class="on" data-f="">Todos</button><button type="button" data-f="premium">⭐ Premium</button><button type="button" data-f="free">Gratis</button><button type="button" data-f="vence">⏳ Por vencer</button>' +
-          '<button type="button" data-f="solos">🆕 Se registraron solos</button><button type="button" data-f="inactivos">💤 Sin actividad 7 días</button><button type="button" data-f="suspendidos">⛔ Suspendidos</button></div><p class="sub" id="taCt"></p><div id="taL"><p class="sub">Cargando…</p></div>';
-        let T = [], f = '';
+          '<div id="taFx" style="margin-top:10px"></div><p class="sub" id="taCt"></p><div id="taL"><p class="sub">Cargando…</p></div>';
+        let T = [];
+        const fx = X.barra(z.querySelector('#taFx'), { buscar: 'Buscar taller…', clave: 'cm-bt-tal', grupos: [
+          { k: 'plan', t: 'Plan', op: [['premium', 'Premium'], ['vence', 'Premium por vencer (7 días)'], ['free', 'Gratis']] }, { k: 'act', t: 'Actividad', op: [['si', 'Entró en 7 días'], ['no', 'Sin actividad 7 días']] },
+          { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Habilitada'], ['susp', 'Suspendida']] }, { k: 'origen', t: 'Origen', op: [['solo', 'Se registró solo'], ['admin', 'Creado por ti']] },
+          { k: 'abono', t: 'Cobro', op: [['si', 'Con link de abono'], ['no', 'Sin link de abono']] }, { k: 'comuna', t: 'Comuna', auto: true }],
+          fecha: true, orden: true, ordenes: [['reservas', 'Más reservas del mes'], ['clientes', 'Más clientes']], vacio: 'Ningún taller coincide' }, () => pintar());
         const pintar = () => {
-          const q = z.querySelector('#taQ').value.trim().toLowerCase(), semana = Date.now() - 7 * 864e5, siete = Date.now() + 7 * 864e5;
-          const l = T.filter((t) => (!q || (t.nombre + ' ' + t.email + ' ' + t.comuna + ' ' + t.dueno).toLowerCase().includes(q)) && (!f || (f === 'premium' && t.premium) || (f === 'free' && !t.premium) || (f === 'suspendidos' && t.suspendido) ||
-            (f === 'solos' && t.autoregistro) || (f === 'vence' && t.premium && new Date(t.premium_hasta) < siete) || (f === 'inactivos' && (!t.visto_at || new Date(t.visto_at) < semana))));
+          if (!z.querySelector('#taL')) return;
+          const semana = Date.now() - 7 * 864e5, siete = Date.now() + 7 * 864e5;
+          const l = fx.filtrar(T, { texto: (t) => [t.nombre, t.email, t.comuna, t.dueno, t.slug, t.telefono].join(' '), nombre: (t) => t.nombre, fecha: (t) => t.created_at,
+            plan: (t) => (t.premium ? ['premium'].concat(new Date(t.premium_hasta) < siete ? ['vence'] : []) : ['free']), act: (t) => (t.visto_at && new Date(t.visto_at) >= semana ? 'si' : 'no'),
+            cuenta: (t) => (t.suspendido ? 'susp' : 'ok'), origen: (t) => (t.autoregistro ? 'solo' : 'admin'), abono: (t) => (t.cobra_abono ? 'si' : 'no'), comuna: (t) => t.comuna || '',
+            reservas: (t) => t.reservas_mes, clientes: (t) => t.clientes });
           z.querySelector('#taCt').textContent = l.length + ' taller(es)';
           z.querySelector('#taL').innerHTML = l.map((t) => '<div class="card"><b>' + esc(t.icono || '🚲') + ' ' + esc(t.nombre) + '</b> ' + (t.premium ? '<span class="pill pro">PREMIUM</span>' : '<span class="pill">GRATIS</span>') + (t.suspendido ? ' <span class="pill bad">Suspendido</span>' : '') +
             (t.cobra_abono ? '' : ' <span class="pill warn">Sin link de abono</span>') + (t.autoregistro ? ' <span class="pill info">🆕 Se registró solo</span>' : '') + (t.referido_por ? ' <span class="pill">🤝 Invitado por ' + esc(t.referido_por) + '</span>' : '') + (t.invitados ? ' <span class="pill ok">🤝 Invitó a ' + t.invitados + '</span>' : '') + nota(t.nota) +
@@ -79,8 +85,7 @@
             '<button type="button" class="small ghost" data-chat="' + esc(t.id) + '">💬</button><button type="button" class="small ghost" data-add="' + esc(t.id) + '">👤＋</button>' +
             '<button type="button" class="small ' + (t.suspendido ? '' : 'danger') + '" data-susp="' + esc(t.id) + '">' + (t.suspendido ? '✅ Reactivar' : '⛔ Suspender') + '</button><button type="button" class="small danger" data-del="' + esc(t.id) + '">🗑️</button></div></div>').join('') || vacio('No hay talleres aquí.');
         };
-        const cargar = async () => { try { T = await rpc('admin_talleres'); pintar(); } catch (x) { fallo(z.querySelector('#taL'), x); } };
-        z.querySelector('#taQ').oninput = pintar; X.seg(z, '#taF', (v) => { f = v; pintar(); });
+        const cargar = async () => { try { T = await rpc('admin_talleres'); fx.refrescar(); pintar(); } catch (x) { fallo(z.querySelector('#taL'), x); } };
         z.querySelector('#taL').onchange = async (ev) => {
           const s = ev.target.closest('[data-prem]'); if (!s || !s.value) return;
           let n = s.value === 'otro' ? parseInt(await pedir('⭐ Días de Premium', { valor: '15', si: 'Dar' }), 10) : +s.value; s.value = '';
@@ -110,19 +115,26 @@
         cargar();
       } },
       { k: 'clientes', ico: '👥', t: 'Usuarios', d: 'Clientes y equipo de los talleres', abrir: async (z) => {
-        z.innerHTML = '<input id="clQ" type="search" placeholder="Buscar cliente…" aria-label="Buscar cliente"><select id="clT" aria-label="Filtrar por taller" style="margin-top:8px"></select><p class="sub" id="clCt"></p><div id="clL"><p class="sub">Cargando…</p></div>';
+        z.innerHTML = '<div id="clFx"></div><p class="sub" id="clCt"></p><div id="clL"><p class="sub">Cargando…</p></div>';
         let C = [];
+        const opTal = [];
+        const fx = X.barra(z.querySelector('#clFx'), { buscar: 'Buscar cliente…', clave: 'cm-bt-cli', grupos: [
+          { k: 'rol', t: 'Tipo', op: [['cliente', 'Clientes'], ['equipo', 'Equipo']] }, { k: 'plan', t: 'Plan', op: [['premium', 'Premium'], ['normal', 'Normal']] },
+          { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Habilitada'], ['susp', 'Suspendida']] }, { k: 'tal', t: 'Taller', op: opTal }],
+          fecha: true, orden: true, ordenes: [['visitas', 'Más visitas']], vacio: 'Ningún usuario coincide' }, () => pintar());
         const pintar = () => {
-          const q = z.querySelector('#clQ').value.trim().toLowerCase(), t = z.querySelector('#clT').value, l = C.filter((c) => (!q || (c.nombre + ' ' + c.email + ' ' + c.telefono).toLowerCase().includes(q)) && (!t || c.taller_id === t));
+          if (!z.querySelector('#clL')) return;
+          const l = fx.filtrar(C, { texto: (c) => [c.nombre, c.email, c.telefono, c.taller].join(' '), nombre: (c) => c.nombre || c.email, fecha: (c) => c.created_at, rol: (c) => c.rol,
+            plan: (c) => (c.premium ? 'premium' : 'normal'), cuenta: (c) => (c.suspendido ? 'susp' : 'ok'), tal: (c) => c.taller_id || '', visitas: (c) => c.visitas });
           z.querySelector('#clCt').textContent = l.length + ' usuarios · ' + l.filter((c) => c.premium).length + ' Premium';
           z.querySelector('#clL').innerHTML = l.length ? '<ul class="list">' + l.slice(0, 500).map((c) => '<li><div class="grow"><b>' + esc(c.nombre || c.email) + '</b> ' + (c.rol === 'equipo' ? '<span class="pill info">Equipo</span> ' : '') + (c.premium ? '<span class="pill pro">PREMIUM</span> ' : '') + (c.suspendido ? '<span class="pill bad">Suspendido</span> ' : '') + nota(c.nota) +
             '<div class="sub" style="overflow-wrap:break-word">' + App.correo(c.email) + ' · ' + esc(c.telefono) + ' · ' + esc(c.taller || '') + ' · ' + c.visitas + ' visitas · visto ' + hace(c.visto_at) + (c.premium ? ' · Premium hasta ' + fecha(c.premium_hasta) : '') + '</div></div>' +
             '<select data-cp="' + esc(c.id) + '" style="width:auto" aria-label="Acción"><option value="">Acción…</option><option value="30">⭐ +30 días</option><option value="90">⭐ +90 días</option><option value="0">Quitar Premium</option><option value="' + (c.suspendido ? 'react' : 'susp') + '">' + (c.suspendido ? 'Reactivar' : 'Suspender') + '</option><option value="del">🗑️ Eliminar</option></select></li>').join('') + '</ul>' : vacio('Sin usuarios.');
         };
-        const cargar = async () => { try { C = await rpc('admin_clientes'); } catch (x) { return fallo(z.querySelector('#clL'), x); }
-          const ts = Array.from(new Map(C.map((c) => [c.taller_id, c.taller])).entries()), sel = z.querySelector('#clT'), v = sel.value;
-          sel.innerHTML = '<option value="">Todos los talleres</option>' + ts.map(([id, n]) => '<option value="' + esc(id) + '"' + (id === v ? ' selected' : '') + '>' + esc(n) + '</option>').join(''); pintar(); };
-        z.querySelector('#clQ').oninput = pintar; z.querySelector('#clT').onchange = pintar;
+        // Taller: todos los talleres (no solo los de los usuarios cargados).
+        const cargar = async () => { let ts = []; try { [C, ts] = await Promise.all([rpc('admin_clientes'), rpc('admin_talleres').catch(() => [])]); } catch (x) { return fallo(z.querySelector('#clL'), x); }
+          opTal.length = 0; (ts || []).slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es')).forEach((t) => opTal.push([t.id, t.nombre]));
+          fx.refrescar(); pintar(); };
         z.querySelector('#clL').onchange = async (ev) => {
           const s = ev.target.closest('[data-cp]'); if (!s || !s.value) return; const v = s.value; s.value = '';
           try {
