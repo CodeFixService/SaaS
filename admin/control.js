@@ -80,21 +80,19 @@
   let negRol = 'negocio', negQ = '';
   const fecha = (f) => !f ? '' : /infinity/.test(f) ? 'sin vencimiento' : new Date(f).toLocaleDateString('es-CL');
   async function negocios() {
-    caja().innerHTML = '<div class="card"><div class="seg" style="display:flex;gap:8px;margin-bottom:8px"><button type="button" data-rol="negocio" class="' + (negRol === 'negocio' ? 'on' : '') + '">Negocios</button>' +
-      '<button type="button" data-rol="cliente" class="' + (negRol === 'cliente' ? 'on' : '') + '">Clientes</button></div>' +
-      '<label>Buscar<input id="ngQ" type="search" maxlength="80" placeholder="Correo o nombre" value="' + esc(negQ) + '"></label><div id="ngL"><p class="sub">Cargando…</p></div></div>';
-    const q = raiz.querySelector('#ngQ'); let t = 0;
-    q.oninput = () => { clearTimeout(t); t = setTimeout(() => { negQ = q.value.trim(); lista(); }, 350); };
-    const lista = async () => {
-      const el = raiz.querySelector('#ngL'); let L;
-      try { L = await rpc('cfx_negocios', { p_q: negQ, p_rol: negRol }); } catch (x) { el.innerHTML = '<p class="sub warn">' + esc(nf(x)) + '</p>'; return; }
-      if (L && L.error) { el.innerHTML = '<p class="sub warn">' + esc(L.error) + '</p>'; return; }
-      el.innerHTML = '<p class="sub">' + L.length + (L.length >= 300 ? '+ (afina la búsqueda)' : '') + ' cuenta(s)</p>' + (L.map((n, i) => '<div class="ng-f" style="padding:10px 0;border-top:1px solid var(--line)">' +
+    // QA 1.8 🔎 barra: el texto y Tipo (negocios/clientes) se piden al servidor; Plan, Cuenta, fecha y orden filtran lo que llegó.
+    caja().innerHTML = '<div class="card"><div id="ngFx"></div><div id="ngL"><p class="sub">Cargando…</p></div></div>';
+    let t = 0, T = null, fx = null;
+    const pinta = () => {
+      const el = raiz.querySelector('#ngL'); if (!el || !T) return;
+      const L = fx ? fx.filtrar(T, { texto: (n) => (n.nombre || '') + ' ' + n.email, nombre: (n) => n.nombre || n.email, fecha: (n) => n.creado, rol: () => negRol,
+        plan: (n) => (n.premium_hasta ? 'premium' : 'gratis'), cuenta: (n) => (n.suspendido ? 'susp' : 'ok') }) : T;
+      el.innerHTML = '<p class="sub">' + L.length + (T.length >= 300 ? '+ (afina la búsqueda)' : '') + ' cuenta(s)</p>' + (L.map((n, i) => '<div class="ng-f" style="padding:10px 0;border-top:1px solid var(--line)">' +
         '<b style="display:block;overflow-wrap:break-word">' + esc(n.nombre || n.email) + '</b><span class="sub" style="display:block;overflow-wrap:break-word">' + App.correo(n.email) + ' · desde ' + fecha(n.creado) + (n.suspendido ? ' · ⛔ suspendida' : '') + '</span>' +
         '<span class="sub" style="display:block">' + (n.premium_hasta ? '⭐ Premium hasta ' + fecha(n.premium_hasta) : 'Gratis') + '</span>' +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><button type="button" class="small" data-p="30" data-i="' + i + '">+1 mes</button><button type="button" class="small" data-p="90" data-i="' + i + '">+3 meses</button>' +
         '<button type="button" class="small" data-p="365" data-i="' + i + '">+1 año</button>' + (n.premium_hasta ? '<button type="button" class="small ghost" data-p="0" data-i="' + i + '">Quitar</button>' : '') +
-        '<button type="button" class="small ghost" data-k="' + i + '">🔑 Key</button></div></div>').join('') || '<p class="empty">Sin cuentas</p>');
+        '<button type="button" class="small ghost" data-k="' + i + '">🔑 Key</button></div></div>').join('') || '<p class="empty">' + (T.length ? 'Ninguna cuenta coincide' : 'Sin cuentas') + '</p>');
       el.onclick = async (ev) => {
         const b = ev.target.closest('[data-p], [data-k]'); if (!b) return;
         const n = L[+(b.dataset.i ?? b.dataset.k)]; if (!n) return;
@@ -117,8 +115,18 @@
         toast(dias ? '⭐ Premium hasta ' + fecha(r.hasta) : 'Premium quitado'); lista();
       };
     };
-    caja().querySelectorAll('[data-rol]').forEach((b) => { b.onclick = () => { negRol = b.dataset.rol; negocios(); }; });
-    lista();
+    const lista = async () => {
+      const el = raiz.querySelector('#ngL'); let L;
+      try { L = await rpc('cfx_negocios', { p_q: negQ, p_rol: negRol }); } catch (x) { el.innerHTML = '<p class="sub warn">' + esc(nf(x)) + '</p>'; return; }
+      if (L && L.error) { el.innerHTML = '<p class="sub warn">' + esc(L.error) + '</p>'; return; }
+      T = L; pinta();
+    };
+    if (global.CFX_FILTRO) {
+      fx = CFX_FILTRO.montar(raiz.querySelector('#ngFx'), { buscar: 'Correo o nombre', clave: 'cm-ctl-neg', grupos: [{ k: 'rol', t: 'Tipo', sinTodos: true, op: [['negocio', 'Negocios'], ['cliente', 'Clientes']] },
+        { k: 'plan', t: 'Plan', op: [['premium', 'Premium'], ['gratis', 'Gratis']] }, { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Activa'], ['susp', 'Suspendida']] }],
+        inicial: { g: { rol: 'negocio' } }, fecha: true, orden: true, vacio: 'Ninguna cuenta coincide',
+        alCambiar: (e) => { const nr = e.g.rol || 'negocio', nq = e.q.trim(); if (T && nr === negRol && nq === negQ) return pinta(); const de = nr !== negRol || !T ? 0 : 350; negRol = nr; negQ = nq; clearTimeout(t); t = setTimeout(lista, de); } });
+    } else lista();
   }
 
   async function keys() {
@@ -238,17 +246,20 @@
     try { e = await rpc('cfx_equipos_conf_admin') || {}; } catch (x) { caja().innerHTML = '<p class="sub warn">' + esc(nf(x)) + ' · Falta correr el SQL de esta app (G164).</p>'; return; }
     caja().innerHTML = '<div class="card"><h2>📱 Equipos por cuenta</h2><p class="sub">Cuántos celulares o computadores pueden usar la misma cuenta a la vez en <b>' + esc(app().nombre) +
       '</b>. Si alguien entra en uno más, la app le pide elegir cuál cerrar. Evita cuentas compartidas.</p>' +
-      '<p class="sub">Ahora: ' + esc(e.abiertos || 0) + ' equipos abiertos en ' + esc(e.cuentas || 0) + ' cuentas · ' + esc(e.extras || 0) + ' cuentas con equipos extra.</p>' +
+      '<p class="sub">Ahora: ' + esc(e.abiertos || 0) + ' equipos abiertos en ' + esc(e.cuentas || 0) + ' cuentas · ' + esc(e.extras || 0) + ' negocios con equipos extra' + (e.vendidos ? ' (' + esc(e.vendidos) + ' equipos pagados)' : '') + '.</p>' +
       '<label>Tope por cuenta<input id="eqT" type="number" inputmode="numeric" min="1" max="20" value="' + esc(e.tope || 3) + '"></label>' +
-      '<label>➕ Equipos extra (lo que suma el extra)<input id="eqX" type="number" inputmode="numeric" min="0" max="20" value="' + esc(e.extra == null ? 2 : e.extra) + '"></label>' +
+      '<label>➕ Equipos extra (lo que suma el extra que das por correo)<input id="eqX" type="number" inputmode="numeric" min="0" max="20" value="' + esc(e.extra == null ? 2 : e.extra) + '"></label>' +
+      // G164 b: 📱 venta de equipos extra por cantidad (🧩 Módulos y Mis equipos de cada app). Premium paga el mismo % menos que en módulos.
+      '<label>💲 Precio por equipo extra al mes<input id="eqP" type="number" inputmode="numeric" min="0" max="1000000" step="10" value="' + esc(e.precio == null ? 500 : e.precio) + '"></label>' +
+      '<label class="fila" style="gap:8px"><input type="checkbox" id="eqV" style="width:auto"' + (e.venta === false ? '' : ' checked') + '> Vender equipos extra en la app (🧩 Módulos y Mis equipos)</label>' +
       '<label class="fila" style="gap:8px"><input type="checkbox" id="eqTodas" style="width:auto"> Guardar en todas las apps</label><button type="button" class="block" id="eqG">Guardar</button><div id="eqR"></div></div>' +
       '<div class="card"><h2>➕ Dar equipos extra</h2><p class="sub">A una cuenta de ' + esc(app().nombre) + ' (su negocio entero). 0 días = quitarlos.</p>' +
       '<label>Correo de la cuenta<input id="eqC" type="email" autocomplete="off" placeholder="cliente@correo.cl"></label>' +
       '<label>Días<input id="eqD" type="number" inputmode="numeric" min="0" max="3660" value="30"></label><button type="button" class="block" id="eqDar">Dar extra</button></div>';
     raiz.querySelector('#eqG').onclick = async () => {
-      const t = +raiz.querySelector('#eqT').value, x = +raiz.querySelector('#eqX').value, res = [];
+      const t = +raiz.querySelector('#eqT').value, x = +raiz.querySelector('#eqX').value, pr = Math.round(+raiz.querySelector('#eqP').value), ve = raiz.querySelector('#eqV').checked, res = [];
       const apps = raiz.querySelector('#eqTodas').checked ? M().APPS.filter(conectada) : [app()];
-      for (const a of apps) { try { const r = await M().rpcDe(M().cliente(a), 'cfx_equipos_guardar', { p_tope: t, p_extra: x }); res.push(a.nombre + ': ' + (r && r.error ? r.error : '✓')); } catch (y) { res.push(a.nombre + ': ' + nf(y)); } }
+      for (const a of apps) { try { const r = await M().rpcDe(M().cliente(a), 'cfx_equipos_guardar', { p_tope: t, p_extra: x, p_precio: pr, p_venta: ve }); res.push(a.nombre + ': ' + (r && r.error ? r.error : '✓')); } catch (y) { res.push(a.nombre + ': ' + nf(y)); } }
       raiz.querySelector('#eqR').innerHTML = res.map((z) => '<p class="sub">' + esc(z) + '</p>').join('');
     };
     raiz.querySelector('#eqDar').onclick = async () => {

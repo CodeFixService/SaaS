@@ -93,7 +93,10 @@ create table if not exists public.cfx_pagos (
 alter table public.cfx_pagos add column if not exists cupon text;
 alter table public.cfx_pagos add column if not exists meses int check (meses is null or meses between 1 and 24);
 -- G19: pago de un módulo o pack (null = Premium).
-alter table public.cfx_pagos add column if not exists producto text check (producto is null or producto ~ '^[a-z_]{2,30}$');
+alter table public.cfx_pagos add column if not exists producto text check (producto is null or producto ~ '^[a-z0-9_]{2,30}$');
+-- G164 b: 'equipos_N' (📱 N equipos más) lleva números.
+alter table public.cfx_pagos drop constraint if exists cfx_pagos_producto_check;
+alter table public.cfx_pagos add constraint cfx_pagos_producto_check check (producto is null or producto ~ '^[a-z0-9_]{2,30}$');
 alter table public.cfx_pagos drop constraint if exists cfx_pagos_medio_check;
 alter table public.cfx_pagos add constraint cfx_pagos_medio_check check (medio in ('link', 'transferencia', 'tarjeta', 'mp', 'flow'));
 -- G85 ⚡ Mercado Pago automático: cuándo se abrió y el n° de pago que lo confirmó (un pago de MP sirve una sola vez).
@@ -171,8 +174,8 @@ begin
   if p_periodo = 'meses' and coalesce(p_meses, 0) not between 2 and 11 then raise exception 'Elige de 2 a 11 meses'; end if;
   -- Módulo o pack (G19): solo el dueño del negocio, 1 mes o 1 año, y que se venda en esta app.
   if p_producto is not null then
-    if public.cfx_negocio_cuenta((y ->> 'id')::uuid) is distinct from (y ->> 'id')::uuid then raise exception 'Pide al dueño del negocio que haga el pago'; end if;
-    if p_periodo not in ('mensual', 'anual') or not coalesce((public.cfx_venta() ->> 'activo')::boolean, false) or cardinality(public.cfx_venta_modulos(p_producto)) = 0 then raise exception 'Módulo no válido'; end if;
+    if public.cfx_negocio_dueno(public.cfx_negocio_cuenta((y ->> 'id')::uuid)) is distinct from (y ->> 'id')::uuid then raise exception 'Pide al dueño del negocio que haga el pago'; end if;  -- G164 b: Billetera (el negocio no es la cuenta)
+    if p_periodo not in ('mensual', 'anual') or not public.cfx_venta_item_ok(p_producto) then raise exception 'Módulo no válido'; end if;
     if public.cfx_modulo_pronto(p_producto) is not null then raise exception '🔜 Todavía no disponible: %', public.cfx_modulo_pronto(p_producto); end if;  -- G163
   end if;
   if coalesce(p_monto, 0) < 1 then raise exception 'Escribe el monto que pagaste'; end if;
@@ -503,12 +506,12 @@ begin
   if coalesce(p_regalo, false) and p_periodo = 'inicio' then raise exception 'El primer pago es para tu cuenta: elige otro plan para regalar'; end if;
   if coalesce(p_regalo, false) and p_producto is not null and y ->> 'rol' <> 'negocio' then raise exception 'Los módulos se regalan desde una cuenta de negocio'; end if;
   if p_producto is not null and not coalesce(p_regalo, false) then
-    if public.cfx_negocio_cuenta((y ->> 'id')::uuid) is distinct from (y ->> 'id')::uuid then raise exception 'Pide al dueño del negocio que haga el pago'; end if;
-    if p_periodo not in ('mensual', 'anual') or not coalesce((public.cfx_venta() ->> 'activo')::boolean, false) or cardinality(public.cfx_venta_modulos(p_producto)) = 0 then raise exception 'Módulo no válido'; end if;
+    if public.cfx_negocio_dueno(public.cfx_negocio_cuenta((y ->> 'id')::uuid)) is distinct from (y ->> 'id')::uuid then raise exception 'Pide al dueño del negocio que haga el pago'; end if;  -- G164 b: Billetera (el negocio no es la cuenta)
+    if p_periodo not in ('mensual', 'anual') or not public.cfx_venta_item_ok(p_producto) then raise exception 'Módulo no válido'; end if;
     if public.cfx_modulo_pronto(p_producto) is not null then raise exception '🔜 Todavía no disponible: %', public.cfx_modulo_pronto(p_producto); end if;  -- G163
     cup := null;
   elsif p_producto is not null then
-    if p_periodo not in ('mensual', 'anual') or not coalesce((public.cfx_venta() ->> 'activo')::boolean, false) or cardinality(public.cfx_venta_modulos(p_producto)) = 0 then raise exception 'Módulo no válido'; end if;
+    if p_periodo not in ('mensual', 'anual') or not public.cfx_venta_item_ok(p_producto) then raise exception 'Módulo no válido'; end if;
     if public.cfx_modulo_pronto(p_producto) is not null then raise exception '🔜 Todavía no disponible: %', public.cfx_modulo_pronto(p_producto); end if;  -- G163
     cup := null;
   end if;
@@ -904,7 +907,7 @@ create table if not exists public.cfx_mp_subs (
   email       text not null default '',
   nombre      text not null default '',
   rol         text not null,
-  producto    text check (producto is null or producto ~ '^[a-z_]{2,30}$'),
+  producto    text check (producto is null or producto ~ '^[a-z0-9_]{2,30}$'),
   periodo     text not null check (periodo in ('mensual', 'anual')),
   monto       int not null check (monto > 0),
   pagador     text not null default '',
@@ -918,6 +921,8 @@ create table if not exists public.cfx_mp_subs (
   updated_at  timestamptz not null default now()
 );
 create index if not exists cfx_mp_subs_cuenta on public.cfx_mp_subs (cuenta, created_at desc);
+alter table public.cfx_mp_subs drop constraint if exists cfx_mp_subs_producto_check;  -- G164 b: 'equipos_N' lleva números
+alter table public.cfx_mp_subs add constraint cfx_mp_subs_producto_check check (producto is null or producto ~ '^[a-z0-9_]{2,30}$');
 create index if not exists cfx_mp_subs_viva on public.cfx_mp_subs (revisado_at) where estado <> 'cancelada';
 alter table public.cfx_mp_subs enable row level security;
 revoke all on public.cfx_mp_subs from anon, authenticated;
@@ -952,8 +957,8 @@ begin
   if y ->> 'rol' not in ('negocio', 'cliente') then raise exception 'Pide al dueño de la cuenta que lo active'; end if;
   if p_periodo not in ('mensual', 'anual') then raise exception 'La renovación automática es para 1 mes o 1 año'; end if;
   if pr is not null then
-    if public.cfx_negocio_cuenta(u) is distinct from u then raise exception 'Pide al dueño del negocio que lo active'; end if;
-    if not coalesce((public.cfx_venta() ->> 'activo')::boolean, false) or cardinality(public.cfx_venta_modulos(pr)) = 0 then raise exception 'Módulo no válido'; end if;
+    if public.cfx_negocio_dueno(public.cfx_negocio_cuenta(u)) is distinct from u then raise exception 'Pide al dueño del negocio que lo active'; end if;
+    if not public.cfx_venta_item_ok(pr) then raise exception 'Módulo no válido'; end if;
   end if;
   if m !~ '^[^@\s"<>]+@[^@\s"<>]+\.[a-z]{2,}$' or length(m) > 120 then raise exception 'Escribe el correo de tu cuenta de Mercado Pago'; end if;
   if v !~ '^https://[^\s"<>]+$' then raise exception 'Falta la dirección de regreso'; end if;
@@ -964,7 +969,7 @@ begin
   if monto < 1 then raise exception 'Este plan aún no tiene precio'; end if;
   -- Si lo que pagó sigue activo, el 1.er cobro es 1 día antes de que venza (no paga 2 veces lo mismo).
   if pr is null then h := (select max(hasta) from public.cfx_pagos where cuenta = u and producto is null and estado = 'aprobado' and not regalo);
-  else h := (select max(hasta) from public.cfx_modulos_negocio where negocio = u and modulo = any (public.cfx_venta_modulos(pr))); end if;
+  else h := (select max(hasta) from public.cfx_modulos_negocio where negocio = public.cfx_negocio_cuenta(u) and modulo = any (public.cfx_venta_modulos(pr))); end if;
   ini := greatest(now() + interval '5 minutes', coalesce(h - interval '1 day', now()));
   update public.cfx_mp_subs set estado = 'cancelada', updated_at = now() where cuenta = u and producto is not distinct from pr and estado = 'pendiente';  -- intento sin autorizar
   insert into public.cfx_mp_subs (cuenta, email, nombre, rol, producto, periodo, monto, pagador, inicio)

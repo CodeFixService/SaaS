@@ -15,6 +15,7 @@
 <style>
   main{max-width:440px;padding-top:8vh}.marca{text-align:center;margin-bottom:18px}
   .marca .logo{width:76px;height:76px;border-radius:22px;margin:0 auto 10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 45%,#000));color:#fff}
+  .marca .logo.app-ico{background:#0b1020 url(icons/icon-192.png) center / cover no-repeat !important}  /* ícono real de la app (galaxia.css pinta .marca .logo con !important) */
   .marca h1{margin:0;font-size:26px;letter-spacing:-.02em}.tabs2{display:flex;gap:8px;margin-bottom:12px}.tabs2 button{flex:1}
 </style>
 <script src="shared/equipos.js"></script>
@@ -24,7 +25,7 @@
 </head>
 <body>
 <main>
-  <div class="marca"><div class="logo"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><h1 id="nombreApp">Centro de Mando</h1><p class="muted" id="lema" style="margin:4px 0 0">Tu vida y tu trabajo, bajo control.</p></div>
+  <div class="marca"><div class="logo app-ico" role="img" aria-label="Centro de Mando"></div><h1 id="nombreApp">Centro de Mando</h1><p class="muted" id="lema" style="margin:4px 0 0">Tu vida y tu trabajo, bajo control.</p></div>
   <section class="card" id="vEntrar">
     <div class="tabs2"><button type="button" id="tE">Entrar</button><button type="button" class="ghost" id="tR">Crear cuenta</button></div>
     <div id="lQR" hidden></div>

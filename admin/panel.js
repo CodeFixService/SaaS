@@ -76,6 +76,8 @@
       return data || {};
     };
     const seg = (z, sel, f) => { z.querySelector(sel).onclick = (ev) => { const b = ev.target.closest('[data-f]'); if (!b) return; z.querySelectorAll(sel + ' [data-f]').forEach((x) => x.classList.toggle('on', x === b)); f(b.dataset.f); }; };
+    // QA 1.8 🔎 barra universal (núcleo CFX_FILTRO, modo datos): pintar() llama a fx.filtrar(lista, acc) y recibe la lista filtrada y ordenada.
+    const barra = (nodo, cfg, pintar) => { let fx = null, listo = false; if (nodo && global.CFX_FILTRO) CFX_FILTRO.montar(nodo, Object.assign({ alCambiar: (e, ctl) => { fx = ctl; if (listo) pintar(); } }, cfg)); listo = true; return { filtrar: (L, acc) => (fx ? fx.filtrar(L, acc) : L || []), refrescar: () => fx && fx.refrescar() }; };
     const wa = (tel, t) => { const n = String(tel || '').replace(/\D/g, ''); return 'https://wa.me/' + (n.length === 9 ? '56' + n : n) + '?text=' + encodeURIComponent(t || ''); };
     function acceso(titulo, msg, tel) {
       // G87 C · 🔑 si el mensaje lleva correo + contraseña, la app la marca temporal: al entrar debe crear la suya.
@@ -89,7 +91,7 @@
       const t = await pedir('💬 Mensaje para ' + nombre, { largo: true, si: 'Enviar', max: 1000, valor: texto || '', texto: 'Llega a su chat de soporte y la respuesta queda en CM → Mensajes.' }); if (!t || !t.trim()) return false;
       try { await rpc('cfx_chat_iniciar', { p_cuenta: cuenta, p_texto: t.trim(), p_nombre: nombre, p_rol: 'negocio' }); ctx.enviar(); toast('💬 Enviado a ' + nombre); return true; } catch (x) { toast('⚠️ ' + x.message); return false; }
     }
-    const ctx = { a, c, rpc, fn, seg, wa, acceso, soporte, enviar: () => { try { c.functions.invoke('enviar').catch(() => {}); } catch (e) { /* sin función */ } }, esc, toast, modal, confirmar, pedir, fecha, fechaHora, dias, hace, plata, item, vacio, fallo, tarjetaLink, qrCanvas };
+    const ctx = { a, c, rpc, fn, seg, barra, wa, acceso, soporte, enviar: () => { try { c.functions.invoke('enviar').catch(() => {}); } catch (e) { /* sin función */ } }, esc, toast, modal, confirmar, pedir, fecha, fechaHora, dias, hace, plata, item, vacio, fallo, tarjetaLink, qrCanvas };
     const L = (P[a.id] ? P[a.id](ctx) : []).concat([seccionLink(ctx)]);
     el.innerHTML = '<div class="titulo-v"><button type="button" class="small ghost" id="pnVolver">← Apps</button><h2 class="grow una" style="margin:0 0 0 8px;min-width:0">🧭 ' + esc(a.nombre.split(' ·')[0]) + '</h2></div><div id="pnZ"></div>';
     el.querySelector('#pnVolver').onclick = volver;

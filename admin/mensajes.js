@@ -30,7 +30,11 @@
   // ---------- G55 🐞 Fallas reportadas (Más → Cuenta y ayuda → 🐞 Reportar una falla, en cada app) ----------
   // G155 🔧 listo = Claude la arregló (nota en arreglo); solo Josué la cierra (✅ Revisada) o la devuelve (↩️ Sigue fallando).
   const EST = { nuevo: ['Nuevo', 'bad'], revisando: ['Revisando', 'warn'], listo: ['🔧 Lista para revisar', 'info'], real: ['✅ Revisada', 'ok'], no: ['❌ No es falla', ''] };
-  let verTodas = false;
+  // QA 1.8: el filtro Estado de la barra decide qué se carga (Por revisar / Nuevo / Revisando / Lista → abiertas; Revisada, No es falla o Todas → todas).
+  const ABIERTAS = ['porrevisar', 'nuevo', 'revisando', 'listo'];
+  const OP_EST = [['porrevisar', 'Por revisar', ['nuevo', 'listo']]].concat(Object.keys(EST).map((k) => [k, EST[k][0].replace(/^[^\p{L}]+/u, '')]));
+  const estFx = () => { let s = null; try { s = JSON.parse(sessionStorage.getItem('cfx-fx:cm-fallas')); } catch (x) { /* modo privado */ } return s ? ((s.g || {}).estado || '') : 'porrevisar'; };
+  let verTodas = !ABIERTAS.includes(estFx());
   async function fallas() {
     const L = [];
     await Promise.all(M().APPS.filter((a) => (M().estado[a.id] || {}).conectado).map(async (a) => {
@@ -205,7 +209,7 @@
         '<span class="cfx-fa-nom">' + esc(x.nombre || x.email || 'Sin nombre') + '</span>' +
         '<span class="cfx-fa-txt">' + (x.de === 'soporte' ? 'Tú: ' : '') + esc(String(x.texto || '').slice(0, 220)) + '</span></button>').join('') + '</div>' :
         '<p class="empty">Sin mensajes todavía 🎉</p>') +
-      '<div class="card" style="margin-top:14px"><div class="cfx-fa-cab"><h3>🐞 Fallas reportadas</h3>' + (fn ? '<span class="pill bad">' + fn + (fn === 1 ? ' nueva' : ' nuevas') + '</span>' : '') + (fl ? ' <span class="pill info">' + fl + ' 🔧 por revisar</span>' : '') + '</div>' +
+      '<div class="card" style="margin-top:14px"><div class="cfx-fa-cab"><h3>🐞 Fallas reportadas</h3>' + (fn ? '<span class="pill bad">' + fn + (fn === 1 ? ' nueva' : ' nuevas') + '</span>' : '') + (fl ? ' <span class="pill info">' + fl + ' 🔧 ' + (fl === 1 ? 'lista' : 'listas') + ' para revisar</span>' : '') + '</div>' +
         '<p class="sub" style="margin:4px 0 8px">Las envían desde Más → Cuenta y ayuda → 🐞 Reportar una falla. Si es real, regálale 15 días Premium.</p>' +
         (F.length ? '<div data-fx-fallas></div><div class="cfx-fa-lista" data-l-fallas>' + F.map((x, i) => {
           const es = EST[x.estado] || [x.estado, ''];
@@ -215,22 +219,25 @@
             '<span class="cfx-fa-nom">' + esc(x.nombre || x.email || 'Sin nombre') + '</span>' +
             '<span class="cfx-fa-txt">' + (x.con_foto ? '📷 ' : '') + esc(String(x.texto || '').slice(0, 220)) + '</span></button>';
         }).join('') + '</div>' :
-          '<p class="empty" style="margin:4px 0">' + (verTodas ? 'Sin reportes todavía' : 'Ninguna falla por revisar 🎉') + '</p>') +
+          '<div data-fx-fallas></div><p class="empty" style="margin:4px 0">' + (verTodas ? 'Sin reportes todavía' : 'Ninguna falla abierta 🎉') + '</p>') +
         '<div class="btns">' +
-        '<button type="button" class="small ghost" data-todas>' + (verTodas ? 'Ver solo las por revisar' : 'Ver también las respondidas') + '</button> <button type="button" class="small ghost" data-tunel>🔧 Túnel para Claude</button>' +
+        '<button type="button" class="small ghost" data-tunel>🔧 Túnel para Claude</button>' +
         (F.length ? ' <button type="button" class="small" data-bajar>📥 Descargar fallas (' + F.length + ')</button>' : '') + '</div></div>';
     if (window.CFX_FILTRO) {
-      if (F.length) CFX_FILTRO.montar(el.querySelector('[data-fx-fallas]'), { en: el.querySelector('[data-l-fallas]'), buscar: 'Buscar falla…', clave: 'cm-fallas',
-        grupos: [{ k: 'app', t: 'App' }, { k: 'estado', t: 'Estado' }], fecha: true, orden: true, vacio: 'Ninguna falla coincide' });
+      const opApps = M().APPS.map((a) => [a.id, corto(a)]);
+      // La barra de Fallas va siempre (aunque no haya abiertas) para poder pedir las respondidas.
+      CFX_FILTRO.montar(el.querySelector('[data-fx-fallas]'), { en: el.querySelector('[data-l-fallas]'), buscar: 'Buscar falla…', clave: 'cm-fallas',
+        grupos: [{ k: 'estado', t: 'Estado', todos: 'Todas', op: OP_EST }, { k: 'app', t: 'App', op: opApps, auto: true }], inicial: { g: { estado: 'porrevisar' } },
+        fecha: true, orden: true, vacio: 'Ninguna falla coincide',
+        alElegir: (k, v, e) => { const t = !ABIERTAS.includes(e.g.estado || ''); if (t === verTodas) return; verTodas = t; return render(el); } });
       if (L.length) CFX_FILTRO.montar(el.querySelector('[data-fx-chats]'), { en: el.querySelector('[data-l-chats]'), buscar: 'Buscar conversación', clave: 'cm-chats',
-        grupos: [{ k: 'app', t: 'App' }, { k: 'leido', t: 'Estado', op: [['no', 'Sin leer'], ['si', 'Leídas']] }], fecha: true, orden: true, vacio: 'Ninguna conversación coincide' });
+        grupos: [{ k: 'app', t: 'App', op: opApps, auto: true }, { k: 'leido', t: 'Estado', todos: 'Todas', op: [['no', 'Sin leer'], ['si', 'Leídas']] }], fecha: true, orden: true, vacio: 'Ninguna conversación coincide' });
     }
     el.onclick = (ev) => {
-      const b = ev.target.closest('[data-i],[data-con],[data-f],[data-todas],[data-tunel],[data-bajar]'); if (!b) return;
+      const b = ev.target.closest('[data-i],[data-con],[data-f],[data-tunel],[data-bajar]'); if (!b) return;
       if (b.hasAttribute('data-bajar')) return descargar(F, b);
       if (b.hasAttribute('data-tunel')) return tunel();
       if (b.dataset.f) return falla(F[+b.dataset.f]);
-      if (b.hasAttribute('data-todas')) { verTodas = !verTodas; return render(el); }
       if (b.dataset.con) return M().conectar(M().APPS.find((a) => a.id === b.dataset.con), () => render(el));
       hilo(L[+b.dataset.i]);
     };

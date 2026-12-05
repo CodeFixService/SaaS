@@ -315,6 +315,20 @@ Necesitas una cuenta de Mercado Pago de prueba o la tuya (el pago es real: usa u
 2. 🅿️ Estaciona (dueño): Más → 🚗 Mis estacionamientos: sin link/banco/MP sale "⚠️ Tus arrendatarios no pueden pagar en línea". Con solo 🏦 datos de banco ya no sale, y quien reserva ve "🏦 Transfiere $…" + 📋 Copiar datos.
 3. 🚲 BiciTaller (taller): abre una orden de un cliente CON cuenta → botón **💬 Chat** (el mismo chat de Mensajes). Orden sin cuenta: no aparece (queda 📲 WhatsApp y 🔗 enlace).
 
+## G164 b · 📱 Nombre de cada equipo + equipos extra a la VENTA (núcleo 3.83) · CM 6.08 (bd 4.83) · Despega 7.41 (bd 6.07) · Barbería 3.92 (bd 3.32) · Billetera 1.21.155 (bd 89) · BiciTaller 3.83 (bd 2.83) · Estaciona 2.71 (bd 84)
+1. Cloudflare en Listo → **CM → Apps → ⬆️ Actualizar base** en las 6 (sin esto la tarjeta no aparece; la app sigue igual que antes).
+2. **CM → Control → 📱 Equipos**: revisa **💲 Precio por equipo extra al mes** (viene en **$500**) y ✅ **Vender equipos extra** → marca "Guardar en todas las apps" → **Guardar**. Premium paga el mismo % menos que en módulos.
+3. Prueba con una cuenta de negocio: **⚙️ Ajustes → 🧩 Módulos** (y **Mi cuenta → Avanzado → 📱 Mis equipos**) → tarjeta **📱 Más equipos conectados** → elige **+3** → **Sumar 3 equipos · $1.500** → paga (transferencia/MP) → apruébalo en el CM → el tope sube a 6.
+4. En **📱 Mis equipos** toca **✏️** → escribe "Caja del local" → queda con ese nombre (también en la ventana "elige cuál cerrar").
+5. Si algo no cuadra: apaga la venta en el paso 2 (nada se borra).
+
+## G185 · 🎨 Rueda de colores propia y color de la app en BiciTaller (núcleo 3.84) · CM 6.09 · Despega 7.42 · Barbería 3.93 · Billetera 1.21.156 · BiciTaller 3.84 · Estaciona 2.72 (bases SIN cambio)
+1. BiciTaller como dueño del taller → foto arriba → 🎨 Personalizar → **Color de la app**: toca un color → la app cambia al tiro (y tu página de reservas también).
+2. Toca **🎡 Rueda de colores** → toca o arrastra en el círculo, mueve el **Brillo** → abajo **🌈 Con degradado** → toca **2º color** y elige otro → **✅ Usar este color**.
+3. **Temas listos → Alto contraste**: el fondo queda blanco (o negro en oscuro), sin el brillo verde. **De fábrica** lo devuelve.
+4. Más → 🏪 Perfil del taller → toca la cajita de color → se abre la misma rueda (ya no la de Google).
+5. Repite el paso 2 en las otras 5 apps (🎨 Personalizar → Color de la app).
+
 ## G173 · ➕ El + del menú en computador sin cuadrado (núcleo 3.64) · CM 5.98 · Despega 7.14 · Barbería 3.84 · Billetera 1.21.145 · BiciTaller 3.74 · Estaciona 2.63 (bases SIN cambio)
 0. Cloudflare Listo → CM → Apps → 🚀 Liberar todo.
 1. En el COMPUTADOR, abre el Centro de Mando (cuenta Premium) → el ➕ dorado del menú lateral es un círculo limpio, sin cuadrado adentro. En el celular sigue igual.

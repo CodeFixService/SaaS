@@ -1,6 +1,6 @@
 {
-  "version": "6.05",
-  "bd": "4.82",
+  "version": "6.09",
+  "bd": "4.83",
   "funcion": "3.7",
-  "notas": "🎯 G181: en pestañas y filtros solo la opción elegida queda pintada con el degradado (antes quedaban todas las que tocabas) y siempre se centra en la tira."
+  "notas": "🎨 Rueda de colores propia: eliges cualquier color, con o sin degradado · al elegir un fondo o tema el fondo queda limpio."
 }
