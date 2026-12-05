@@ -322,6 +322,13 @@ Necesitas una cuenta de Mercado Pago de prueba o la tuya (el pago es real: usa u
 4. En **📱 Mis equipos** toca **✏️** → escribe "Caja del local" → queda con ese nombre (también en la ventana "elige cuál cerrar").
 5. Si algo no cuadra: apaga la venta en el paso 2 (nada se borra).
 
+## G185 · 🎨 Rueda de colores propia y color de la app en BiciTaller (núcleo 3.84) · CM 6.09 · Despega 7.42 · Barbería 3.93 · Billetera 1.21.156 · BiciTaller 3.84 · Estaciona 2.72 (bases SIN cambio)
+1. BiciTaller como dueño del taller → foto arriba → 🎨 Personalizar → **Color de la app**: toca un color → la app cambia al tiro (y tu página de reservas también).
+2. Toca **🎡 Rueda de colores** → toca o arrastra en el círculo, mueve el **Brillo** → abajo **🌈 Con degradado** → toca **2º color** y elige otro → **✅ Usar este color**.
+3. **Temas listos → Alto contraste**: el fondo queda blanco (o negro en oscuro), sin el brillo verde. **De fábrica** lo devuelve.
+4. Más → 🏪 Perfil del taller → toca la cajita de color → se abre la misma rueda (ya no la de Google).
+5. Repite el paso 2 en las otras 5 apps (🎨 Personalizar → Color de la app).
+
 ## G173 · ➕ El + del menú en computador sin cuadrado (núcleo 3.64) · CM 5.98 · Despega 7.14 · Barbería 3.84 · Billetera 1.21.145 · BiciTaller 3.74 · Estaciona 2.63 (bases SIN cambio)
 0. Cloudflare Listo → CM → Apps → 🚀 Liberar todo.
 1. En el COMPUTADOR, abre el Centro de Mando (cuenta Premium) → el ➕ dorado del menú lateral es un círculo limpio, sin cuadrado adentro. En el celular sigue igual.
