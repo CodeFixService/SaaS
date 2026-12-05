@@ -111,12 +111,18 @@
         '<label>Nombre de la barbería<input id="bbB" maxlength="80" placeholder="Ej: Barbería El Bigote"></label><label>Nombre del dueño<input id="bbN" maxlength="80"></label>' +
         '<label>Correo del dueño (con este entra)<input id="bbE" type="email" autocomplete="off"></label><label>WhatsApp<input id="bbT" inputmode="tel" placeholder="+56 9…"></label>' +
         '<p class="sub" id="bbReg"></p><div class="btns"><button type="button" id="bbOk">Crear barbería</button></div><p class="err" id="bbErr"></p></div>' +
-        '<input style="margin-top:10px" id="bbQ" type="search" placeholder="Buscar barbería…" aria-label="Buscar barbería">' +
-        '<div class="seg" id="bbF" style="margin-top:8px"><button type="button" class="on" data-f="">Todas</button><button type="button" data-f="premium">⭐ Premium</button><button type="button" data-f="free">Free</button><button type="button" data-f="vence">⏳ Por vencer</button>' +
-        '<button type="button" data-f="inactivas">😴 Inactivas</button><button type="button" data-f="susp">⛔ Suspendidas</button><button type="button" data-f="solas">✨ Se registraron solas</button></div><p class="sub" id="bbCt"></p><div id="bbL"><p class="sub">Cargando…</p></div>';
-      let L = [], f = '';
+        '<div id="bbFx" style="margin-top:10px"></div><p class="sub" id="bbCt"></p><div id="bbL"><p class="sub">Cargando…</p></div>';
+      let L = [];
+      const si = (k) => (b) => (FILTROS[k](b) ? 'si' : 'no');
+      const fx = X.barra(z.querySelector('#bbFx'), { buscar: 'Buscar barbería…', clave: 'cm-bb-bar', grupos: [
+        { k: 'plan', t: 'Plan', op: [['premium', 'Premium'], ['vence', 'Premium por vencer (7 días)'], ['free', 'Free']] }, { k: 'act', t: 'Actividad', op: [['no', 'Entró en 14 días'], ['si', 'Inactiva (14+ días)']] },
+        { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Habilitada'], ['susp', 'Suspendida']] }, { k: 'origen', t: 'Origen', op: [['sola', 'Se registró sola'], ['admin', 'Creada por ti']] }],
+        fecha: true, orden: true, ordenes: [['ventas', 'Más ventas del mes'], ['reservas', 'Más reservas'], ['clientes', 'Más clientes']], vacio: 'Ninguna barbería coincide' }, () => pintar());
       const pintar = () => {
-        const t = z.querySelector('#bbQ').value.trim().toLowerCase(), l = L.filter((b) => (!t || (b.nombre + ' ' + b.dueno + ' ' + b.email).toLowerCase().includes(t)) && FILTROS[f](b));
+        if (!z.querySelector('#bbL')) return;
+        const l = fx.filtrar(L, { texto: (b) => [b.nombre, b.dueno, b.email, b.codigo, b.socio, b.referida].join(' '), nombre: (b) => b.nombre, fecha: (b) => b.created_at,
+          plan: (b) => (b.premium ? ['premium'].concat(FILTROS.vence(b) ? ['vence'] : []) : ['free']), act: si('inactivas'), cuenta: (b) => (b.suspended ? 'susp' : 'ok'), origen: (b) => (b.registro_solo ? 'sola' : 'admin'),
+          ventas: (b) => b.ventas, reservas: (b) => b.reservas, clientes: (b) => b.clientes });
         z.querySelector('#bbCt').textContent = l.length + ' barbería(s)';
         z.querySelector('#bbL').innerHTML = l.map((b) => { const rec = recomendaciones(b).length;
           return '<div class="card"><b>' + esc(b.nombre) + '</b> ' + (b.premium ? '<span class="pill pro">⭐ PREMIUM</span>' : '<span class="pill">FREE</span>') + (b.suspended ? ' <span class="pill bad">Suspendida</span>' : '') + nota(b.calificacion) + (rec ? ' <span class="pill warn">💡 ' + rec + '</span>' : '') +
@@ -127,7 +133,6 @@
             '<a class="btn small ghost" target="_blank" rel="noopener" href="' + esc(web + 'b/?b=' + encodeURIComponent(b.codigo)) + '">🔗 Su link</a></div></div>'; }).join('') || vacio(L.length ? 'Ninguna barbería con este filtro.' : 'Crea tu primera barbería con ➕.');
       };
       const cargar = async () => { try { L = await rpc('admin_barberias'); pintar(); } catch (x) { fallo(z.querySelector('#bbL'), x); } };
-      z.querySelector('#bbQ').oninput = pintar; X.seg(z, '#bbF', (v) => { f = v; pintar(); });
       z.querySelector('#bbL').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; const n = L.find((x) => x.id === (b.dataset.ver || b.dataset.msg)); if (!n) return;
         if (b.dataset.ver) ficha(n, cargar); else tip(n, ''); };
       z.querySelector('#bbMas').onclick = () => { const fm = z.querySelector('#bbForm'); fm.hidden = !fm.hidden; const g = regla('dias_regalo');
@@ -229,18 +234,25 @@
 
     /* ---------- Usuarios (clientes y barberos) ---------- */
     async function usuarios(z) {
-      z.innerHTML = '<div class="seg" id="usM"><button type="button" class="on" data-f="clientes">👥 Clientes</button><button type="button" data-f="equipo">✂️ Barberos y dueños</button></div>' +
-        '<input id="usQ" type="search" placeholder="Buscar…" aria-label="Buscar usuario"><p class="sub" id="usCt"></p><div id="usL"><p class="sub">Cargando…</p></div>';
-      let L = [], modo = 'clientes';
+      const opBar = [];
+      z.innerHTML = '<div id="usFx"></div><p class="sub" id="usCt"></p><div id="usL"><p class="sub">Cargando…</p></div>';
+      let L = [];
+      const fx = X.barra(z.querySelector('#usFx'), { buscar: 'Buscar usuario…', clave: 'cm-bb-us', grupos: [
+        { k: 'rol', t: 'Tipo', op: [['client', 'Clientes'], ['equipo', 'Barberos y dueños', ['owner', 'barber', 'socio']], ['owner', 'Dueños'], ['barber', 'Barberos']] },
+        { k: 'plan', t: 'Plan', op: [['premium', 'Premium'], ['normal', 'Normal']] }, { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Habilitada'], ['susp', 'Suspendida']] }, { k: 'bar', t: 'Barbería', op: opBar, auto: true }],
+        inicial: { g: { rol: 'client' } }, fecha: true, orden: true, vacio: 'Ningún usuario coincide' }, () => pintar());
       const pintar = () => {
-        const t = z.querySelector('#usQ').value.trim().toLowerCase(), l = L.filter((u) => !t || (u.nombre + ' ' + u.email + ' ' + (u.barberia || '')).toLowerCase().includes(t));
+        if (!z.querySelector('#usL')) return;
+        const l = fx.filtrar(L, { texto: (u) => [u.nombre, u.email, u.barberia, u.telefono].join(' '), nombre: (u) => u.nombre, fecha: (u) => u.created_at, rol: (u) => u.rol,
+          plan: (u) => (u.premium ? 'premium' : 'normal'), cuenta: (u) => (u.suspended ? 'susp' : 'ok'), bar: (u) => u.barberia || '' });
         z.querySelector('#usCt').textContent = l.length + ' usuario(s) · ' + l.filter((u) => u.premium).length + ' Premium';
         z.querySelector('#usL').innerHTML = l.length ? '<ul class="list">' + l.slice(0, 500).map((u) => '<li><div class="grow"><b>' + esc(u.nombre) + '</b> ' + (u.premium ? '<span class="pill pro">⭐</span>' : '') + (u.suspended ? ' <span class="pill bad">Suspendido</span>' : '') +
           '<div class="sub" style="overflow-wrap:break-word">' + App.correo(u.email) + ' · ' + esc(u.barberia || '') + ' · ' + (ROL[u.rol] || u.rol) + (u.premium && u.premium_until ? ' · hasta ' + fecha(u.premium_until) : '') + ' · visto ' + hace(u.last_seen) + '</div></div>' +
           '<button type="button" class="small ghost" data-u="' + esc(u.id) + '">›</button></li>').join('') + '</ul>' : vacio('Nadie aún.');
       };
-      const cargar = async () => { try { L = await rpc('admin_usuarios', { p_rol: modo === 'clientes' ? 'client' : null, p_barberia: null }); if (modo === 'equipo') L = L.filter((u) => u.rol !== 'client'); pintar(); } catch (x) { fallo(z.querySelector('#usL'), x); } };
-      z.querySelector('#usQ').oninput = pintar; X.seg(z, '#usM', (v) => { modo = v; cargar(); });
+      // Barbería: todas las que existen (no solo las de los usuarios cargados).
+      const cargar = async () => { try { const [u, b] = await Promise.all([rpc('admin_usuarios', { p_rol: null, p_barberia: null }), rpc('admin_barberias').catch(() => [])]); L = u;
+        const g = opBar; g.length = 0; (b || []).map((x) => x.nombre).filter(Boolean).sort((a, c) => a.localeCompare(c, 'es')).forEach((n) => g.push([n, n])); fx.refrescar(); pintar(); } catch (x) { fallo(z.querySelector('#usL'), x); } };
       z.querySelector('#usL').onclick = (ev) => { const b = ev.target.closest('[data-u]'); if (b) fichaUsuario(L.find((u) => u.id === b.dataset.u), cargar); };
       cargar();
     }

@@ -80,21 +80,19 @@
   let negRol = 'negocio', negQ = '';
   const fecha = (f) => !f ? '' : /infinity/.test(f) ? 'sin vencimiento' : new Date(f).toLocaleDateString('es-CL');
   async function negocios() {
-    caja().innerHTML = '<div class="card"><div class="seg" style="display:flex;gap:8px;margin-bottom:8px"><button type="button" data-rol="negocio" class="' + (negRol === 'negocio' ? 'on' : '') + '">Negocios</button>' +
-      '<button type="button" data-rol="cliente" class="' + (negRol === 'cliente' ? 'on' : '') + '">Clientes</button></div>' +
-      '<label>Buscar<input id="ngQ" type="search" maxlength="80" placeholder="Correo o nombre" value="' + esc(negQ) + '"></label><div id="ngL"><p class="sub">Cargando…</p></div></div>';
-    const q = raiz.querySelector('#ngQ'); let t = 0;
-    q.oninput = () => { clearTimeout(t); t = setTimeout(() => { negQ = q.value.trim(); lista(); }, 350); };
-    const lista = async () => {
-      const el = raiz.querySelector('#ngL'); let L;
-      try { L = await rpc('cfx_negocios', { p_q: negQ, p_rol: negRol }); } catch (x) { el.innerHTML = '<p class="sub warn">' + esc(nf(x)) + '</p>'; return; }
-      if (L && L.error) { el.innerHTML = '<p class="sub warn">' + esc(L.error) + '</p>'; return; }
-      el.innerHTML = '<p class="sub">' + L.length + (L.length >= 300 ? '+ (afina la búsqueda)' : '') + ' cuenta(s)</p>' + (L.map((n, i) => '<div class="ng-f" style="padding:10px 0;border-top:1px solid var(--line)">' +
+    // QA 1.8 🔎 barra: el texto y Tipo (negocios/clientes) se piden al servidor; Plan, Cuenta, fecha y orden filtran lo que llegó.
+    caja().innerHTML = '<div class="card"><div id="ngFx"></div><div id="ngL"><p class="sub">Cargando…</p></div></div>';
+    let t = 0, T = null, fx = null;
+    const pinta = () => {
+      const el = raiz.querySelector('#ngL'); if (!el || !T) return;
+      const L = fx ? fx.filtrar(T, { texto: (n) => (n.nombre || '') + ' ' + n.email, nombre: (n) => n.nombre || n.email, fecha: (n) => n.creado, rol: () => negRol,
+        plan: (n) => (n.premium_hasta ? 'premium' : 'gratis'), cuenta: (n) => (n.suspendido ? 'susp' : 'ok') }) : T;
+      el.innerHTML = '<p class="sub">' + L.length + (T.length >= 300 ? '+ (afina la búsqueda)' : '') + ' cuenta(s)</p>' + (L.map((n, i) => '<div class="ng-f" style="padding:10px 0;border-top:1px solid var(--line)">' +
         '<b style="display:block;overflow-wrap:break-word">' + esc(n.nombre || n.email) + '</b><span class="sub" style="display:block;overflow-wrap:break-word">' + App.correo(n.email) + ' · desde ' + fecha(n.creado) + (n.suspendido ? ' · ⛔ suspendida' : '') + '</span>' +
         '<span class="sub" style="display:block">' + (n.premium_hasta ? '⭐ Premium hasta ' + fecha(n.premium_hasta) : 'Gratis') + '</span>' +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><button type="button" class="small" data-p="30" data-i="' + i + '">+1 mes</button><button type="button" class="small" data-p="90" data-i="' + i + '">+3 meses</button>' +
         '<button type="button" class="small" data-p="365" data-i="' + i + '">+1 año</button>' + (n.premium_hasta ? '<button type="button" class="small ghost" data-p="0" data-i="' + i + '">Quitar</button>' : '') +
-        '<button type="button" class="small ghost" data-k="' + i + '">🔑 Key</button></div></div>').join('') || '<p class="empty">Sin cuentas</p>');
+        '<button type="button" class="small ghost" data-k="' + i + '">🔑 Key</button></div></div>').join('') || '<p class="empty">' + (T.length ? 'Ninguna cuenta coincide' : 'Sin cuentas') + '</p>');
       el.onclick = async (ev) => {
         const b = ev.target.closest('[data-p], [data-k]'); if (!b) return;
         const n = L[+(b.dataset.i ?? b.dataset.k)]; if (!n) return;
@@ -117,8 +115,18 @@
         toast(dias ? '⭐ Premium hasta ' + fecha(r.hasta) : 'Premium quitado'); lista();
       };
     };
-    caja().querySelectorAll('[data-rol]').forEach((b) => { b.onclick = () => { negRol = b.dataset.rol; negocios(); }; });
-    lista();
+    const lista = async () => {
+      const el = raiz.querySelector('#ngL'); let L;
+      try { L = await rpc('cfx_negocios', { p_q: negQ, p_rol: negRol }); } catch (x) { el.innerHTML = '<p class="sub warn">' + esc(nf(x)) + '</p>'; return; }
+      if (L && L.error) { el.innerHTML = '<p class="sub warn">' + esc(L.error) + '</p>'; return; }
+      T = L; pinta();
+    };
+    if (global.CFX_FILTRO) {
+      fx = CFX_FILTRO.montar(raiz.querySelector('#ngFx'), { buscar: 'Correo o nombre', clave: 'cm-ctl-neg', grupos: [{ k: 'rol', t: 'Tipo', sinTodos: true, op: [['negocio', 'Negocios'], ['cliente', 'Clientes']] },
+        { k: 'plan', t: 'Plan', op: [['premium', 'Premium'], ['gratis', 'Gratis']] }, { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Activa'], ['susp', 'Suspendida']] }],
+        inicial: { g: { rol: 'negocio' } }, fecha: true, orden: true, vacio: 'Ninguna cuenta coincide',
+        alCambiar: (e) => { const nr = e.g.rol || 'negocio', nq = e.q.trim(); if (T && nr === negRol && nq === negQ) return pinta(); const de = nr !== negRol || !T ? 0 : 350; negRol = nr; negQ = nq; clearTimeout(t); t = setTimeout(lista, de); } });
+    } else lista();
   }
 
   async function keys() {

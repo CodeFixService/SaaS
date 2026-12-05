@@ -315,7 +315,7 @@ Necesitas una cuenta de Mercado Pago de prueba o la tuya (el pago es real: usa u
 2. 🅿️ Estaciona (dueño): Más → 🚗 Mis estacionamientos: sin link/banco/MP sale "⚠️ Tus arrendatarios no pueden pagar en línea". Con solo 🏦 datos de banco ya no sale, y quien reserva ve "🏦 Transfiere $…" + 📋 Copiar datos.
 3. 🚲 BiciTaller (taller): abre una orden de un cliente CON cuenta → botón **💬 Chat** (el mismo chat de Mensajes). Orden sin cuenta: no aparece (queda 📲 WhatsApp y 🔗 enlace).
 
-## G164 b · 📱 Nombre de cada equipo + equipos extra a la VENTA (núcleo 3.82) · CM 6.07 (bd 4.83) · Despega 7.40 (bd 6.07) · Barbería 3.91 (bd 3.32) · Billetera 1.21.154 (bd 89) · BiciTaller 3.82 (bd 2.83) · Estaciona 2.70 (bd 84)
+## G164 b · 📱 Nombre de cada equipo + equipos extra a la VENTA (núcleo 3.83) · CM 6.08 (bd 4.83) · Despega 7.41 (bd 6.07) · Barbería 3.92 (bd 3.32) · Billetera 1.21.155 (bd 89) · BiciTaller 3.83 (bd 2.83) · Estaciona 2.71 (bd 84)
 1. Cloudflare en Listo → **CM → Apps → ⬆️ Actualizar base** en las 6 (sin esto la tarjeta no aparece; la app sigue igual que antes).
 2. **CM → Control → 📱 Equipos**: revisa **💲 Precio por equipo extra al mes** (viene en **$500**) y ✅ **Vender equipos extra** → marca "Guardar en todas las apps" → **Guardar**. Premium paga el mismo % menos que en módulos.
 3. Prueba con una cuenta de negocio: **⚙️ Ajustes → 🧩 Módulos** (y **Mi cuenta → Avanzado → 📱 Mis equipos**) → tarjeta **📱 Más equipos conectados** → elige **+3** → **Sumar 3 equipos · $1.500** → paga (transferencia/MP) → apruébalo en el CM → el tope sube a 6.

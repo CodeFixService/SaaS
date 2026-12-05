@@ -103,15 +103,17 @@
       } },
       { k: 'negocios', ico: '👛', t: 'Billeteras', d: 'Pro, prueba, aviso, nota, desactivar y crear', abrir: async (z) => {
         z.innerHTML = '<div class="btns" style="margin-top:0"><button type="button" class="small" id="ngMas">➕ Crear cuenta</button><button type="button" class="small ghost" id="ngCsv">📄 Exportar lista (CSV)</button><button type="button" class="small ghost" id="ngAv">📣 Aviso a todas</button></div>' +
-          '<input id="ngQ" type="search" placeholder="🔎 Nombre o correo" aria-label="Buscar billetera"><div class="seg" id="ngF" style="margin-top:8px">' + [['todos', 'Todas'], ['pro', '⭐ Pro'], ['prueba', 'En prueba'], ['free', 'Free'], ['vence', '⏳ Por vencer'], ['inactivos', '💤 Sin actividad 7 días'], ['suspendido', '⛔ Suspendidas'], ['eliminado', 'Por borrar']]
-            .map(([v, t], i) => '<button type="button" data-f="' + v + '"' + (i ? '' : ' class="on"') + '>' + t + '</button>').join('') + '</div><p class="sub" id="ngCt"></p><div id="ngL"><p class="sub">Cargando…</p></div>';
-        let N = [], f = 'todos', t;
-        const cargar = async () => { try { N = await rpc('admin_negocios', { p_buscar: z.querySelector('#ngQ').value.trim(), p_filtro: f }); } catch (x) { return fallo(z.querySelector('#ngL'), x); }
+          '<div id="ngFx"></div><p class="sub" id="ngCt"></p><div id="ngL"><p class="sub">Cargando…</p></div>';
+        // QA 1.8 🔎 barra: texto y "Mostrar" se buscan en el servidor.
+        let N = [], f = 'todos', q = null, t;
+        const cargar = async () => { try { N = await rpc('admin_negocios', { p_buscar: q || '', p_filtro: f }); } catch (x) { return fallo(z.querySelector('#ngL'), x); }
           z.querySelector('#ngCt').textContent = N.length + ' billetera(s)';
           z.querySelector('#ngL').innerHTML = N.length ? '<ul class="list">' + N.map((n) => '<li><div class="grow"><b>' + esc(n.nombre) + '</b>' + (n.soporte ? ' 💬' : '') + ' <span class="pill ' + (n.estado !== 'activo' ? 'bad' : { pro: 'pro', prueba: 'info', free: '' }[n.plan] || '') + '">' + esc(n.estado !== 'activo' ? n.estado : PLAN[n.plan] || n.plan) + '</span>' +
             '<div class="sub" style="overflow-wrap:break-word">' + App.correo(n.email) + ' · ' + n.clientes + ' clientes · ' + (n.movimientos_mes || 0) + ' mov/mes · entró ' + hace(n.ultimo_uso) + '</div></div><button type="button" class="small ghost" data-id="' + esc(n.id) + '">👁️ Ver</button></li>').join('') + '</ul>' : vacio('Sin resultados.'); };
-        z.querySelector('#ngQ').oninput = () => { clearTimeout(t); t = setTimeout(cargar, 300); };
-        X.seg(z, '#ngF', (v) => { f = v; cargar(); });
+        const conFx = !!global.CFX_FILTRO;
+        if (conFx) CFX_FILTRO.montar(z.querySelector('#ngFx'), { buscar: 'Nombre o correo', clave: 'cm-bi-neg', grupos: [{ k: 'f', t: 'Mostrar', todos: 'Todas', op: [['pro', 'Pro'], ['prueba', 'En prueba'], ['free', 'Free'],
+          ['vence', 'Por vencer'], ['inactivos', 'Sin actividad 7 días'], ['suspendido', 'Suspendidas'], ['eliminado', 'Por borrar']] }],
+          alCambiar: (e) => { const nf = e.g.f || 'todos', nq = e.q.trim(), ini = q === null; if (nf === f && nq === q) return; f = nf; q = nq; clearTimeout(t); t = setTimeout(cargar, ini ? 0 : 300); } });
         z.querySelector('#ngL').onclick = (ev) => { const b = ev.target.closest('[data-id]'); if (b) ficha(N.find((n) => n.id === b.dataset.id), cargar); };
         z.querySelector('#ngMas').onclick = () => crearCuenta(cargar);
         z.querySelector('#ngAv').onclick = () => aviso('todos', null);
@@ -120,7 +122,7 @@
             { t: 'Prueba hasta', v: (n) => n.prueba_hasta || '' }, { t: 'Pro hasta', v: (n) => n.premium_hasta || '' }, { t: 'Clientes', v: (n) => n.clientes }, { t: 'Movimientos del mes', v: (n) => n.movimientos_mes || 0 }, { t: 'Último uso', v: (n) => n.ultimo_uso || '' }, { t: 'Creada', v: (n) => n.creado }]);
           const u = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a'); a.href = u; a.download = 'billeteras-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
         };
-        cargar();
+        if (!conFx) cargar();
       } },
       { k: 'limpieza', ico: '🧹', t: 'Limpieza y respaldo', d: 'Comprobantes, avisos, cola, sesiones y Excel', abrir: async (z) => {
         z.innerHTML = '<div class="card"><p class="sub">Descarga el respaldo antes de limpiar.</p><div class="btns">' + [['comprobantes', '🧾 Comprobantes viejos', 'Borra las fotos de comprobantes revisados más antiguas que los días de Reglas.'], ['avisos', '🔔 Avisos leídos', 'Borra los avisos leídos de más de 30 días.'],
