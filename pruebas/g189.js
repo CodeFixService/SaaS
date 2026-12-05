@@ -1,4 +1,4 @@
-// G187 · 🔎 Buscador universal del núcleo (buscar.js) en el INICIO de las 6 apps: pantallas, opciones del Más y datos propios.
+// G189 · 🔎 Buscador universal del núcleo (buscar.js) en el INICIO de las 6 apps: pantallas, opciones del Más y datos propios.
 //   FALLA con lo viejo (no hay barra). Uso: ANCHO=384 node g187.js [cm despega barberia billetera bicitaller estaciona]
 const { abrir } = require('./h'); const { APPS, entrar, execSync } = require('./apps6');
 let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) f++; };

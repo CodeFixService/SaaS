@@ -28,7 +28,7 @@
   const irAjuste = (k) => { show('ajustes'); AJ.abrir(k); };
   App.ponerIconos(); App.campana($('bCampana'));
 
-  // G187 🔎 Buscador universal (núcleo buscar.js) arriba del Resumen: pestañas, ajustes, secciones y usuarios de las apps. Un solo nodo (no pierde lo escrito al refrescar).
+  // G189 🔎 Buscador universal (núcleo buscar.js) arriba del Resumen: pestañas, ajustes, secciones y usuarios de las apps. Un solo nodo (no pierde lo escrito al refrescar).
   let BUS = null;
   function buscador() {
     if (!window.CFX_BUSCAR) return null;
