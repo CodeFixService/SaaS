@@ -1,6 +1,6 @@
 {
-  "version": "6.17",
+  "version": "6.18",
   "bd": "4.83",
   "funcion": "3.7",
-  "notas": "✅ Centro de Mando: la app de reservas se ve como Reservaki en todas partes (panel, menús y crear cuentas), con su ícono ✓."
+  "notas": "🔄 Las actualizaciones se instalan bien a la primera (ya no vuelve a la versión anterior)."
 }

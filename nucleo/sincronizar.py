@@ -13,11 +13,14 @@ Hace en cada repositorio:
      de cada instalar.sql (BiciTaller: schema.sql y luego node supabase/generar.mjs). <CHK> = cómo exige ser admin cada app.
   7. Copia _headers (encabezados de seguridad y caché de Cloudflare) a la raíz.
   8. Escribe nucleo/proyectos.json (URL y clave anon públicas de cada app): lo usan salud.yml y respaldo.yml de GitHub Actions.
+  9. Revisa que version.json y el código digan la misma versión en cada app (versiones.py). Si no calzan, avisa y sale con error:
+     así nunca se publica una versión que deja la app pidiendo "Actualizar" sin fin. Para subir versión: versiones.py --subir.
 No toca nada más: ni la base de datos, ni la lógica de cada app. Se puede correr las veces que quieras.
 """
 import json, os, re, shutil, subprocess, sys
 sys.dont_write_bytecode = True  # sin __pycache__ en el repo
 from insignia import insignia
+from versiones import carpeta, revisar
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 VERSION = json.load(open(os.path.join(AQUI, 'nucleo.json')))['nucleo']
@@ -132,7 +135,7 @@ def main():
     base = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(AQUI))
     proyectos = {}
     for repo, (js, css, sw) in APPS.items():
-        r = os.path.join(base, repo)
+        r = carpeta(base, repo) or os.path.join(base, repo)  # saas o SaaS, taller o Taller…
         if not os.path.isdir(r):
             print('—', repo, 'no está en', base)
             continue
@@ -160,6 +163,13 @@ def main():
         print('✓', repo, '· núcleo', VERSION)
     if len(proyectos) == len(APPS):
         json.dump(proyectos, open(os.path.join(AQUI, 'proyectos.json'), 'w'), indent=1)
+    malos = revisar(base)
+    if malos:
+        print('\n✗ VERSIONES QUE NO CALZAN (la app quedaría pidiendo "Actualizar" sin fin):')
+        for m in malos:
+            print('   ·', m)
+        print('  Arreglo: python3 nucleo/versiones.py --subir   (sube las dos partes juntas)')
+        sys.exit(1)
 
 
 if __name__ == '__main__':

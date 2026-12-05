@@ -26,7 +26,7 @@ Sin red a Supabase. Sin deno: `.ts` con `node --experimental-strip-types --check
 
 ## 3. Reglas de oro
 - No dañar lo existente; solo lo pedido; `grep` antes de tocar.
-- Subir la versión de cada app tocada (dónde: sección Versiones de su APP.md).
+- Subir la versión de cada app tocada con `python3 SaaS/nucleo/versiones.py --subir <apps>` (version.json y código juntos; si no calzan, la app queda pidiendo "Actualizar" sin fin).
 - Núcleo: se edita SOLO en `SaaS/nucleo/` → `python3 SaaS/nucleo/sincronizar.py <carpeta padre con symlinks>` (nunca contenido) → `git checkout icons/badge.png` en cada repo.
 - Archivo nuevo en `shared/` o `admin/` → FILES de `sw.js`.
 - Archivos con el correo de Josué (config.js, instalar.sql, schema.sql): editar a mano, sin scripts ni diffs.
