@@ -327,7 +327,8 @@ Necesitas una cuenta de Mercado Pago de prueba o la tuya (el pago es real: usa u
 2. Toca **🎡 Rueda de colores** → toca o arrastra en el círculo, mueve el **Brillo** → abajo **🌈 Con degradado** → toca **2º color** y elige otro → **✅ Usar este color**.
 3. **Temas listos → Alto contraste**: el fondo queda blanco (o negro en oscuro), sin el brillo verde. **De fábrica** lo devuelve.
 4. Más → 🏪 Perfil del taller → toca la cajita de color → se abre la misma rueda (ya no la de Google).
-5. Repite el paso 2 en las otras 5 apps (🎨 Personalizar → Color de la app).
+5. Repite el paso 2 en las otras 5 apps (🎨 Personalizar → Color de la app). En Barbería y Estaciona, para FREE sale con ⭐ (Premium).
+6. **G185 b · Billetera (bd 90):** Cloudflare Listo → CM → Apps → Billetera → ⬆️ Actualizar base → luego Billetera → 🎨 Personalizar → 🎡 Rueda de colores → elige un color que no esté en la lista → ✅ → no debe decir "Color inválido".
 
 ## G173 · ➕ El + del menú en computador sin cuadrado (núcleo 3.64) · CM 5.98 · Despega 7.14 · Barbería 3.84 · Billetera 1.21.145 · BiciTaller 3.74 · Estaciona 2.63 (bases SIN cambio)
 0. Cloudflare Listo → CM → Apps → 🚀 Liberar todo.
