@@ -158,9 +158,18 @@
         (g.estado === 'pendiente' && (g.medio === 'mp' || g.medio === 'flow') ? '<p class="sub">⏳ Abrió ' + (g.medio === 'flow' ? 'Flow' : 'Mercado Pago') + ': se aprueba solo apenas pague (se revisa cada 1 min).</p><div class="btns-s"><button type="button" class="small ghost" data-mp="' + i + '">🔄 Revisar ahora</button><button type="button" class="small ghost" data-no="' + i + '">Cerrar</button></div>' :
         g.estado === 'pendiente' ? '<div class="btns-s">' + (g.con_comprobante ? '<button type="button" class="small ghost" data-v="' + i + '">Ver comprobante</button>' : '') +
           '<button type="button" class="small" data-ok="' + i + '">Aprobar</button><button type="button" class="small ghost" data-no="' + i + '">Rechazar</button></div>' :
-          g.estado === 'aprobado' && global.CFX_COMPROBANTE ? '<div class="btns-s"><button type="button" class="small ghost" data-cb="' + i + '">🧾 Comprobante</button></div>' : '') + '</div>').join('') ||
+          g.estado === 'aprobado' ? boletaHtml(g, i) + (global.CFX_COMPROBANTE ? '<div class="btns-s"><button type="button" class="small ghost" data-cb="' + i + '">🧾 Comprobante</button></div>' : '') : '') + '</div>').join('') ||
         '<p class="empty">' + (filtro === 'pendiente' ? 'No hay pagos por revisar 🎉' : 'Sin pagos') + '</p>');
     cont.onclick = async (ev) => {
+      const bc = ev.target.closest('[data-bcop]');
+      if (bc) { try { await navigator.clipboard.writeText(datosBoleta(filas[+bc.dataset.bcop])); toast('📋 Datos copiados: pégalos en sii.cl → Boleta electrónica'); } catch (x) { toast('No se pudo copiar: ' + x.message); } return; }
+      const bg = ev.target.closest('[data-bok]');
+      if (bg) {
+        const g = filas[+bg.dataset.bok], inp = cont.querySelector('#pgBol' + bg.dataset.bok);
+        try { const f = await M().rpcDe(M().cliente(g.app), 'cfx_pago_boleta', { p_id: g.id, p_folio: inp ? inp.value : '' }); g.boleta = f; toast(f ? '🧾 Boleta N° ' + f + ' guardada: el cliente ya la ve' : 'Boleta borrada'); lista(); }
+        catch (x) { toast(nf(x)); }
+        return;
+      }
       const b = ev.target.closest('[data-v],[data-ok],[data-no],[data-cb],[data-mp]'); if (!b) return;
       if (b.dataset.cb) return comprobante(filas[+b.dataset.cb]);
       if (b.dataset.mp) { const g = filas[+b.dataset.mp]; try { const r = await M().rpcDe(M().cliente(g.app), 'cfx_mp_revisar_admin', { p_id: g.id }); toast(r === 'aprobado' ? '✅ Pagado: plan activado' : 'Aún no paga en ' + (g.medio === 'flow' ? 'Flow' : 'Mercado Pago')); lista(); } catch (x) { toast(nf(x)); } return; }
@@ -189,13 +198,28 @@
     };
   }
 
+  /* G190 b 🧾 Boleta SII de cada pago aprobado: N° (lo ve el cliente en su comprobante) + 📋 datos listos para emitirla en sii.cl. */
+  const fechaCL = (f) => { try { return new Date(f).toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch (x) { return ''; } };
+  function datosBoleta(g) {
+    const t = Number(g.monto) || 0, neto = Math.round(t / 1.19);
+    const det = g.conexiones ? 'Conexiones extra' : (g.producto ? 'Módulo ' + g.producto : 'Plan Premium ' + (PERIODO[g.periodo] || g.periodo || '')) + (g.meses ? ' (' + g.meses + ' meses)' : '');
+    return 'Monto total: ' + t + ' (IVA incluido) · Neto: ' + neto + ' · IVA: ' + (t - neto) + '\nFecha del pago: ' + fechaCL(g.resuelto || g.creado) +
+      '\nCorreo del cliente: ' + (g.email || '') + (g.nombre ? '\nNombre: ' + g.nombre : '') + '\nDetalle: CodeFix · ' + g.app.nombre.split(' ·')[0] + ' · ' + det;
+  }
+  function boletaHtml(g, i) {
+    if (g.conexiones) return '';  // Billetera: conexiones extra van por su propia tabla (sin N° de boleta aquí)
+    return '<div class="fila" style="gap:6px;flex-wrap:wrap;margin-top:6px">' + (g.boleta ? '<span class="pill ok">🧾 Boleta SII N° ' + esc(g.boleta) + '</span>' : '<span class="pill warn">🧾 Sin boleta</span>') +
+      '<input id="pgBol' + i + '" inputmode="numeric" maxlength="12" placeholder="N° boleta SII" aria-label="N° boleta SII" value="' + esc(g.boleta || '') + '" style="max-width:140px">' +
+      '<button type="button" class="small" data-bok="' + i + '">Guardar</button><button type="button" class="small ghost" data-bcop="' + i + '">📋 Copiar datos para la boleta</button></div>';
+  }
+
   /* G37: comprobante del pago aprobado (núcleo comprobante.js: WhatsApp, Bluetooth o PDF). No es boleta. */
   function comprobante(g) {
     const app = g.app.nombre.split(' ·')[0];
     const nom = g.conexiones ? 'Conexiones extra' : g.producto ? 'Módulo ' + g.producto : 'Plan Premium · ' + (PERIODO[g.periodo] || g.periodo || '');
     global.CFX_COMPROBANTE.abrir({ titulo: 'Comprobante de pago', negocio: 'CodeFix · ' + app, fecha: g.resuelto || g.creado, numero: String(g.id || '').slice(0, 8).toUpperCase(), cliente: g.nombre || g.email,
       items: [{ cant: 1, nombre: nom + (g.meses ? ' (' + g.meses + ' meses)' : ''), precio: Number(g.monto) || 0 }], total: Number(g.monto) || 0,
-      medio: g.medio === 'link' ? 'Link de pago' : g.medio === 'mp' ? 'Mercado Pago' : g.medio === 'flow' ? 'Flow' : g.medio });
+      medio: g.medio === 'link' ? 'Link de pago' : g.medio === 'mp' ? 'Mercado Pago' : g.medio === 'flow' ? 'Flow' : g.medio, boleta: g.boleta ? { folio: String(g.boleta) } : undefined });
   }
 
   async function exento(si) {
