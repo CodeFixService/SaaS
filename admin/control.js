@@ -328,7 +328,7 @@
   }
   function pintarDominio(d) {
     const r = raiz.querySelector('#dbR'), P = d.pasos || [], A2 = d.apps || {};
-    const nom2 = { aplicaciones: 'Despega Pyme', cm: 'Centro de Mando', barberia: 'Barbería', billetera: 'Billetera', bicitaller: 'BiciTaller', estaciona: 'Estaciona' };
+    const nom2 = { aplicaciones: 'Despega Pyme', cm: 'Centro de Mando', barberia: 'Reservaki', billetera: 'Billetera', bicitaller: 'BiciTaller', estaciona: 'Estaciona' };
     const ayuda = {
       token: '<p class="sub">Revisa que el token tenga los permisos de "Cómo sacar el token" y pégalo de nuevo.</p>',
       ns: '<div class="card"><p class="sub"><b>nic.cl</b> → Mis dominios → <b>' + esc(d.dominio) + '</b> → Servidores DNS → borra los que hay y pega estos 2 → Guardar:</p>' +

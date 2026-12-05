@@ -267,7 +267,7 @@
     return x;
   }
   /* ---------- G123 b · ✨ Base de fábrica por app: el Espacio ligado a una app trae lo que esa app hace (temas + sus 🧩 módulos) ---------- */
-  const APPS_EST = [['', '— Ninguna (marca propia)'], ['despega', '🚀 Despega Pyme'], ['barberia', '💈 Barbería'], ['billetera', '💰 Billetera'], ['taller', '🚲 BiciTaller'], ['estaciona', '🅿️ Estaciona'], ['cm', '🛸 Centro de Mando']];
+  const APPS_EST = [['', '— Ninguna (marca propia)'], ['despega', '🚀 Despega Pyme'], ['barberia', '✅ Reservaki'], ['billetera', '💰 Billetera'], ['taller', '🚲 BiciTaller'], ['estaciona', '🅿️ Estaciona'], ['cm', '🛸 Centro de Mando']];
   // [tema, [error, síntoma, dato, mito, parte, costo, idea_video, cta]] · módulos = 'parte' del tema "Módulos".
   const FAB = {
     despega: { pub: 'pymes y tiendas de Chile', tags: '#pyme #emprendimiento #ventasonline', t: [
