@@ -1,6 +1,6 @@
 # Íconos del núcleo
 
-📅 **«Reserva con abono»** (calendario con ✓ verde y moneda $ dorada, fondo azul noche): ícono universal de las apps de reservas
+✅ **«Reserva»** (check de cinta menta → oro con destellos y la palabra «Reserva», fondo turquesa → índigo; reemplaza al calendario con moneda): ícono universal de las apps de reservas
 (Barbería y Spa, rama `spa-rubro` de Barberia, paso 5). Fuente: `reserva.svg`; los PNG se generaron desde el SVG con Chromium/Playwright.
 
 | Archivo | En la app va como |
