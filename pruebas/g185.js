@@ -48,8 +48,16 @@ const { abrir } = require('./h');
     await t.sinModales(); await p.goto(t.base + '/taller/#mas/perfil'); await p.reload(); await p.waitForTimeout(3500); await t.sinModales();
     for (let i = 0; i < 3 && !(await p.locator('#pColor').count()); i++) { await p.goto(t.base + '/taller/#mas/perfil'); await p.reload(); await p.waitForTimeout(4000); await t.sinModales(); }
     await p.waitForTimeout(1500);
-    await p.evaluate(() => [...document.querySelectorAll('#pColor')].pop().scrollIntoView({ block: 'center' })); await p.waitForTimeout(600); await t.foto('g185-perfil');
-    const bx = await p.evaluate(() => { const r = [...document.querySelectorAll('#pColor')].pop().getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    // Espera a que el Perfil del taller quede quieto (la app termina de cargar y puede redibujar Más).
+    let bx = null, quieto = 0;
+    for (let k = 0; k < 40 && quieto < 4; k++) {
+      const hay = await p.evaluate(() => document.querySelectorAll('#pColor').length);
+      if (!hay) { quieto = 0; await p.evaluate(() => { const b = [...document.querySelectorAll('[data-m="perfil"]')].pop(); if (b) b.click(); else location.hash = 'mas/perfil'; }); } else quieto++;
+      await p.waitForTimeout(500);
+    }
+    await p.evaluate(() => [...document.querySelectorAll('#pColor')].pop().scrollIntoView({ block: 'center' }));
+    await p.waitForTimeout(500); await t.foto('g185-perfil');
+    bx = await p.evaluate(() => { const r = [...document.querySelectorAll('#pColor')].pop().getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
     await p.mouse.click(bx.x, bx.y); await p.waitForTimeout(500);
     ok(await p.locator('dialog.cfx-rd').count() === 1, '🏪 Perfil del taller: la caja de color abre la rueda propia');
     await p.fill('dialog.cfx-rd .cfx-rd-hex', '#0891b2'); await p.click('dialog.cfx-rd .cfx-rd-si'); await p.waitForTimeout(300);

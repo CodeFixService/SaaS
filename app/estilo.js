@@ -31,7 +31,7 @@
       if (d.icono && d.icono !== pf().avatar) await CM.guardarPrefs({ avatar: d.icono });
       else await rpc('mi_perfil_guardar', { p_nombre: CM.cuenta.nombre, p_telefono: CM.cuenta.telefono });
     },
-    colores: CM.COLORES, libre: false, color: () => pf().color || CM.COLORES[0], guardarColor: (c) => CM.guardarPrefs({ color: c }),
+    colores: CM.COLORES, libre: true, color: () => pf().color || CM.COLORES[0], probarColor: (c) => { const r = document.documentElement.style; r.setProperty('--brand', c); r.setProperty('--c1', c); }, guardarColor: (c) => CM.guardarPrefs({ color: c }),
     modo: () => pf().tema || 'auto', guardarModo: (m) => CM.guardarPrefs({ tema: m })
   };  CM.aplicarTema = () => {
     const p = pr(), r = document.documentElement;
