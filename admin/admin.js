@@ -245,7 +245,7 @@
     } catch (x) { err(x); }
   };
   // G90 · + Cuenta: primero la app. Centro de Mando = este formulario; las otras abren el ➕ Crear de su 🧭 panel (mismo flujo: WhatsApp + clave temporal).
-  const CREAR = { aplicaciones: ['negocios', '#ngMas', '🏪 Negocio'], barberia: ['barberias', '#bbMas', '💈 Barbería (dueño)'], billetera: ['negocios', '#ngMas', '👛 Billetera (negocio)'],
+  const CREAR = { aplicaciones: ['negocios', '#ngMas', '🏪 Negocio'], barberia: ['barberias', '#bbMas', '✅ Reservaki (dueño)'], billetera: ['negocios', '#ngMas', '👛 Billetera (negocio)'],
     bicitaller: ['talleres', '#taMas', '🚲 Taller (clientes: dentro de cada taller)'] };
   function nueva() {
     const M = window.MisApps;

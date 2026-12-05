@@ -1,5 +1,5 @@
-/* Centro de Mando · G34 🧭 Panel de Barbería (antes Barberia/admin). Mismas funciones, ahora en CM → Apps → Barbería → 🧭 Panel.
-   Los socios de Barbería siguen usando su panel en la app (admin/); el administrador va directo al CM. */
+/* Centro de Mando · G34 🧭 Panel de Reservaki (antes «Barbería»; antes Barberia/admin). Mismas funciones, ahora en CM → Apps → Reservaki → 🧭 Panel.
+   Los socios de Reservaki siguen usando su panel en la app (admin/); el administrador va directo al CM. */
 (function (global) {
   'use strict';
   const PLANES_BASE = { clientes: [40, 500], barberos: [3, 10] };
@@ -22,7 +22,7 @@
     ['dias_sin_volver', '👋 Días sin venir para "clientes que no vuelven"', ''],
     ['descuento_3meses', '📦 Descuento (%) por pagar 3 meses por adelantado', '0 = no se ofrece.'],
     ['dias_referido', '🤝 Días de Premium por cada barbería que trae', 'Cuando la invitada paga su primer mes. 0 = sin premio.'],
-    ['registro_barberias', '💈 Registro abierto de barberías (1 = abierto, 0 = cerrado)', 'Con el link o QR cualquiera crea su barbería.']];
+    ['registro_barberias', '✅ Registro abierto de negocios (1 = abierto, 0 = cerrado)', 'Con el link o QR cualquiera crea su negocio en Reservaki (barbería, spa…).']];
   const PERMISOS = [['pagos', '💰 Aprobar y rechazar pagos Premium'], ['premium', '⭐ Activar Premium y regalar días'], ['cuentas', '🔑 Restablecer claves y suspender'],
     ['ajustes', '⚙️ Precios, planes, reglas y textos'], ['avisos', '📣 Avisos masivos'], ['crear', '➕ Crear barberías'],
     ['eliminar', '🗑️ Eliminar cuentas y barberías, borrar calificaciones, limpiar y quitar Premium']];
@@ -40,7 +40,7 @@
     const clave = () => 'Corte' + String(1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000));
     const mensajeAcceso = (d) => 'Hola ' + d.nombre + ' 👋\n' + (d.nuevo === false ? 'Te restablecimos la clave de ' : 'Te creamos tu cuenta en ') + (d.barberia || 'la app') + ' 💈\n\n' +
       '📲 Entra aquí e instálala: ' + web + (d.codigo ? '?b=' + d.codigo + '&entrar=1' : '') + '\n' + (d.email ? '👤 Correo: ' + d.email + '\n' : '') + '🔑 Clave: ' + d.clave + '\n\nAl entrar, cámbiala en 👤 Mi perfil por una que recuerdes.' +
-      (d.nuevo === false || d.tipo === 'socio' ? '' : '\n\n💈 Primeros pasos: en Más agrega tus servicios, tu horario y tu link de pago del abono. Después comparte tu link o QR con tus clientes.');
+      (d.nuevo === false || d.tipo === 'socio' ? '' : '\n\n✅ Primeros pasos: en Más agrega tus servicios, tu horario y tu link de pago del abono. Después comparte tu link o QR con tus clientes.');
     const flecha = (a, b) => { if (!b && !a) return ''; if (!b) return ' <span class="pill ok">↑</span>'; const p = Math.round((a - b) / b * 100); return ' <span class="pill ' + (p >= 0 ? 'ok' : 'bad') + '">' + (p >= 0 ? '↑' : '↓') + Math.abs(p) + '%</span>'; };
     const nota = (n) => n && n.total ? ' <span class="pill">★ ' + esc(n.promedio) + '</span>' : '';
     const hora = (t) => new Date(t).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
@@ -77,15 +77,15 @@
       const top = lista.slice().sort((a, b) => b.ventas - a.ventas), recos = lista.flatMap((b) => recomendaciones(b).slice(0, 2).map((r) => [b, r])).slice(0, 12);
       const tri = regla('descuento_3meses') > 0;
       const cobro = (u) => 'Hola ' + (u.nombre || '').split(' ')[0] + ' 👋 Tu Premium' + (u.rol === 'owner' && u.barberia ? ' de ' + u.barberia : '') + ' vence el ' + fecha(u.premium_until) +
-        '. Para renovar (' + plata(u.monto) + '), paga en la app → Mi plan y sube tu comprobante' + (tri ? ', o paga 3 meses con descuento' : '') + '. ¡Gracias! 💈';
+        '. Para renovar (' + plata(u.monto) + '), paga en la app → Mi plan y sube tu comprobante' + (tri ? ', o paga 3 meses con descuento' : '') + '. ¡Gracias! ✅';
       z.innerHTML = (bdApp && s.db_version && s.db_version !== bdApp ? '<p class="sub warn">🗄️ La base es la ' + esc(s.db_version) + ' y la app pide la ' + esc(bdApp) + ': se actualiza sola en máximo 10 minutos.</p>' : '') +
-        '<div class="stats">' + item('💈 Barberías', s.barberias + ' <small>⭐ ' + s.barberias_premium + '</small>') + item('👥 Clientes con cuenta', s.clientes + ' <small>⭐ ' + s.clientes_premium + '</small>') +
+        '<div class="stats">' + item('✅ Negocios', s.barberias + ' <small>⭐ ' + s.barberias_premium + '</small>') + item('👥 Clientes con cuenta', s.clientes + ' <small>⭐ ' + s.clientes_premium + '</small>') +
         item('💰 Ingresos del mes', plata(s.ingresos_mes)) + item('💰 Ingresos total', plata(s.ingresos_total)) + item('📅 Reservas del mes', s.reservas_mes + ' <small>' + s.invitados_mes + ' sin cuenta</small>') +
         item('🧾 Abonos en revisión', s.en_revision) + item('⏳ Por vencer (7 días)', s.por_vencer) +
         item('🔁 Renovación (30 días)', s.renovacion && s.renovacion.vencieron ? Math.round(s.renovacion.renovaron / s.renovacion.vencieron * 100) + '%' : '—') + item('✨ Se registraron solas (mes)', s.registradas_mes || 0) +
         item('🗄️ Base de datos', esc(s.db_version || '—')) + '</div>' +
         (vence.length ? '<div class="card"><h2>⏳ Vencen este mes (' + vence.length + ')</h2><p class="sub">Cóbrales antes de que vuelvan a Free.</p><ul class="list">' + vence.map((u) =>
-          '<li><div class="grow"><b>' + esc(u.rol === 'owner' ? (u.barberia || u.nombre) : u.nombre) + '</b> <span class="pill">' + (u.rol === 'owner' ? '💈' : '👤') + '</span><div class="sub">vence ' + fecha(u.premium_until) + ' · ' + plata(u.monto) + (u.pago_en_revision ? ' · 🧾 pago en revisión' : '') + '</div></div>' +
+          '<li><div class="grow"><b>' + esc(u.rol === 'owner' ? (u.barberia || u.nombre) : u.nombre) + '</b> <span class="pill">' + (u.rol === 'owner' ? '✅' : '👤') + '</span><div class="sub">vence ' + fecha(u.premium_until) + ' · ' + plata(u.monto) + (u.pago_en_revision ? ' · 🧾 pago en revisión' : '') + '</div></div>' +
           (u.telefono && !u.pago_en_revision ? '<a class="btn small" target="_blank" rel="noopener" href="' + esc(X.wa(u.telefono, cobro(u))) + '">💬 Cobrar</a>' : '') + '</li>').join('') + '</ul></div>' : '') +
         (rep.length ? '<div class="card"><h2>🚩 Reportes (' + rep.length + ')</h2><ul class="list">' + rep.map((r) => '<li><div class="grow"><b>' + esc(r.de) + ' reportó a ' + esc(r.contra) + '</b><div class="sub">' + esc(r.reason) + ' · "' + esc(r.excerpt || '') + '"</div></div>' +
           '<button type="button" class="small ghost" data-rok="' + esc(r.id) + '">Ignorar</button><button type="button" class="small danger" data-rsus="' + esc(r.id) + '">Suspender</button></li>').join('') + '</ul></div>' : '') +
@@ -173,7 +173,7 @@
     }
 
     async function ficha(b, recargar) {
-      const d = X.modal('<div class="titulo-v"><h2 class="grow">💈 ' + esc(b.nombre) + nota(b.calificacion) + '</h2><button type="button" class="small ghost" data-cerrar>✕</button></div>' +
+      const d = X.modal('<div class="titulo-v"><h2 class="grow">✅ ' + esc(b.nombre) + nota(b.calificacion) + '</h2><button type="button" class="small ghost" data-cerrar>✕</button></div>' +
         '<p class="sub" style="overflow-wrap:break-word">' + esc(b.dueno) + ' · ' + App.correo(b.email) + (b.whatsapp ? ' · ' + esc(b.whatsapp) : '') + '<br>Código: <b>' + esc(b.codigo) + '</b> · creada ' + fecha(b.created_at) + ' · ' + (b.ultima_actividad ? 'entró ' + hace(b.ultima_actividad) : 'nunca entró') + '</p>' +
         '<p><b>' + (b.premium ? '⭐ Premium hasta ' + fecha(b.premium_until) : 'Plan Free') + '</b></p>' +
         '<div class="btns"><button type="button" class="small" data-p="act">⭐ Activar 1 mes (pagado)</button><button type="button" class="small ghost" data-p="dias">🎁 Regalar días</button>' + (b.premium ? '<button type="button" class="small ghost" data-p="quitar">Quitar Premium</button>' : '') + '</div>' +
@@ -239,7 +239,7 @@
       let L = [];
       const fx = X.barra(z.querySelector('#usFx'), { buscar: 'Buscar usuario…', clave: 'cm-bb-us', grupos: [
         { k: 'rol', t: 'Tipo', op: [['client', 'Clientes'], ['equipo', 'Barberos y dueños', ['owner', 'barber', 'socio']], ['owner', 'Dueños'], ['barber', 'Barberos']] },
-        { k: 'plan', t: 'Plan', op: [['premium', 'Premium'], ['normal', 'Normal']] }, { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Habilitada'], ['susp', 'Suspendida']] }, { k: 'bar', t: 'Barbería', op: opBar, auto: true }],
+        { k: 'plan', t: 'Plan', op: [['premium', 'Premium'], ['normal', 'Normal']] }, { k: 'cuenta', t: 'Cuenta', op: [['ok', 'Habilitada'], ['susp', 'Suspendida']] }, { k: 'bar', t: 'Negocio', op: opBar, auto: true }],
         inicial: { g: { rol: 'client' } }, fecha: true, orden: true, vacio: 'Ningún usuario coincide' }, () => pintar());
       const pintar = () => {
         if (!z.querySelector('#usL')) return;
@@ -276,12 +276,12 @@
 
     const L = [
       { k: 'resumen', ico: '📊', t: 'Resumen', d: 'Números, ranking, 💡 tips y cobros', abrir: resumen },
-      { k: 'barberias', ico: '💈', t: 'Barberías', d: 'Ficha, Premium, agenda, suspender y crear', abrir: barberias },
+      { k: 'barberias', ico: '✅', t: 'Negocios', d: 'Barberías y spas: ficha, Premium, agenda, suspender y crear', abrir: barberias },
       { k: 'usuarios', ico: '👥', t: 'Usuarios', d: 'Clientes y barberos', abrir: usuarios },
       { k: 'registro_abierto', ico: '🔳', t: 'Link y QR para barberías', d: 'Registro abierto con regalo', abrir: async (z) => {
         z.innerHTML = ''; await cargarAj();
         if (!regla('registro_barberias')) z.insertAdjacentHTML('beforeend', '<p class="sub warn">⚠️ El registro está cerrado: ábrelo en ⚖️ Reglas (registro_barberias = 1).</p>');
-        X.tarjetaLink(z, { titulo: '🔳 Nuevas barberías', texto: 'Con este link o QR cualquier barbería crea su app sola' + (regla('dias_regalo') ? ', con ' + regla('dias_regalo') + ' días de Premium de regalo' : '') + '.', link: linkRegistro(''), archivo: 'qr-registro-barberias', mensaje: '💈 Crea gratis la app de reservas de tu barbería' });
+        X.tarjetaLink(z, { titulo: '🔳 Nuevos negocios', texto: 'Con este link o QR cualquier barbería o spa crea su cuenta en Reservaki sola' + (regla('dias_regalo') ? ', con ' + regla('dias_regalo') + ' días de Premium de regalo' : '') + '.', link: linkRegistro(''), archivo: 'qr-registro-barberias', mensaje: '💈 Crea gratis la app de reservas de tu barbería' });
       } },
       { k: 'limpieza', ico: '🧹', t: 'Limpieza', d: 'Comprobantes, fotos, avisos y horas', abrir: async (z) => {
         z.innerHTML = '<p class="sub">Cargando…</p>'; let u; try { [u] = await Promise.all([rpc('admin_uso'), cargarAj()]); } catch (x) { return fallo(z, x); }
@@ -304,7 +304,7 @@
         z.innerHTML = '<div class="card"><p>' + (s.vapid_public && s.vapid_private ? '✅ Claves push configuradas' : '⚠️ Faltan las claves push') + '</p><p class="sub">Las claves push se crean una sola vez en Control → 🔔 Notificaciones.</p>' +
           '<div class="btns"><button type="button" class="small ghost" id="puP">🩺 Probar servidor</button><button type="button" class="small ghost" id="puA">Enviarme un aviso de prueba</button></div><p class="sub" id="puR"></p></div>';
         z.querySelector('#puP').onclick = async () => { const r = z.querySelector('#puR'); try { const x = await X.fn('enviar', { accion: 'ping' }); r.textContent = x.servicio ? '✅ Conectado: función "enviar" v' + x.version : '⚠️ La función responde, pero le falta la clave de servidor'; } catch (x) { r.textContent = '❌ ' + x.message; } };
-        z.querySelector('#puA').onclick = async () => { try { await rpc('aviso_prueba'); X.enviar(); toast('🔔 Aviso de prueba enviado (llega a tu cuenta de Barbería)'); } catch (x) { toast('⚠️ ' + x.message); } };
+        z.querySelector('#puA').onclick = async () => { try { await rpc('aviso_prueba'); X.enviar(); toast('🔔 Aviso de prueba enviado (llega a tu cuenta de Reservaki)'); } catch (x) { toast('⚠️ ' + x.message); } };
       } },
       { k: 'calificaciones', ico: '⭐', t: 'Calificaciones', d: 'Revisar y borrar', abrir: async (z) => {
         let l; try { l = await rpc('admin_calificaciones'); } catch (x) { return fallo(z, x); }
@@ -316,7 +316,7 @@
       } },
       { k: 'socios', ico: '🤝', t: 'Socios', d: 'Quién te ayuda y qué puede hacer', abrir: async (z) => {
         let l; try { l = await rpc('admin_socios'); } catch (x) { return fallo(z, x); }
-        z.innerHTML = '<p class="sub">Los socios entran al panel de Barbería en la app y hacen lo que les marques. Todo queda en el Registro de cambios.</p>' +
+        z.innerHTML = '<p class="sub">Los socios entran al panel de Reservaki en la app y hacen lo que les marques. Todo queda en el Registro de cambios.</p>' +
           '<div class="btns" style="margin-top:0"><button type="button" class="small" id="soMas">➕ Crear socio</button></div><div class="card" id="soForm" hidden><h2>🤝 Nuevo socio</h2><label>Nombre<input id="soN" maxlength="80"></label>' +
           '<label>Correo (con este entra)<input id="soE" type="email" autocomplete="off"></label><label>WhatsApp<input id="soT" inputmode="tel" placeholder="+56 9…"></label><p class="sub">Parte con todos los permisos.</p>' +
           '<div class="btns"><button type="button" id="soOk">Crear socio</button></div><p class="err" id="soErr"></p></div>' +
