@@ -11,6 +11,7 @@ ROL: respuestas CORTAS en español. Josué usa el teléfono: pasos uno por uno, 
 💬 NUNCA confirm/prompt/alert de Chrome → CFX_DIALOGO (Despega: Core.confirmar/Core.pedir).
 🖥️ MENÚ: ≥ 900 px al LADO; < 900 px ABAJO. data-cfx-pestanas.
 🅿️ ESTACIONA: UN solo tipo de cuenta. Sin equipo/sucursales/parquímetro/EV. Su WhatsApp NO se publica solo (personas).
+REGLA G186: lista de más de ~6 cosas para elegir (servicios, productos, accesorios…) → CFX_CAJON del núcleo (categorías plegables, casillas, buscador), NUNCA botones hacia abajo; montos → 🧮 CFX_CALC.
 REGLA G148: perfiles de personas = foto o la letra del nombre, NUNCA ícono/emoji (no volver a agregar elegir ícono). REGLAS G144: admin/limpieza SOLO en el CM · redondo = círculo (.cfx-num/.cfx-redondo) · solo íconos de línea (emoji nuevo → asignar en iconos.js) · un solo WhatsApp (redes; auto del registro con 'auto', redes.conViejas) · archivo interno nuevo en la raíz → revisar .assetsignore.
 REGLA G145: el CM configura CodeFix; cada app configura SU negocio (dominio, Mercado Libre, MP, correo del negocio). En el CM UN solo lugar por cosa (🔔 y 📜 solo en Control; Ajustes = Versión, Generales, Mi cuenta).
 LISTA MAESTRA: SaaS/PLAN.md (grep -n "G1[0-9][0-9]"). Guía Josué: SaaS/LANZAMIENTO.md. Entorno: SaaS/INDUCCION.md. Cada repo: APP.md antes que el código.

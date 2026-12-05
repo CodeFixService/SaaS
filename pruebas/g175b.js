@@ -22,7 +22,8 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     await p.goto(t.base + '/#ingresar'); await p.waitForTimeout(1200);
     await p.fill('input[type=email]:visible', 'dueno@x.cl'); await p.fill('input[type=password]:visible', 'clave123'); await p.press('input[type=password]:visible', 'Enter'); await p.waitForTimeout(2500);
     await p.goto(t.base + '/app/#anotar/ingreso'); await p.reload(); await p.waitForTimeout(2500); await t.sinModales(p);
-    const chip = p.locator('.rapidos .chip', { hasText: 'Bebida' }).first();
+    await p.click('.cj-btn');  // G186: los productos van en el cajón del núcleo
+    const chip = p.locator('[data-cj-id]', { hasText: 'Bebida' }).first();
     ok(await chip.count() === 1, '#12 el producto aparece al anotar una venta');
     await chip.click(); await chip.click(); await p.waitForTimeout(300);
     ok(/2 × Bebida/.test(await p.locator('#cjProd').innerText()) && /3\.200/.test(await p.locator('.pantalla-monto').innerText()), 'tocar 2 veces = 2 × Bebida = $3.200');
@@ -36,7 +37,7 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     await su("select public.anular_caja($1, 'prueba anular') from (select set_config('request.jwt.claim.sub', $2, true)) x", [k.id, u.id]);
     ok((await su("select stock from public.productos where id = $1", [pr.id]))[0].stock === 10, 'anular devuelve el stock a 10');
     await p.goto(t.base + '/app/#anotar/gasto'); await p.reload(); await p.waitForTimeout(2500); await t.sinModales(p);
-    const cg = p.locator('.rapidos .chip', { hasText: 'Bebida' }).first(); ok(/900/.test(await cg.innerText()), 'en gasto el producto sale a su costo ($900)');
+    await p.click('.cj-btn'); const cg = p.locator('[data-cj-id]', { hasText: 'Bebida' }).first(); ok(/900/.test(await cg.innerText()), 'en gasto el producto sale a su costo ($900)');
     await cg.click(); await p.locator('button', { hasText: /^Guardar$/ }).click(); await p.waitForTimeout(2000);
     ok((await su("select stock from public.productos where id = $1", [pr.id]))[0].stock === 11, 'compra (gasto) suma 1 al stock');
     await p.goto(t.base + '/app/#productos'); await p.reload(); await p.waitForTimeout(2000); await t.sinModales(p);

@@ -52,8 +52,8 @@ const falla = async (fn) => { try { await fn(); return null; } catch (e) { retur
     await p.locator('.cfx-cat-l:visible button', { hasText: 'Trek Marlin 7' }).click();
     ok(await p.inputValue('#oB') === 'Trek Marlin 7', '📚 tocar sugerencia = elegir');
     await p.fill('#oIng [data-f=aro]', '29'); await p.fill('#oIng [data-f=color]', 'Rojo');
-    await p.click('#oIng [data-a="Luces"]'); await p.click('#oIng [data-a="Bombín"]');
-    await p.click('#oIng [data-z="Marco"]'); await p.click('#oIng [data-z="Frenos"]'); await p.click('#oIng [data-z="Frenos"]');
+    await p.click('#oIng [data-acc-cj] .cj-btn'); await p.click('#oIng [data-cj-id="Luces"]'); await p.click('#oIng [data-cj-id="Bombín"]');  // G186: en cajón
+    await p.click('#oIng [data-zonas] .cj-btn'); await p.click('#oIng [data-z="Marco"]'); await p.click('#oIng [data-z="Frenos"]'); await p.click('#oIng [data-z="Frenos"]');
     await p.fill('#oIng [data-serie]', 'abc987xyz');
     await p.setInputFiles('#oIng label:has-text("De la galería") input', __dirname + '/bici.png'); await p.waitForTimeout(800);
     ok(await p.locator('#oIng .cfxi-fotos img').count() === 1, '📸 foto al recibir (vista previa)');
@@ -75,7 +75,7 @@ const falla = async (fn) => { try { await fn(); return null; } catch (e) { retur
     ok(await t.anchoOk(p), '🖥️ ancho ok del documento'); await t.foto('g142b-documento');
     await p.locator('dialog[open] [data-cerrar]').click();
     // ✏️ Editar ingreso
-    await p.click('#dIng'); await p.waitForSelector('#iIng .cfxi'); await p.click('#iIng [data-a="Candado"]'); await p.click('#iOk'); await p.waitForTimeout(1500);
+    await p.click('#dIng'); await p.waitForSelector('#iIng .cfxi'); await p.click('#iIng [data-acc-cj] .cj-btn'); await p.click('#iIng [data-cj-id="Candado"]'); await p.click('#iOk'); await p.waitForTimeout(1500);
     ok((await su('select ingreso from public.reservas where id = $1', [r2.id]))[0].ingreso.accesorios.includes('Candado'), '✏️ editar ingreso guarda');
     // 🧾 Más → Órdenes y presupuestos
     await p.goto(t.base + '/taller/#mas'); await p.waitForTimeout(1500); await t.sinModales(p);
