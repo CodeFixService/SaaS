@@ -25,7 +25,7 @@ const APPS = {
       await p.fill('input[type=email]:visible', 'nueva@x.cl'); await p.fill('input[type=password]:visible', 'clave123'); await p.press('input[type=password]:visible', 'Enter');
       await p.waitForSelector('#tAcepto', { state: 'visible', timeout: 9000 }); await p.check('#tAcepto'); await p.click('#tBtn'); await p.waitForTimeout(4000);
       if (await p.locator('dialog.cfx-ayuda[open] [data-acepto]').count()) malos.push('preguntó dos veces');
-      const r = await t.sim.su('select version from public.cfx_legal'); if (r.length !== 1 || r[0].version !== 2) malos.push('no guardó la versión: ' + JSON.stringify(r));
+      const r = await t.sim.su('select version from public.cfx_legal'); if (r.length !== 1 || r[0].version !== 3) malos.push('no guardó la versión: ' + JSON.stringify(r));
       const e = t.errores.filter((x) => !/404|Failed to load resource|net::/.test(x)); if (e.length) malos.push('errores: ' + e.join(' | ').slice(0, 300));
     } catch (x) { malos.push(x.message.slice(0, 300)); }
     console.log((malos.length ? '✗ ' : '✓ ') + 'orbita-nueva' + (malos.length ? ': ' + malos.join(' · ') : ': acepta una sola vez y queda guardado'));
@@ -54,7 +54,7 @@ const APPS = {
         await p.check('dialog.cfx-ayuda[open] [data-ok]'); await ley.click(); await p.waitForTimeout(1200);
         if (await ley.count()) malos.push('no se cerró al aceptar');
         const r = await t.sim.su('select version from public.cfx_legal');
-        if (r.length !== 1 || r[0].version !== 2) malos.push('no quedó guardado en cfx_legal: ' + JSON.stringify(r));
+        if (r.length !== 1 || r[0].version !== 3) malos.push('no quedó guardado en cfx_legal: ' + JSON.stringify(r));
         await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(4000);
         if (await ley.count()) malos.push('volvió a salir después de aceptar');
         const pv = await p.evaluate(() => { CFX_LEGAL.privacidad(); const d = document.querySelector('dialog.cfx-ayuda[open]'); return d ? d.innerText : ''; });

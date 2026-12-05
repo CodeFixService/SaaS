@@ -90,6 +90,16 @@ Logo y nombre → WhatsApp → productos con foto → link de pago o ⚡ Mercado
 - Boleta automática (OpenFactura) va como **beta**: prueba 1 boleta real antes de ofrecerla.
 - Mercado Pago automático para tu cobro: falta tu **Access Token de producción**.
 
+## G190 ⚖️ Antes de cobrar el primer peso (núcleo 3.95 · las 6 apps · términos versión 3)
+Lo que ya quedó en las apps: precios "IVA incluido" en la ventana de pago · términos v3 (IVA, renovación automática y cómo quitarla) que todos aceptan al entrar · tu correo personal fuera de las páginas legales · un solo lugar para los datos de la empresa (`SaaS/nucleo/empresa.js`).
+Lo que haces TÚ:
+1. **sii.cl → Servicios online → RUT e Inicio de actividades** (o **registrodeempresasysociedades.cl** si armas una SpA, gratis). Giro sugerido: desarrollo de software / servicios informáticos (actividad 620100 o 631100).
+2. Crea un **Gmail del negocio** (ej. contacto.codefix@gmail.com): va en los términos, no el personal.
+3. Pásale a Claude: **razón social, RUT, giro, domicilio y ese correo** → los pone en empresa.js y salen solos en Términos, Privacidad, páginas legales y comprobantes de las 6.
+4. Por **cada pago** que te aprueben (CM → 💰 Dinero): **sii.cl → Servicios online → Boleta de ventas y servicios electrónica → Emitir** (gratis), monto con IVA incluido, y mándala al correo del cliente.
+5. Cada mes: **Formulario 29** (IVA) en sii.cl con el total de boletas del mes.
+6. Recién ahí: CM → Pagos → prender los cobros.
+
 ## 🧹 Probar una app como recién instalada (sin incógnito)
 CM → **Resumen** → Empresas → tarjeta de la app → **🧹 Limpiar** (desde CM 5.02 es lo único ahí; lo demás está en Apps). Las ramas 🧪 Probar están apagadas hasta terminar todas las apps. Borra caché, datos guardados y sesión de ESA app en tu teléfono y la abre al tiro (vuelves a iniciar sesión). Desde el 10/11 los cambios van directo a main: si algo sale mal, avísale a Claude y se revierte.
 
