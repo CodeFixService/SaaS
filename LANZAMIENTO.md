@@ -90,6 +90,14 @@ Logo y nombre → WhatsApp → productos con foto → link de pago o ⚡ Mercado
 - Boleta automática (OpenFactura) va como **beta**: prueba 1 boleta real antes de ofrecerla.
 - Mercado Pago automático para tu cobro: falta tu **Access Token de producción**.
 
+## G190 📦 PUBLICAR LA CADENA G190 (núcleo 3.97 · CM 6.19 bd 4.84 · Despega 7.51 bd 6.09 · Barbería 4.13 bd 3.40 · Billetera 1.21.166 bd 91 · BiciTaller 3.94 bd 2.85 · Estaciona 2.81 bd 86; Edge Functions SIN cambio)
+1. Claude: pasar la rama `claude/g190-parte6` a **main** en los 6 repos (solo cuando tú lo digas: "pasa G190 a main").
+2. Cloudflare: espera que los 6 queden en **Listo** (verde).
+3. **CM → Apps → ⬆️ Actualizar base** en las 6 (deben quedar en las bd de arriba).
+4. **CM → Resumen → Empresas → 🧹 Limpiar** → probar → **CM → Apps → 🚀 Liberar** (casillas ⚖️/✏️ Mejoras).
+5. Probar: CM → Pagos (sale ⚠️ "Antes de cobrar" mientras empresa.js esté vacío) · CM → 💰 Dinero → pago aprobado → **N° boleta** + 📋 Copiar datos · 🧾 F29 del mes → 📥 Excel · en una app como cliente: 🧾 Mis comprobantes muestra la boleta · BiciTaller: escanear sticker de bici → aviso antes de pedir ubicación · Términos dicen IVA incluido + retracto 10 días.
+6. Afiches: abre **https://saas.<tu cuenta>.workers.dev/docs/venta/** → imprime los 3 afiches (botón 🖨️) y copia los textos de WhatsApp/Instagram.
+
 ## G190 ⚖️ Antes de cobrar el primer peso (núcleo 3.95 · las 6 apps · términos versión 3)
 Lo que ya quedó en las apps: precios "IVA incluido" en la ventana de pago · términos v3 (IVA, renovación automática y cómo quitarla) que todos aceptan al entrar · tu correo personal fuera de las páginas legales · un solo lugar para los datos de la empresa (`SaaS/nucleo/empresa.js`).
 Lo que haces TÚ:
