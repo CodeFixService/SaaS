@@ -1,0 +1,24 @@
+# ⛓️ CADENA G190 · Lista para vender (6 chats seguidos, cada uno lanza el siguiente)
+
+Pedido de Josué (05/12/2026): "hagan todo lo que tengan que hacer primero; divídanlo en 6 partes que se hagan solas, una por chat, y en el último díganme TODO lo que tengo que hacer yo más lo que faltó".
+
+## Reglas para cada chat
+1. Lee primero `SaaS/PROMPT.md` (reglas del proyecto) y este archivo. NO releas lo que no necesitas (ahorra memoria).
+2. Repos en /home/user: SaaS, Aplicaciones, Barberia, Emprendedor, Taller, Estacionamiento. Si falta alguno: `add_repo` (owner CodeFixService, access push) y clónalo en /home/user/<Nombre>.
+3. Rama: parte del trabajo de la parte anterior: en cada repo `git fetch origin <RAMA_ANTERIOR> && git checkout -B <tu rama de sesión> FETCH_HEAD` (si la rama anterior no existe en ese repo, usa main). Empuja SOLO a tu rama de sesión. **NUNCA a main** (Josué no lo autorizó).
+4. Haz SOLO tu parte. Prueba (gNNN.js que falle con lo viejo). Commit + push. Marca tu parte ✅ aquí abajo con tu rama y 1 línea de qué hiciste o qué quedó bloqueado (si algo lo bloquea un permiso, NO lo rodees: anótalo en "Bloqueado" y sigue).
+5. Al terminar, lanza el siguiente chat con `create_session` (mismo entorno, sin source_url), title "CodeFix G190 · Parte N/6", prompt:
+   `Continúa la CADENA G190. Eres la parte N de 6. Rama anterior: <TU_RAMA>. Lee SaaS/CADENA.md en esa rama (git fetch origin <TU_RAMA> en /home/user/SaaS) y sigue sus reglas.`
+   Si create_session falla, escribe en tu respuesta final el prompt exacto para que Josué lo pegue en un chat nuevo.
+6. Respuestas cortas, en español. Nada de datos personales de Josué en commits ni textos públicos.
+
+## Partes
+- ✅ **1/6 · Legal base** (rama ccr-486b835d-xyozj3): núcleo 3.95, nucleo/empresa.js (CFX_EMPRESA), términos v3 (IVA incluido + renovación automática y cómo quitarla), IVA bajo el total en pagos.js, correo personal fuera de las páginas legales. Prueba g190.js ✓. Bloqueado: `versiones.py --subir` (permiso) → lo retoma la parte 6.
+- ⏳ **2/6 · Boleta SII de los pagos a CodeFix (G190 b)**: en el CM → 💰 Dinero / Por revisar, campo "N° boleta SII" por pago (admin), guardado en la base (núcleo sql/pagos.sql, re-ejecutable, solo admin con <CHK>); el cliente lo ve en su comprobante de pago (pagos.js → c.boleta = { folio }) . Botón "Copiar datos para la boleta" (monto, fecha, correo del cliente) para emitirla rápido en sii.cl. Subir bd en las 6 si cambia el SQL del núcleo.
+- ⏳ **3/6 · Avisos legales que faltan**: (a) BiciTaller rastreo de bici robada (G86): antes de pedir la ubicación a quien escanea el sticker, aviso claro "Al compartir tu ubicación se le envía al dueño de esta bici para recuperarla" + que la privacidad de BiciTaller lo diga (nucleo/ayuda.js PRIV.taller). (b) Despega `apps/legal/index.html`: la frase "después, no hay devolución" choca con el retracto → "las devoluciones siguen la política de cada tienda y la Ley 19.496 (retracto y garantía legal)". (c) Revisar que la Barbería `legal.html` y Billetera `legal/` no contradigan los términos v3 del núcleo.
+- ⏳ **4/6 · Freno y orden para cobrar**: (a) CM → Pagos: si `CFX_EMPRESA.lista()` es falso, tarjeta ⚠️ "Antes de cobrar: faltan los datos de tu empresa (RUT) — ver LANZAMIENTO G190" (no bloquea, avisa). (b) CM → 💰 Dinero: resumen del mes para el **F29** (total cobrado, neto = total/1,19, IVA = total − neto, cuántos pagos con y sin N° de boleta) con 📥 Excel (CFX_RESPALDO o el exportador que ya use el CM).
+- ⏳ **5/6 · Material para vender**: afiches A4 imprimibles (HTML listo para imprimir/PDF, con QR a la app) para 💈 Reservaki y 🚲 BiciTaller, y uno general de CodeFix con las 5 apps; + 3 textos cortos para WhatsApp/Instagram por app. Guárdalos en `SaaS/docs/venta/`. Sin logos ni marcas de terceros; solo lo que la app realmente hace (no prometer lo que no existe). QR: a la URL workers.dev de cada app (está en nucleo/proyectos.json o LANZAMIENTO.md).
+- ⏳ **6/6 · Cierre y lista para Josué**: (a) `python3 SaaS/nucleo/versiones.py <sync> --subir` en las 6 (si el permiso lo bloquea, NO rodearlo: pídele a Josué que lo autorice o dale el paso). (b) Pruebas: g190.js + las nuevas de las partes 2-5 + central.js si el entorno da (INDUCCION §2). (c) Actualizar SaaS/PROMPT.md (ESTADO + PENDIENTE DE JOSUÉ) y LANZAMIENTO.md. (d) Respuesta final a Josué, corta y paso a paso (QUIÉN, DÓNDE, botón exacto): 1) pasar las ramas a main (que lo autorice), 2) Cloudflare Listo → ⬆️ Actualizar base → 🚀 Liberar, 3) SII: inicio de actividades, Gmail del negocio, mandar razón social/RUT/giro/domicilio/correo para empresa.js, boleta por cada pago, F29 mensual, 4) lo pendiente de PROMPT.md (Turnstile, funciones Edge, limpieza L1, etc.), 5) imprimir afiches y salir a vender, 6) todo lo que quedó "Bloqueado" en esta cadena.
+
+## Bloqueado (para la parte 6)
+- Parte 1: `versiones.py --subir` denegado por permisos.
