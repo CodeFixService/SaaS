@@ -246,6 +246,14 @@
     res.innerHTML = l.length ? '<p class="sub">🎁 Liberadas ahora: ' + l.join(' · ') + '</p>' : '<p class="sub">Ninguna app liberada: se cobra normal.</p>';
   }
 
+  // G190 4/6 ⚠️ Freno para cobrar: sin razón social y RUT en nucleo/empresa.js, avisa (no bloquea nada).
+  function empresaAviso() {
+    const E = global.CFX_EMPRESA;
+    if (E && E.lista()) return '';
+    return '<div class="card" data-cfx-empresa-falta><h3 style="margin:0 0 4px">⚠️ Antes de cobrar: faltan los datos de tu empresa (RUT)</h3>' +
+      '<p class="sub" style="margin:0">Razón social, RUT, giro, domicilio y correo del negocio van en nucleo/empresa.js y salen solos en términos, comprobantes y boletas. Ver LANZAMIENTO.md → G190. Puedes seguir usando Pagos.</p></div>';
+  }
+
   async function render(el) {
     raiz = el;
     el.innerHTML = '<div class="titulo-v"><h2>Pagos</h2><span class="sub">Las 7 apps</span></div><p class="sub">Cargando…</p>';
@@ -254,6 +262,7 @@
     const sin = M().APPS.filter((a) => !(M().estado[a.id] || {}).conectado);
     el.innerHTML = '<div class="titulo-v"><h2>Pagos</h2><span class="sub">Las 7 apps</span></div>' +
       (sin.length ? '<div class="card"><p class="sub" style="margin:0 0 10px">Para ver y aprobar sus pagos, conecta:</p><div class="apps-con" style="display:flex;flex-wrap:wrap;gap:8px">' + sin.map((a) => '<button type="button" class="small ghost" data-con="' + a.id + '">' + esc(a.nombre.split(' ·')[0]) + '</button>').join('') + '</div></div>' : '') +
+      empresaAviso() +
       '<div class="seg chips"><button type="button" class="chip' + (filtro === 'pendiente' ? ' on' : '') + '" data-f="pendiente">Por revisar</button><button type="button" class="chip' + (filtro === 'todos' ? ' on' : '') + '" data-f="todos">Todos</button></div>' +
       '<div id="pgLista"></div>' + formulario() +
       '<div class="card"><h2>Cuentas sin primer pago</h2><p class="sub">Para cuentas de prueba o de regalo: entran sin pagar el primer pago.</p>' +

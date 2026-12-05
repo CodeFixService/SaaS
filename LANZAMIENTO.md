@@ -97,7 +97,7 @@ Lo que haces TÚ:
 2. Crea un **Gmail del negocio** (ej. contacto.codefix@gmail.com): va en los términos, no el personal.
 3. Pásale a Claude: **razón social, RUT, giro, domicilio y ese correo** → los pone en empresa.js y salen solos en Términos, Privacidad, páginas legales y comprobantes de las 6.
 4. Por **cada pago** que te aprueben (CM → 💰 Dinero): **sii.cl → Servicios online → Boleta de ventas y servicios electrónica → Emitir** (gratis), monto con IVA incluido, y mándala al correo del cliente.
-5. Cada mes: **Formulario 29** (IVA) en sii.cl con el total de boletas del mes.
+5. Cada mes: **Formulario 29** (IVA) en sii.cl con el total de boletas del mes. Los números salen solos en **CM → Resumen → 💰 Dinero → 🧾 F29 del mes** (total, neto, IVA y cuántos pagos aún sin N° de boleta; 📥 Excel). Mientras falte el RUT en empresa.js, **CM → Pagos** muestra ⚠️ "Antes de cobrar" (solo avisa).
 6. Recién ahí: CM → Pagos → prender los cobros.
 
 ## 🧹 Probar una app como recién instalada (sin incógnito)
