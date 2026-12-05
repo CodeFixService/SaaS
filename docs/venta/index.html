@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material de venta</title>
+<meta name="description" content="Afiches A4 con QR y textos listos para WhatsApp e Instagram de las apps de CodeFix.">
+<meta name="robots" content="noindex">
+<style>
+/* G190 e · Material de venta: afiches arriba, textos listos para copiar abajo (una columna, máx. 760 px). */
+:root{--bg:#f3f6f7;--sup:#fff;--tinta:#13222c;--suave:#566872;--linea:#d9e2e6;--acento:#0b7a83;--acento-fondo:#e1f1f2;
+  --f:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171c;--sup:#16232a;--tinta:#e6eef1;--suave:#9db0b8;--linea:#2a3a42;--acento:#4cc3cb;--acento-fondo:#173338;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171c;--sup:#16232a;--tinta:#e6eef1;--suave:#9db0b8;--linea:#2a3a42;--acento:#4cc3cb;--acento-fondo:#173338;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tinta);font-family:var(--f);font-size:15px;line-height:1.5;padding:24px 16px 48px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(26px,6vw,36px);letter-spacing:-.02em}
+h2{font-size:20px}
+p{margin:0}
+.suave{color:var(--suave)}
+.afiches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.afiches a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--tinta);background:var(--sup);border:1px solid var(--linea);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px}
+.afiches a b{font-size:16px}.afiches a span{font-size:13px;color:var(--suave)}
+.afiches a:hover,.afiches a:focus-visible{border-color:var(--acento);outline:none}
+.paso{background:var(--acento-fondo);border-radius:12px;padding:12px 14px;font-size:14px}
+.app{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.app h2{display:flex;align-items:center;gap:10px}.app h2 i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.txt{border-top:1px solid var(--linea);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.txt .fila{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.txt h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--suave)}
+.txt pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px}
+button{font:inherit;font-weight:600;font-size:14px;background:var(--acento);color:var(--sup);border:0;border-radius:999px;padding:7px 15px;cursor:pointer;flex:none}
+button:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+@media (max-width:560px){.afiches{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+ <header style="display:flex;flex-direction:column;gap:8px">
+  <h1>Material de venta</h1>
+  <p class="suave">Afiches para imprimir y textos listos para pegar. Solo dice lo que las apps hacen hoy en su plan gratis.</p>
+ </header>
+ <section style="display:flex;flex-direction:column;gap:10px">
+  <h2>Afiches A4 con QR</h2>
+  <div class="afiches">
+   <a href="afiche-reservaki.html" style="--c:#0f766e"><b>Reservaki</b><span>Barberías, peluquerías y spas</span></a>
+   <a href="afiche-bicitaller.html" style="--c:#16a34a"><b>BiciTaller</b><span>Talleres de bicis</span></a>
+   <a href="afiche-codefix.html" style="--c:#0b7a83"><b>CodeFix</b><span>Las 5 apps, un QR cada una</span></a>
+  </div>
+  <p class="paso">Para imprimir: abre el afiche → <b>Imprimir o guardar PDF</b> → tamaño <b>A4</b>, márgenes <b>Ninguno</b> y <b>Gráficos de fondo</b> activado.</p>
+ </section>
+ <section class="app" style="--c:#0b7a83">
+  <h2><i></i>Mensaje general de CodeFix</h2>
+  <div class="txt"><div class="fila"><h3>WhatsApp</h3><button type="button" data-copiar="t-general">Copiar</button></div><pre id="t-general">Hola 👋 Somos *CodeFix*: apps para negocios chilenos, listas para usar desde el celular.
+
+🛍️ *Despega Pyme:* tienda online, caja y pedidos.
+💈 *Reservaki:* reservas con abono, agenda y caja.
+💰 *Billetera:* fiado, cuotas y abonos en orden.
+🚲 *BiciTaller:* órdenes de trabajo y clientes del taller.
+🅿️ *Estaciona:* publica y arrienda tu estacionamiento.
+
+✅ Todas parten gratis y sin límite de días.
+🎁 Premium 7 días de prueba con un botón. Tus clientes no pagan.
+
+¿Cuál te sirve? Te ayudo a dejarla lista.</pre></div>
+ </section>
+ <div id="apps" style="display:flex;flex-direction:column;gap:26px"></div>
+ <p class="suave" style="font-size:13px">Los precios de Premium y de los módulos se ven dentro de cada app (los cambia el Centro de Mando), por eso no van en los afiches.</p>
+</main>
+<script>
+const CUENTA = 'juanjosuecastilloloyola.workers.dev';  // = CUENTA_WORKERS de nucleo/ayuda.js (con dominio propio: cambiar aquí y correr generar.mjs)
+const APPS = [{"id": "reservaki", "w": "barberia", "r": "registro/", "n": "Reservaki", "para": "barberías, peluquerías y spas", "c": "#0f766e", "t": [["WhatsApp a un dueño", "Hola 👋 ¿Sigues agendando las horas por WhatsApp a mano?\n\nCon *Reservaki* tus clientes reservan solos desde un link o un QR, a cualquier hora, y pueden dejar un abono por Mercado Pago o transferencia. Tú ves la agenda de cada persona que atiende y llevas la caja y el historial de cada cliente.\n\n✅ Gratis para siempre\n🎁 Premium 7 días de prueba con un botón\n🙌 Tus clientes no pagan nada\n\nCrea tu cuenta aquí: {link}"], ["Estado de WhatsApp", "💈 ¿Barbería, peluquería o spa?\nQue tus clientes reserven solos, de día y de noche, con abono incluido.\nReservaki es gratis 👉 {link}"], ["Post de Instagram", "Tu agenda, sin mensajes a las 11 de la noche 😮‍💨\n\nCon Reservaki:\n📲 Tus clientes reservan desde un link o QR\n💳 Dejan un abono al reservar\n📅 Cada persona que atiende tiene su agenda\n🧾 Caja e historial de cada cliente\n\nGratis para siempre. Link en la bio.\n\n#barberia #peluqueria #spa #emprendimiento #chile #pyme"]]}, {"id": "bicitaller", "w": "taller", "r": "n/", "n": "BiciTaller", "para": "talleres y mecánicos de bicicletas", "c": "#16a34a", "t": [["WhatsApp a un dueño", "Hola 👋 ¿Cómo llevas las bicis que entran al taller?\n\n*BiciTaller* ordena todo desde el celular: órdenes de trabajo con un tablero (en espera, en arreglo, lista), clientes con sus bicis e historial, reservas con abono y fotos de llegada y entrega con checklist y comprobante.\n\n✅ Gratis para siempre\n🎁 Premium 7 días de prueba con un botón\n🙌 Tus clientes no pagan nada\n\nCrea tu cuenta aquí: {link}"], ["Estado de WhatsApp", "🚲 ¿Tienes taller de bicis?\nÓrdenes, clientes, reservas y fotos de cada bici en una sola app.\nBiciTaller es gratis 👉 {link}"], ["Post de Instagram", "Se acabó el cuaderno del taller 📓➡️📱\n\nCon BiciTaller:\n🧰 Órdenes de trabajo y tablero del taller\n🚲 Cada cliente con sus bicis e historial\n📅 Reservas con abono\n📸 Fotos de llegada y entrega, con checklist\n\nGratis para siempre. Link en la bio.\n\n#bicicletas #tallerdebicis #mecanica #ciclismo #chile #pyme"]]}, {"id": "despega", "w": "aplicaciones", "r": "", "n": "Despega Pyme", "para": "pymes que venden productos", "c": "#2563eb", "t": [["WhatsApp a un dueño", "Hola 👋 ¿Vendes por Instagram o WhatsApp y anotas los pedidos a mano?\n\n*Despega Pyme* te da tu tienda online con link propio, caja para vender en el local con stock, pedidos con seguimiento para el cliente y boleta o factura.\n\n✅ Gratis para siempre\n🎁 Premium 7 días de prueba con un botón\n🙌 Tus clientes no pagan nada\n\nCrea tu cuenta aquí: {link}"], ["Estado de WhatsApp", "🛍️ ¿Tienes un emprendimiento?\nTienda online, caja con stock y pedidos en una sola app.\nDespega Pyme es gratis 👉 {link}"], ["Post de Instagram", "Tu tienda online lista hoy 🛍️\n\nCon Despega Pyme:\n🔗 Tienda con link propio para compartir\n🧾 Caja para el local, con stock\n📦 Pedidos con seguimiento para tu cliente\n🧾 Boleta y factura\n\nGratis para siempre. Link en la bio.\n\n#emprendimiento #tiendaonline #pyme #chile #ventas"]]}, {"id": "billetera", "w": "emprendedor", "r": "#crear", "n": "Billetera", "para": "quien vende al fiado o en cuotas", "c": "#0f8a5f", "t": [["WhatsApp a un dueño", "Hola 👋 ¿Vendes al fiado o en cuotas y lo anotas en un cuaderno?\n\nCon *Billetera* anotas fiado, cuotas y abonos desde el celular, tu cliente ve su cuenta por un link (sin discusiones) y llevas la caja de ingresos y gastos.\n\n✅ Gratis para siempre\n🎁 Premium 7 días de prueba con un botón\n🙌 Tus clientes no pagan nada\n\nCrea tu cuenta aquí: {link}"], ["Estado de WhatsApp", "💰 ¿Fías o vendes en cuotas?\nAnota cada abono y que tu cliente vea su cuenta por un link.\nBilletera es gratis 👉 {link}"], ["Post de Instagram", "Chao cuaderno del fiado 📓👋\n\nCon Billetera:\n📝 Fiado, cuotas y abonos en orden\n🔗 Tu cliente ve su cuenta por un link\n💵 Caja de ingresos y gastos\n\nGratis para siempre. Link en la bio.\n\n#almacen #emprendimiento #fiado #pyme #chile"]]}, {"id": "estaciona", "w": "estacionamiento", "r": "", "n": "Estaciona", "para": "quien tiene un estacionamiento libre", "c": "#1d4ed8", "t": [["WhatsApp a un dueño", "Hola 👋 ¿Tienes un estacionamiento que pasa vacío?\n\nCon *Estaciona* lo publicas en el mapa y lo arriendas por hora, día o mes: reservas con patente, cobro por Mercado Pago o transferencia, arriendo mensual que se renueva y chat con quien arrienda.\n\n✅ Gratis para siempre\n🎁 Premium 7 días de prueba con un botón\n\nPublícalo aquí: {link}"], ["Estado de WhatsApp", "🅿️ ¿Tu estacionamiento pasa vacío?\nPublícalo en el mapa y arriéndalo por hora, día o mes.\nEstaciona es gratis 👉 {link}"], ["Post de Instagram", "Tu estacionamiento vacío puede generar plata 🅿️\n\nCon Estaciona:\n🗺️ Lo publicas en el mapa\n🚗 Reservas con patente\n💳 Cobro por Mercado Pago o transferencia\n🔁 Arriendo mensual que se renueva\n\nGratis. Link en la bio.\n\n#estacionamiento #arriendo #chile #santiago"]]}];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+document.getElementById('apps').innerHTML = APPS.map((a) => {
+  const link = 'https://' + a.w + '.' + CUENTA + '/' + a.r;
+  return '<section class="app" id="' + a.id + '" style="--c:' + a.c + '"><h2><i></i>' + esc(a.n) + '</h2><p class="suave">Para ' + esc(a.para) + '.</p>' +
+    a.t.map((t, i) => '<div class="txt"><div class="fila"><h3>' + esc(t[0]) + '</h3><button type="button" data-copiar="t-' + a.id + i + '">Copiar</button></div><pre id="t-' + a.id + i + '">' + esc(t[1].replace('{link}', link)) + '</pre></div>').join('') + '</section>';
+}).join('');
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-copiar]'); if (!b) return;
+  const el = document.getElementById(b.dataset.copiar);
+  try { await navigator.clipboard.writeText(el.textContent); b.textContent = 'Copiado ✓'; }
+  catch (x) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Seleccionado: copia'; }
+  setTimeout(() => { b.textContent = 'Copiar'; }, 2000);
+});
+</script>
+</body>
+</html>

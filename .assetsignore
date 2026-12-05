@@ -12,3 +12,4 @@ docs/*.md
 .assetsignore
 /nucleo/
 tunel
+docs/venta/*.mjs
