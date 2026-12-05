@@ -315,7 +315,7 @@ const ok = (c, m) => { if (!c) throw new Error('FALLA: ' + m); console.log('ok',
         await t.sim.su("insert into public.variantes (owner_id, clave, nombre, precio, stock, orden) values ($1, 'cam', 'Rojo', 9500, 5, 0), ($1, 'cam', 'Azul', null, 5, 1)", [tid]);
         await q.evaluate((k) => localStorage.setItem('caja:migrado', '1') || localStorage.setItem('caja:' + k + ':productos', JSON.stringify([{ id: 'cam', nombre: 'Camisa', precio: 9000, costo: 4000, stock: 10, categoria: '', publicado: true, ops: 'Rojo, Azul', vars: [] }])), tid);
         await q.goto(t.base + '/apps/caja/'); await q.waitForTimeout(3000);
-        await q.click('#prods .prod[data-id="cam"]'); await q.waitForTimeout(300);
+        await q.click('#prods .cj-btn'); if (await q.locator('#prods [data-cj-cat=""]').count()) await q.click('#prods [data-cj-cat=""]'); await q.click('#prods [data-cj-id="cam"]');  // G186: productos en el cajón await q.waitForTimeout(300);
         await q.click('.elegir button:has-text("Rojo")'); await q.waitForTimeout(200);
         const tk = await q.evaluate(() => [document.getElementById('ticket').textContent.includes('Camisa (Rojo)'), document.getElementById('ticketTotal').textContent]);
         await q.click('#bCobrar'); await q.waitForTimeout(1500);
