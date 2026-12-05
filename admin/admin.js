@@ -28,6 +28,33 @@
   const irAjuste = (k) => { show('ajustes'); AJ.abrir(k); };
   App.ponerIconos(); App.campana($('bCampana'));
 
+  // G187 🔎 Buscador universal (núcleo buscar.js) arriba del Resumen: pestañas, ajustes, secciones y usuarios de las apps. Un solo nodo (no pierde lo escrito al refrescar).
+  let BUS = null;
+  function buscador() {
+    if (!window.CFX_BUSCAR) return null;
+    if (BUS) return BUS;
+    BUS = document.createElement('div');
+    CFX_BUSCAR.montar(BUS, {
+      texto: 'Buscar usuarios, apps, ajustes…',
+      preparar: () => { if (!AJ) try { ajustes(); } catch (e) { /* sigue sin ajustes */ } },
+      atajos: [
+        { t: 'Empresas', d: 'Resumen · 🧹 Limpiar', ico: 'tienda', accion: () => { show('resumen'); setTimeout(() => { const x = $('rEmp'); if (x) x.scrollIntoView({ behavior: 'smooth' }); }, 400); } },
+        { t: 'Fallas reportadas', d: 'Mensajes · 🐞 Fallas', ico: 'bicho', extra: 'errores bugs', accion: () => show('mensajes') },
+        { t: 'Chat de soporte', d: 'Mensajes', ico: 'chat', extra: 'soporte conversaciones', accion: () => show('mensajes') },
+        { t: 'Liberar versión', d: 'Apps · 🚀 Liberar', ico: 'cohete', extra: 'actualizar base version', accion: () => show('apps') },
+        { t: 'Venta de módulos', d: 'Apps · 🧩 Módulos de cada app', ico: 'apps', extra: 'precios packs campaña regalar', accion: () => show('apps') },
+        { t: 'Pagos por revisar', d: 'Pagos', ico: 'pesos', extra: 'comprobantes cupones precios', accion: () => show('pagos') },
+        { t: 'Notificaciones push', d: 'Control · 🔔', ico: 'campana', extra: 'claves', accion: () => show('control') },
+        { t: 'Registro', d: 'Control · 📜', ico: 'documento', extra: 'log csv', accion: () => show('control') },
+        { t: 'Correo', d: 'Control · ✉️', ico: 'correo', accion: () => show('control') },
+        { t: 'Dominio', d: 'Control · 🌐', ico: 'mundo', accion: () => show('control') }
+      ],
+      fuentes: [{ k: 'usuarios', t: 'Usuarios', ico: 'usuario', min: 2, buscar: async (q) => ((await rpc('admin_usuarios', { p_buscar: q })) || []).slice(0, 30).map((u) => ({
+        t: u.nombre || u.email, d: [u.email, u.rol].filter(Boolean).join(' · '), ico: 'usuario',
+        accion: () => { show('usuarios'); setTimeout(() => { const i = $('uQ'); if (i) i.value = u.email; usuarios(u.email); }, 0); } })) }]
+    });
+    return BUS;
+  }
   async function resumen() {
     el('resumen').innerHTML = '<p class="sub">Cargando…</p>';
     try {
@@ -36,6 +63,7 @@
         [['Usuarios', r.usuarios], ['Activos 7 d', r.activos7], ['Nuevos 7 d', r.nuevos7], ['Pro', r.pro], ['En prueba', r.prueba], ['Pagos por revisar', r.pagos_pendientes], ['Ingresos del mes', '$' + Number(r.ingresos_mes).toLocaleString('es-CL')], ['Socios', r.socios]].map((x) => '<div class="card"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>').join('') + '</div>' +
         '<div id="rSrv"><p class="sub">Revisando servidores…</p></div>';
     } catch (e) { el('resumen').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
+    { const b = buscador(), t = el('resumen').querySelector('.titulo-v'); if (b) { if (t) t.after(b); else el('resumen').prepend(b); } }
     // Súper panel: lo que espera en las 7 apps (pagos, verificaciones y versiones por liberar), con un toque a cada sección.
     el('resumen').insertAdjacentHTML('beforeend', '<div class="card" id="r6"><h2>Las 7 apps</h2><p class="sub">Revisando…</p></div>');
     // G38 · 💰 Dinero (solo admin): ingresos por app/módulo, por vencer y morosos → WhatsApp de cobro.

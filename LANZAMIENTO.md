@@ -322,6 +322,14 @@ Necesitas una cuenta de Mercado Pago de prueba o la tuya (el pago es real: usa u
 4. En **📱 Mis equipos** toca **✏️** → escribe "Caja del local" → queda con ese nombre (también en la ventana "elige cuál cerrar").
 5. Si algo no cuadra: apaga la venta en el paso 2 (nada se borra).
 
+## G187 · 🔎 Buscador universal en el inicio de las 6 (núcleo 3.90) · CM 6.14 · Despega 7.47 · Barbería 4.05 · Billetera 1.21.162 · BiciTaller 3.90 · Estaciona 2.77 (bases SIN cambio)
+1. Cloudflare en Listo → **CM → Apps → 🚀 Liberar** en las 6 (no hay que actualizar bases ni funciones).
+2. **CM → Resumen**: arriba sale **🔎 Buscar usuarios, apps, ajustes…** → escribe "pagos" → toca **Pagos**; escribe parte de un correo → toca el usuario → abre Usuarios filtrado.
+3. **Despega → Inicio**: escribe el nombre de un producto o cliente → aparece con su grupo; escribe "despacho" → abre esa opción del Más.
+4. **Barbería → Inicio**: escribe "horario" (sin abrir el Más) → abre Horario; escribe un cliente → abre su ficha; una hora → abre la reserva en la Agenda.
+5. **Billetera → Inicio**: escribe "cierre" o un cliente → abre la pantalla o la ficha. **BiciTaller → Hoy**: escribe la marca de una bici → abre la orden. **Estaciona → Mapa**: la misma barra de direcciones ahora también encuentra "patentes", "links", tus reservas y estacionamientos.
+6. En computador: tecla **/** o **Ctrl+K** pone el cursor en la barra. Con la barra vacía muestra lo último que abriste.
+
 ## G185 · 🎨 Rueda de colores propia y color de la app en BiciTaller (núcleo 3.84) · CM 6.09 · Despega 7.42 · Barbería 3.93 · Billetera 1.21.156 · BiciTaller 3.84 · Estaciona 2.72 (bases SIN cambio)
 1. BiciTaller como dueño del taller → foto arriba → 🎨 Personalizar → **Color de la app**: toca un color → la app cambia al tiro (y tu página de reservas también).
 2. Toca **🎡 Rueda de colores** → toca o arrastra en el círculo, mueve el **Brillo** → abajo **🌈 Con degradado** → toca **2º color** y elige otro → **✅ Usar este color**.
