@@ -1,4 +1,4 @@
-// G191 🧮 Calculadora FLOTANTE (núcleo 3.98, CFX_CALC.flotante): solo en la pantalla de venta, se arrastra con el dedo y queda ahí,
+// G192 🧮 Calculadora FLOTANTE (núcleo 3.98, CFX_CALC.flotante): solo en la pantalla de venta, se arrastra con el dedo y queda ahí,
 // desaparece al cambiar de pestaña/pantalla, "Usar" entrega el monto. Además revisa que Despega (Caja → Vender) y Billetera
 // (Anotar fiado/abono y Venta o ingreso) la usen. FALLA con lo viejo (no existía flotante). Uso: node g191.js
 const { chromium } = require('playwright');
@@ -62,8 +62,8 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     await p.waitForTimeout(100);
     const e = await p.locator(B).boundingBox();
     ok(Math.abs(e.x - c.x) < 4 && Math.abs(e.y - c.y) < 4, 'al volver a la venta aparece donde lo dejaste');
-    await p.screenshot({ path: '/tmp/claude-0/s/721487489223/scratchpad/g191.png' });
+    await p.screenshot({ path: '/tmp/claude-0/s/721487489223/scratchpad/g192.png' });
   }
   await b.close();
-  console.log(f ? '✗ ' + f + ' fallas' : '✓ G191 todo bien'); process.exit(f ? 1 : 0);
+  console.log(f ? '✗ ' + f + ' fallas' : '✓ G192 todo bien'); process.exit(f ? 1 : 0);
 })();
