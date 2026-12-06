@@ -91,7 +91,7 @@ Logo y nombre → WhatsApp → productos con foto → link de pago o ⚡ Mercado
 - Mercado Pago automático para tu cobro: falta tu **Access Token de producción**.
 
 ## G190 📦 PUBLICAR LA CADENA G190 (núcleo 3.97 · CM 6.19 bd 4.84 · Despega 7.51 bd 6.09 · Barbería 4.13 bd 3.40 · Billetera 1.21.166 bd 91 · BiciTaller 3.94 bd 2.85 · Estaciona 2.81 bd 86; Edge Functions SIN cambio)
-1. Claude: pasar la rama `claude/g190-parte6` a **main** en los 6 repos (solo cuando tú lo digas: "pasa G190 a main").
+1. ✅ Ya en main (06/12).
 2. Cloudflare: espera que los 6 queden en **Listo** (verde).
 3. **CM → Apps → ⬆️ Actualizar base** en las 6 (deben quedar en las bd de arriba).
 4. **CM → Resumen → Empresas → 🧹 Limpiar** → probar → **CM → Apps → 🚀 Liberar** (casillas ⚖️/✏️ Mejoras).

@@ -22,4 +22,4 @@ Pedido de Josué (05/12/2026): "hagan todo lo que tengan que hacer primero; div�
 
 ## Bloqueado (para la parte 6)
 - Parte 1: `versiones.py --subir` denegado por permisos. → ✅ resuelto en la parte 6.
-- Pasar a main: NO autorizado por Josué (lo hace Claude cuando él diga "pasa G190 a main").
+- Pasar a main: ✅ autorizado y hecho (06/12).
