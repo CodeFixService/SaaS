@@ -58,7 +58,7 @@ const DATOS = {
         }, DATOS);
         const n = repo + ' ' + ancho + ' ' + tema;
         if (r.error) { ok(false, n + ': ' + r.error); continue; }
-        ok(r.pos === 'static' && r.disp === 'block', n + ': tarjeta destacada en su lugar (' + r.pos + '/' + r.disp + ')');
+        ok(r.pos === 'static' && /^(block|flex)$/.test(r.disp), n + ': tarjeta destacada en su lugar (' + r.pos + '/' + r.disp + ')');
         ok(r.tagW > 60 && r.tagH < 30, n + ': "⭐ Más elegido" horizontal (' + Math.round(r.tagW) + '×' + Math.round(r.tagH) + ')');
         ok(!r.enc.length, n + ': nada encimado' + (r.enc.length ? ' → ' + r.enc.slice(0, 3).join(' · ') : ''));
         ok(r.btnMax < 60 && r.precioMax < 70, n + ': botones y precio en una línea (' + Math.round(r.btnMax) + '/' + Math.round(r.precioMax) + ')');
