@@ -26,9 +26,10 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     const chip = p.locator('[data-cj-id]', { hasText: 'Bebida' }).first();
     ok(await chip.count() === 1, '#12 el producto aparece al anotar una venta');
     await chip.click(); await chip.click(); await p.waitForTimeout(300);
-    ok(/2 × Bebida/.test(await p.locator('#cjProd').innerText()) && /3\.200/.test(await p.locator('.pantalla-monto').innerText()), 'tocar 2 veces = 2 × Bebida = $3.200');
+    // G193: Venta o ingreso = venta universal (CFX_VENTA): la línea muestra 2 y el total $3.200.
+    ok(/Bebida/.test(await p.locator('.cfx-vt-lis').innerText()) && (await p.locator('.cfx-vt-c').first().innerText()) === '2' && /3\.200/.test(await p.locator('.cfx-vt-tot').innerText()), 'tocar 2 veces = 2 × Bebida = $3.200');
     await t.foto('g175b-venta'); ok(await t.anchoOk(p), 'ancho ok');
-    await p.locator('button', { hasText: /^Guardar$/ }).click(); await p.waitForTimeout(2000);
+    await p.click('.cfx-vt [data-vt-ok]'); await p.waitForTimeout(2000);
     const k = (await su("select * from public.caja where negocio = $1", [neg]))[0];
     ok(k && k.producto === pr.id && k.cantidad === 2 && k.costo_total === 1800 && k.categoria === 'Ventas', 'venta guarda producto, cantidad 2 y costo 1.800');
     ok((await su("select stock from public.productos where id = $1", [pr.id]))[0].stock === 8, 'stock baja de 10 a 8');

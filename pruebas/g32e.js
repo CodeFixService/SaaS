@@ -17,7 +17,9 @@ const ANDROID = () => { Object.defineProperty(navigator, 'userAgent', { get: () 
     await q.evaluate(() => { localStorage.setItem('caja:migrado', '1'); localStorage.setItem('caja:' + Cuenta.account.id + ':productos', JSON.stringify([{ id: 'p1', nombre: 'Café', precio: 2500, costo: 0, stock: '' }])); });
     await q.goto(t.base + '/apps/caja/'); await q.waitForTimeout(3000); await t.sinModales(q);
     ok(await q.locator('#pago [data-m="tap"]:visible').count() === 1, '📲 Caja tiene "Tarjeta (celular)"');
-    const agregar = async () => { await q.evaluate(() => { const b = document.querySelector('[data-add="p1"], [data-p="p1"], [data-id="p1"]'); if (b) b.click(); }); await q.waitForTimeout(400); };
+    // G186: los productos van en el cajón del núcleo (data-cj-id); se abre si está cerrado.
+    const agregar = async () => { await q.evaluate(() => { const c = document.querySelector('#prods .cj'); if (c && !c.classList.contains('abierto')) c.querySelector('.cj-btn').click();
+      const b = document.querySelector('[data-cj-id="p1"], [data-add="p1"], [data-p="p1"], [data-id="p1"]'); if (b) b.click(); }); await q.waitForTimeout(400); };
     await agregar(); await agregar();
     ok(/5\.000/.test(await q.textContent('#ticketTotal')), 'ticket $5.000');
     await q.click('#pago [data-m="tap"]'); await q.click('#bCobrar'); await q.waitForTimeout(700);
@@ -56,12 +58,12 @@ const ANDROID = () => { Object.defineProperty(navigator, 'userAgent', { get: () 
     await t.sinModales();
     await p.evaluate(() => { history.replaceState(null, '', '#hoy'); }); await p.reload(); await p.waitForTimeout(3500); await t.sinModales();
     await p.evaluate(() => { location.hash = 'mas/caja'; }); await p.waitForTimeout(2500);
-    await p.click('#kVender'); await p.waitForTimeout(800);
-    await p.fill('dialog[open] #vItems [data-k=nombre]', 'Parche'); await p.fill('dialog[open] #vItems [data-k=precio]', '3000');
-    await p.evaluate(() => document.querySelector('dialog[open] #vItems [data-k=precio]').dispatchEvent(new Event('input', { bubbles: true })));
-    await p.click('dialog[open] #vOk'); await p.waitForTimeout(800);
-    ok(await p.locator('dialog[open] [data-medio="tap"]').count() === 1, '📲 BiciTaller: "Tarjeta (celular)" al cobrar');
-    await p.click('dialog[open] [data-medio="tap"]'); await p.waitForTimeout(1500);
+    await p.click('#kVender'); await p.waitForTimeout(1200);
+    // G193: venta universal (CFX_VENTA) → Otro "Parche" $3.000 → 📲 Tarjeta (celular) → Cobrar.
+    const V = '.cfx-hoja-m.cfx-hm-sub .cfx-vt';
+    await p.click(V + ' .cj-btn'); await p.click(V + ' [data-vt-otro]'); await p.fill(V + ' [data-vt-on]', 'Parche'); await p.fill(V + ' [data-vt-op]', '3000'); await p.click(V + ' [data-vt-oa]');
+    ok(await p.locator(V + ' [data-vt-m="tap"]').count() === 1, '📲 BiciTaller: "Tarjeta (celular)" al cobrar');
+    await p.click(V + ' [data-vt-m="tap"]'); await p.click(V + ' [data-vt-ok]'); await p.waitForTimeout(1500);
     ok(/\$3\.000/.test(await p.textContent('dialog.cfx-tap[open]')), 'ventana con el monto $3.000');
     await t.foto('g32e_bicitaller', p);
     await p.click('dialog.cfx-tap[open] [data-si]'); await p.waitForTimeout(2500);

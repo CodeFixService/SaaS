@@ -63,12 +63,13 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
       await p.goto(t.base + '/app/#anotar/ingreso'); await p.reload(); await p.waitForTimeout(2500); await t.sinModales(p);
       ok(await p.locator('.cj').count() === 1 && await p.locator('.rapidos .chip', { hasText: 'Bebida' }).count() === 0, 'Billetera: Venta → productos en un cajón (no botones hacia abajo)');
       await p.click('.cj-btn'); await p.click('[data-cj-id]:has-text("Bebida")'); await p.click('[data-cj-id]:has-text("Bebida")');
-      ok(/2 × Bebida/.test(await p.locator('#cjProd').innerText()) && /3\.000/.test(await p.locator('.pantalla-monto').innerText()), 'Billetera: tocar 2 veces = 2 × Bebida = $3.000');
+      // G193: venta universal (CFX_VENTA): línea con 2 y total; la 🧮 flotante suma "Monto calculado".
+      ok(/Bebida/.test(await p.locator('.cfx-vt-lis').innerText()) && /3\.000/.test(await p.locator('.cfx-vt-tot').innerText()), 'Billetera: tocar 2 veces = 2 × Bebida = $3.000');
       await p.click('[data-cj-listo]');
-      await p.click('button[aria-label="Calculadora"]');
+      await p.click('.cfx-calc-f');
       for (const k of ['C', '1', '0', '0', '0', '+', '2', '0', '%', '=']) await p.click('.cfx-calc-k [data-k="' + k + '"]');
       await p.click('[data-usar]'); await p.waitForTimeout(200);
-      ok(/1\.200/.test(await p.locator('.pantalla-monto').innerText()), 'Billetera: 🧮 1000 + 20% → Usar → $1.200');
+      ok(/Monto calculado/.test(await p.locator('.cfx-vt-lis').innerText()) && /4\.200/.test(await p.locator('.cfx-vt-tot').innerText()), 'Billetera: 🧮 1000 + 20% → Usar → +$1.200 (total $4.200)');
       await t.foto('g186b-billetera');
     } catch (e) { ok(false, 'Billetera: ' + e.message); } finally { await t.cerrar(); }
   }

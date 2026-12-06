@@ -32,7 +32,7 @@ async function calcular(p, teclas) { await p.click(B); await p.waitForTimeout(25
       await p.goto(t.base + '/app/#anotar/ingreso'); await p.reload(); await p.waitForTimeout(2500); await t.sinModales(p);
       ok(await p.isVisible(B), 'Billetera: botón flotante en Venta o ingreso');
       await calcular(p, ['C', '1', '0', '0', '0', '+', '2', '0', '%']);
-      ok(/1\.200/.test(await p.locator('.pantalla-monto').innerText()), 'Billetera: 1000 + 20% → Usar → $1.200');
+      ok(/1\.200/.test(await p.locator('.cfx-vt-tot').innerText()) && /Monto calculado/.test(await p.locator('.cfx-vt-lis').innerText()), 'Billetera: 1000 + 20% → Usar → $1.200 en la venta');  // G193: venta universal
       await t.foto('g192b-billetera');
       await p.evaluate(() => { location.hash = 'caja'; }); await p.waitForTimeout(1200);
       ok(await p.locator(B).count() === 0, 'Billetera: al salir de la venta desaparece');
