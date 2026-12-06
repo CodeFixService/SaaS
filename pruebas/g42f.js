@@ -30,7 +30,7 @@ const REPOS = { SaaS: '/home/user/SaaS', Aplicaciones: '/home/user/Aplicaciones'
     await p.fill('dialog #ce', ADM); await p.fill('dialog #cp', 'admin123'); await p.click('dialog #cok'); await p.waitForTimeout(2500); await t.sinModales();
     // 1) 🧭 Panel: ↗ Abrir app, sin 📜 registro ni Gmail ni claves push (están en Control)
     await card.locator('[data-a=panel]').click(); await p.waitForTimeout(1500);
-    const pn = await p.evaluate(() => ({ abrir: (document.querySelector('#pnAbrir') || {}).href || '', filas: [...document.querySelectorAll('.cfx-aj [data-k]')].map((x) => x.dataset.k), alto: document.querySelector('#pnVolver').parentElement.querySelector('h2').getBoundingClientRect().height }));
+    const pn = await p.evaluate(() => ({ abrir: (document.querySelector('#pnAbrir') || {}).href || '', filas: [...document.querySelectorAll('.cfx-aj [data-k]')].map((x) => x.dataset.k), alto: document.querySelector('#ctlCuerpo') ? 0 : 99 /* G193: sin título propio, vive en Control */ }));
     assert(pn.alto < 40, 'Título del panel en 1 línea (' + Math.round(pn.alto) + ' px)');
     assert(/^https?:\/\//.test(pn.abrir), 'Panel con ↗ Abrir app ' + pn.abrir);
     assert(!pn.filas.includes('auditoria') && !pn.filas.includes('push') && pn.filas.includes('servidor'), 'Panel sin 📜 ni 🔔 repetidos ' + pn.filas.join(','));

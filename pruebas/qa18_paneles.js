@@ -66,7 +66,7 @@ const REPOS = { SaaS: '/home/user/SaaS', Aplicaciones: '/home/user/Aplicaciones'
     const conectar = async (id) => { const c = p.locator('[data-app=' + id + ']'); await c.locator('[data-a=con]').click(); await p.waitForTimeout(400);
       await p.fill('dialog #ce', ADM); await p.fill('dialog #cp', 'admin123'); await p.click('dialog #cok'); await p.waitForTimeout(2500); await t.sinModales(); return c; };
     const hoja = async (k) => { await t.sinModales(); await p.evaluate(() => document.querySelectorAll('.cfx-hoja-m').forEach((x) => x.remove())); await p.click('.cfx-aj [data-k=' + k + ']'); await p.waitForTimeout(1800); };
-    const volver = async () => { await t.sinModales(); await p.evaluate(() => document.querySelectorAll('.cfx-hoja-m').forEach((x) => x.remove())); await p.click('#pnVolver'); await p.waitForTimeout(800); };
+    const volver = async () => { await t.sinModales(); await p.evaluate(() => document.querySelectorAll('.cfx-hoja-m').forEach((x) => x.remove())); await p.click('[data-v=apps]');  /* G193: el panel vive en Control; se vuelve con la pestaña Apps */ await p.waitForTimeout(800); };
     const panel = async (id) => { const c = await conectar(id); await c.locator('[data-a=panel]').click(); await p.waitForTimeout(1200); };
     const Z = '.cfx-hm-zona ';
     const abrirFx = async (sel) => { const b = p.locator(Z + sel + ' .cfx-fx-btn'); if ((await b.getAttribute('aria-expanded')) !== 'true') await b.click(); };
@@ -155,7 +155,8 @@ const REPOS = { SaaS: '/home/user/SaaS', Aplicaciones: '/home/user/Aplicaciones'
     // ⚙️ Control → Negocios (Despega)
     ok(await t.anchoOk(), 'sin scroll de lado');
     // El 401 de rpc/db_version de Barbería (versión de la base en Apps) ya pasaba con el código de antes: se ignora aquí.
-    const errs = t.errores.filter((e) => !/404|db_version|status of 401/.test(e));
+    // G193: el panel ahora se muestra en Control, cuya caja de apps carga los íconos desde internet (sin red en el sandbox): se ignora.
+    const errs = t.errores.filter((e) => !/404|db_version|status of 401|ERR_TUNNEL_CONNECTION_FAILED/.test(e));
     ok(!errs.length, 'sin errores en consola ' + errs.slice(0, 3).join(' | '));
   } catch (e) { console.error(e); f++; }
   await t.cerrar(); console.log(f ? '✗ ' + f + ' fallas' : '✓ QA 1.8 paneles ok'); process.exit(f ? 1 : 0);

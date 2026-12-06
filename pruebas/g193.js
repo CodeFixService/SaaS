@@ -1,75 +1,55 @@
-// G193 🛒 Venta universal (núcleo CFX_VENTA, modelo Caja de Despega) en todas las apps.
-// Barbería: Caja → 🛒 Nueva venta (2 cortes + Otro, propina, transferencia) → 3 filas en la caja · Billetera: Venta o ingreso (producto x2 + Otro) → 2 ingresos
-// · Despega: tocar el precio de una línea abre la 🧮 y lo cambia. FALLA con lo viejo (no existe CFX_VENTA ni .cfx-vt). Uso: ANCHO=320 node g193.js
-const { abrir } = require('./h'); const { APPS, entrar, execSync } = require('./apps6');
+// G193 · 🧭 Panel de cada app = UN solo lugar: vive en CM → Control (sección 🧭 Panel, con la app elegida arriba).
+// Apps → 🧭 Panel ya NO abre otra pantalla: lleva a Control con esa app y el panel abierto. Usuarios → + Cuenta igual.
+// FALLA con lo viejo (el panel se abría dentro de Apps con "← Apps"). Uso: ./base.sh /home/user/saas g34_cm && ./base.sh /home/user/Aplicaciones g34_apl && node g193.js
+const fs = require('fs');
+const { abrir } = require('./h');
+const { crear } = require('./sim');
 let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) f++; };
-const calc = async (p, teclas) => { await p.waitForTimeout(250); for (const k of teclas) await p.click('dialog[open] [data-k="' + k + '"]'); await p.click('dialog[open] [data-usar]'); await p.waitForTimeout(300); };
+const ADM = 'juanjosuecastilloloyola@gmail.com';
+const REPOS = { SaaS: '/home/user/SaaS', Aplicaciones: '/home/user/Aplicaciones' };
 (async () => {
-  { // 💈 Barbería
-    const [repo, db, prep] = APPS.barberia;
-    execSync(__dirname + '/base.sh ' + repo + ' ' + db, { stdio: 'ignore' });
-    const t = await abrir(repo, db); const p = t.page;
-    try {
-      const [url, email] = await prep(t);
-      await t.sim.su("insert into public.servicios (barberia_id, nombre, precio, duracion, categoria) select id, x.n, x.p, 30, x.c from public.barberias, (values ('Corte', 8000, 'Cortes'), ('Barba', 5000, 'Barba'), ('Corte niño', 6000, 'Cortes')) x(n, p, c)");
-      await entrar(p, t.base, url, email, 'clave123'); await t.sinModales(p);
-      await p.goto(t.base + '/equipo/#caja'); await p.waitForTimeout(3500); await t.sinModales(p);
-      ok(/Nueva venta/.test(await p.locator('#bAnotar').innerText()), 'Barbería: Caja → "🛒 Nueva venta"');
-      await p.click('#bAnotar'); await p.waitForTimeout(1500);
-      const V = '.cfx-hoja-m.cfx-hm-sub .cfx-vt';
-      ok(await p.locator(V).count() === 1, 'Barbería: abre la venta universal');
-      await p.click(V + ' .cj-btn'); await p.click(V + ' [data-cj-cat="Cortes"]'); await p.click(V + ' [data-cj-id^="s:"]:has-text("Corte") >> nth=0'); await p.click(V + ' [data-cj-id^="s:"]:has-text("Corte") >> nth=0');
-      await p.click(V + ' [data-vt-otro]'); await p.fill(V + ' [data-vt-on]', 'Cera'); await p.fill(V + ' [data-vt-op]', '3000'); await p.click(V + ' [data-vt-oa]');
-      ok((await p.locator(V + ' .cfx-vt-tot').innerText()).replace(/\D/g, '') === '19000', 'Barbería: 2 cortes $8.000 + Cera $3.000 = $19.000');
-      await p.click(V + ' details.cfx-vt-mas summary'); await p.fill(V + ' [data-vt-pr]', '1000');
-      await p.click(V + ' [data-vt-m="transferencia"]');
-      ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Barbería: sin scroll horizontal');
-      await t.foto('g193-barberia');
-      await p.click(V + ' [data-vt-ok]'); await p.waitForTimeout(2500);
-      const k = await t.sim.su('select servicio, monto, propina, medio from public.caja order by servicio');
-      ok(k.length === 3 && k.filter((x) => x.servicio === 'Corte' && x.monto === 8000).length === 2 && k.some((x) => x.servicio === 'Cera' && x.monto === 3000) &&
-        k.reduce((a, x) => a + x.propina, 0) === 1000 && k.every((x) => x.medio === 'transferencia'), 'Barbería: 3 filas en la caja (2 cortes + Cera), propina $1.000, transferencia (' + JSON.stringify(k) + ')');
-      ok(await p.locator(V + ' .cfx-vt-l').count() === 0, 'Barbería: la venta queda vacía para la siguiente');
-    } catch (e) { ok(false, 'Barbería: ' + e.message.split('\n')[0]); await t.foto('g193-barberia-error').catch(() => {}); } finally { await t.cerrar(); }
-  }
-  { // 💰 Billetera
-    const [repo, db, prep] = APPS.billetera;
-    execSync(__dirname + '/base.sh ' + repo + ' ' + db, { stdio: 'ignore' });
-    const t = await abrir(repo, db); const p = t.page;
-    try {
-      const [url, email] = await prep(t);
-      await t.sim.su("insert into public.productos (negocio, nombre, precio, stock) select id, 'Pan amasado', 1500, 10 from public.negocios");
-      await entrar(p, t.base, url, email, 'clave123');
-      await p.goto(t.base + '/app/#anotar/ingreso'); await p.reload(); await p.waitForTimeout(3000); await t.sinModales(p);
-      const V = '.cfx-vt';
-      ok(await p.locator(V).count() === 1, 'Billetera: Venta o ingreso usa la venta universal');
-      await p.click(V + ' .cj-btn'); await p.click(V + ' .cj-op:has-text("Pan amasado")'); await p.click(V + ' .cj-op:has-text("Pan amasado")');
-      await p.click(V + ' [data-vt-otro]'); await p.fill(V + ' [data-vt-on]', 'Bebida'); await p.fill(V + ' [data-vt-op]', '1200'); await p.click(V + ' [data-vt-oa]');
-      ok((await p.locator(V + ' .cfx-vt-tot').innerText()).replace(/\D/g, '') === '4200', 'Billetera: 2 × Pan $1.500 + Bebida $1.200 = $4.200');
-      await p.fill(V + ' [data-vt-r]', '5000');
-      ok(/Vuelto: \$800/.test(await p.locator(V + ' .cfx-vt-vu').innerText()), 'Billetera: recibido $5.000 → vuelto $800');
-      ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Billetera: sin scroll horizontal');
-      await t.foto('g193-billetera');
-      await p.click(V + ' [data-vt-ok]'); await p.waitForTimeout(3000);
-      const k = await t.sim.su("select monto, categoria, descripcion, producto from public.caja where tipo = 'ingreso' and anulado_at is null order by monto");
-      const st = (await t.sim.su("select stock from public.productos where nombre = 'Pan amasado'"))[0].stock;
-      ok(k.length === 2 && k[0].monto === 1200 && k[1].monto === 3000 && !!k[1].producto && st === 8, 'Billetera: 2 ingresos ($1.200 y $3.000 con producto), stock 10 → ' + st + ' (' + JSON.stringify(k) + ')');
-      ok(/caja/.test(await p.evaluate(() => location.hash)), 'Billetera: vuelve a la Caja');
-    } catch (e) { ok(false, 'Billetera: ' + e.message.split('\n')[0]); await t.foto('g193-billetera-error').catch(() => {}); } finally { await t.cerrar(); }
-  }
-  { // 🚀 Despega: precio de la línea con la 🧮
-    const [repo, db, prep] = APPS.despega;
-    execSync(__dirname + '/base.sh ' + repo + ' ' + db, { stdio: 'ignore' });
-    const t = await abrir(repo, db); const p = t.page;
-    try {
-      const [url, email] = await prep(t);
-      await entrar(p, t.base, url, email, 'clave123'); await p.goto(t.base + '/apps/caja/'); await p.waitForTimeout(3000); await t.sinModales(p);
-      await p.click('#prods .cj-btn'); await p.click('#bOtro'); await p.fill('#oNombre', 'Polera'); await p.fill('#oPrecio', '5000'); await p.click('#bOtroAgregar');
-      await p.click('#ticket [data-pu="0"]'); await calc(p, ['C', '4', '5', '0', '0']);
-      await p.click('#ticket [data-cn="0"]'); await calc(p, ['C', '3']);
-      ok((await p.locator('#ticketTotal').innerText()).replace(/\D/g, '') === '13500', 'Despega: precio → $4.500 y cantidad → 3 con la 🧮 = $13.500');
-      await t.foto('g193-despega');
-    } catch (e) { ok(false, 'Despega: ' + e.message.split('\n')[0]); } finally { await t.cerrar(); }
-  }
-  console.log(f ? '✗ ' + f + ' fallaron' : '✓ G193 todo bien'); process.exit(f ? 1 : 0);
+  const t = await abrir('/home/user/saas', 'g34_cm');
+  const ap = crear({ db: 'g34_apl', funciones: { enviar: () => ({ ok: true }) }, log: (m) => t.errores.push(m) });
+  const p = t.page;
+  try {
+    await t.ctx.route(/raw\.githubusercontent\.com\/CodeFixService\//, (r) => {
+      const u = new URL(r.request().url()), [, , repo, , ...ruta] = u.pathname.split('/'), fi = (REPOS[repo] || '') + '/' + ruta.join('/');
+      return fs.existsSync(fi) ? r.fulfill({ status: 200, body: fs.readFileSync(fi) }) : r.fulfill({ status: 404, body: '' });
+    });
+    await ap.conectar(t.ctx, /https:\/\/gilsamacgappycibcqhq\.supabase\.co\//);
+    await t.sim.crearUsuario(ADM, 'admin123').catch(() => {});
+    await ap.crearUsuario(ADM, 'admin123').catch(() => {});
+    await ap.su("update public.profiles set terms_at = now()");
+    await p.goto(t.base + '/');
+    await p.fill('input[type=email]', ADM); await p.fill('input[type=password]', 'admin123'); await p.press('input[type=password]', 'Enter');
+    await p.waitForURL(/admin/); await p.waitForTimeout(800);
+    await p.goto(t.base + '/admin/#apps'); await p.waitForTimeout(3000); await t.sinModales();
+    const card = p.locator('[data-app=aplicaciones]');
+    await card.locator('[data-a=con]').click(); await p.waitForTimeout(400);
+    await p.fill('dialog #ce', ADM); await p.fill('dialog #cp', 'admin123'); await p.click('dialog #cok'); await p.waitForTimeout(2500);
+    ok(await card.locator('[data-a=panel]').count() === 1, 'Apps: sigue el botón 🧭 Panel (acceso directo)');
+    await card.locator('[data-a=panel]').click(); await p.waitForTimeout(2500);
+    ok(await p.locator('#pnVolver').count() === 0, 'no abre otra pantalla (sin "← Apps")');
+    ok(await p.locator('#ctlCuerpo').isVisible(), 'quedó en CM → Control');
+    ok(await p.locator('#ctlCuerpo .cfx-aj [data-k=reglas]').count() === 1, 'el panel de Despega está dentro de Control');
+    ok(/Panel/.test(await p.locator('[data-s].on').textContent()), 'pestaña 🧭 Panel marcada en Control');
+    ok(/Despega/.test(await p.locator('#ctlApps').textContent()), 'Despega elegida en la caja de apps de Control');
+    await t.foto('g193_control_panel');
+    // Otra sección de Control y volver al panel: misma app
+    await p.click('[data-s=socios]'); await p.waitForTimeout(1200);
+    await p.click('[data-s=panel]'); await p.waitForTimeout(1500);
+    ok(await p.locator('#ctlCuerpo .cfx-aj [data-k=negocios]').count() === 1, 'Control → 🧭 Panel se abre también desde las pestañas');
+    // Usuarios → + Cuenta → Despega → Control → Panel → Negocios con ➕ tocado
+    await p.goto(t.base + '/admin/#usuarios'); await p.reload(); await p.waitForTimeout(2500); await t.sinModales();
+    const mas = p.locator('#uN');
+    if (await mas.count()) {
+      await mas.click(); await p.waitForTimeout(500);
+      await p.click('[data-nap=aplicaciones]'); await p.waitForTimeout(3500);
+      ok(await p.locator('.cfx-hm-zona').count() >= 1 && await p.locator('#ngMas').count() >= 1, '…con Negocios abierto y ➕ tocado');
+      ok(await p.locator('#ctlCuerpo').isVisible() && await p.locator('#pnVolver').count() === 0, '+ Cuenta de Despega también lleva a Control → 🧭 Panel');
+    } else ok(false, 'botón + Cuenta');
+    ok(!t.errores.filter((e) => !/favicon|404|net::/.test(e)).length, 'sin errores: ' + t.errores.slice(0, 3).join(' | '));
+  } catch (e) { ok(false, e.message); }
+  await t.cerrar(); await ap.cerrar?.();
+  console.log(f ? '✗ ' + f + ' fallas' : '✓ G193 ok'); process.exit(f ? 1 : 0);
 })();

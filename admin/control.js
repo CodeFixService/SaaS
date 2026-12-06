@@ -5,8 +5,8 @@
   'use strict';
   const A = global.App, { esc, toast, modal, confirmar } = A;
   const M = () => global.MisApps;
-  let raiz = null, actual = 'cm', seccion = 'negocios';
-  const SECC = [['negocios', '🏪 Negocios'], ['avisar', '📣 Avisar'], ['anuncios', '📢 Anuncios'], ['planes', '🧩 Planes'], ['textos', '✏️ Textos'], ['keys', '🔑 Keys'], ['pruebas', '🎁 Pruebas'], ['cupones', '🏷️ Cupones'], ['verif', '🪪 Verificaciones'], ['humano', '🤖 Humano'], ['equipos', '📱 Equipos'], ['dominio', '🌐 Dominio'], ['push', '🔔 Notificaciones'], ['correo', '✉️ Correo'], ['ml', '🛒 Mercado Libre'], ['referidos', '🎁 Referidos'], ['socios', '🤝 Socios'], ['datos', '🔒 Datos'], ['seguridad', '🛡️ Seguridad'], ['salud', '🩺 Salud'], ['registro', '📜 Registro']];
+  let raiz = null, actual = 'cm', seccion = 'negocios', pend = null;
+  const SECC = [['panel', '🧭 Panel'], ['negocios', '🏪 Negocios'], ['avisar', '📣 Avisar'], ['anuncios', '📢 Anuncios'], ['planes', '🧩 Planes'], ['textos', '✏️ Textos'], ['keys', '🔑 Keys'], ['pruebas', '🎁 Pruebas'], ['cupones', '🏷️ Cupones'], ['verif', '🪪 Verificaciones'], ['humano', '🤖 Humano'], ['equipos', '📱 Equipos'], ['dominio', '🌐 Dominio'], ['push', '🔔 Notificaciones'], ['correo', '✉️ Correo'], ['ml', '🛒 Mercado Libre'], ['referidos', '🎁 Referidos'], ['socios', '🤝 Socios'], ['datos', '🔒 Datos'], ['seguridad', '🛡️ Seguridad'], ['salud', '🩺 Salud'], ['registro', '📜 Registro']];
   // Nombres legibles de las claves de los planes (las demás se muestran tal cual).
   const NOMBRE = { productos: 'Productos', clientes: 'Clientes', fichas: 'Diseños publicados', equipo: 'Equipo', pedidos_mes: 'Pedidos al mes', respuestas: 'Respuestas rápidas',
     contactos: 'Contactos', favoritos: 'Favoritos', mensajes_seguidos: 'Mensajes seguidos', barberos: 'Barberos', servicios: 'Servicios', ofertas: 'Ofertas',
@@ -609,7 +609,14 @@
 
   // G93 📢 Anuncios: campañas del CM que se publican en las apps (admin/anuncios.js).
   const anuncios = () => global.AnunciosCM.render(caja());
-  const F = { negocios, avisar, anuncios, planes, textos, keys, pruebas, cupones, verif, humano, equipos, dominio, push, correo, ml, referidos, socios, datos, seguridad, salud, registro };
+  // G193 · 🧭 Panel de la app DENTRO de Control (un solo lugar: Apps → 🧭 Panel trae aquí, no abre otra pantalla).
+  function panel() {
+    const a = app();
+    if (!global.PanelApps || !global.PanelApps.tiene(a.id)) { caja().innerHTML = '<p class="sub">' + esc(a.nombre.split(' ·')[0]) + ' no tiene panel propio: todo lo suyo está en las otras secciones de Control.</p>'; return; }
+    const o = pend; pend = null;
+    global.PanelApps.abrir(a, M().cliente(a), caja(), null, Object.assign({ dentro: true }, o || {}));
+  }
+  const F = { panel, negocios, avisar, anuncios, planes, textos, keys, pruebas, cupones, verif, humano, equipos, dominio, push, correo, ml, referidos, socios, datos, seguridad, salud, registro };
   // Referidos: quién invitó a quién (con qué cuenta), ranking, premio automático y premio a mano (días + sticker).
   const STICKERS = ['🏆 ¡Eres un crack invitando!', '🚀 ¡Vas volando! Gracias por recomendarnos', '💪 ¡Sigue así, vas muy bien!', '🌟 ¡Gracias por correr la voz!'];
   // G95 🎁 Pruebas gratis: quién probó qué y cuándo (una vez por correo; la lista no se borra al eliminar la cuenta).
@@ -694,5 +701,10 @@
     caja().onclick = null; caja().onchange = null;
     F[seccion]();
   }
-  global.ControlApps = { render };
+  // G193 · Ir a Control con una app y sección ya elegidas (Apps → 🧭 Panel, Usuarios → + Cuenta). o = { seccion, boton } del panel.
+  function ir(id, secc, o) {
+    actual = id; seccion = secc || 'panel'; pend = o || null;
+    const b = document.querySelector('[data-v="control"]'); if (b) b.click(); else if (raiz) render(raiz); else location.hash = '#control';
+  }
+  global.ControlApps = { render, ir };
 })(window);

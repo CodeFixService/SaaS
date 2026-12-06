@@ -1,4 +1,4 @@
-/* Centro de Mando · G34 🧭 Panel universal: el panel de administrador de cada app vive aquí (CM → Apps → 🧭 Panel).
+/* Centro de Mando · G34 🧭 Panel universal: el panel de administrador de cada app vive aquí (CM → Control → 🧭 Panel; G193: Apps → 🧭 Panel solo lleva ahí).
    Cada app registra sus secciones con PanelApps.registrar(id, (ctx) => [...]) y se abren en la cuadrícula del núcleo (CFX_AJUSTES).
    ctx.rpc llama a la base de ESA app con la sesión de administrador que se conectó en Apps. Todas las apps traen "📲 Link y QR". */
 (function (global) {
@@ -93,9 +93,10 @@
     }
     const ctx = { a, c, rpc, fn, seg, barra, wa, acceso, soporte, enviar: () => { try { c.functions.invoke('enviar').catch(() => {}); } catch (e) { /* sin función */ } }, esc, toast, modal, confirmar, pedir, fecha, fechaHora, dias, hace, plata, item, vacio, fallo, tarjetaLink, qrCanvas };
     const L = (P[a.id] ? P[a.id](ctx) : []).concat([seccionLink(ctx)]);
-    el.innerHTML = '<div class="titulo-v"><button type="button" class="small ghost" id="pnVolver">← Apps</button><h2 class="grow una" style="margin:0 0 0 8px;min-width:0">🧭 ' + esc(a.nombre.split(' ·')[0]) + '</h2></div><div id="pnZ"></div>';
-    el.querySelector('#pnVolver').onclick = volver;
-    const nota = P[a.id] ? '<p class="sub">Solo lo propio de esta app (se guarda al tiro). Lo común a todas (Premium, avisos, notificaciones, correo, registro…) está en Control.</p>'
+    // G193: o.dentro = vive dentro de CM → Control (sin título ni "← Apps": la app se elige arriba en Control).
+    if (o && o.dentro) el.innerHTML = '<div id="pnZ"></div>';
+    else { el.innerHTML = '<div class="titulo-v"><button type="button" class="small ghost" id="pnVolver">← Apps</button><h2 class="grow una" style="margin:0 0 0 8px;min-width:0">🧭 ' + esc(a.nombre.split(' ·')[0]) + '</h2></div><div id="pnZ"></div>'; el.querySelector('#pnVolver').onclick = volver; }
+    const nota = P[a.id] ? '<p class="sub">Solo lo propio de esta app (se guarda al tiro). Lo común a todas (Premium, avisos, notificaciones, correo, registro…) está en las otras secciones de Control.</p>'
       : '<p class="sub">Esta app todavía tiene su panel propio (llega aquí en su turno). Ábrelo en Resumen → Empresas → Panel de la app.</p>';
     // G42f: ↗ Abrir app arriba (la app en otra pestaña), sin apretar el título.
     const abrirApp = /^https?:\/\//.test(a.web || '') ? '<div class="btns" style="margin:0 0 6px"><a class="btn small" id="pnAbrir" target="_blank" rel="noopener" href="' + esc(a.web) + '">↗ Abrir app</a></div>' : '';
