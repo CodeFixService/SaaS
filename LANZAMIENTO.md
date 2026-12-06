@@ -30,7 +30,7 @@ Los correos de cada tienda a SUS clientes salen con el Gmail de la tienda: **Des
 - ⚡ **Mercado Pago automático** (G85, recomendado): Mercado Pago → Tu negocio → Configuración → Credenciales → **Credenciales de producción** → copia el **Access Token** (APP_USR-…) → CM → Pagos → ⚡ Mercado Pago automático → pégalo → **Conectar en las 7 apps**. Desde ahí: la persona toca ⚡ Pagar con Mercado Pago, paga y su plan se activa solo (te llega push "⚡ Pago automático"). El link abierto sigue igual (esos los apruebas tú en Por revisar).
 - 🏷️ Cupones: CM → Pagos → 🏷️ Crear o ver cupones (ej. VERANO 20%): la persona lo escribe en la caja del cupón y ve el precio tachado.
 
-## 4 · 🧩 Venta de módulos (tú, CM → Apps → Órbita → 🧩)
+## 4 · 🧩 Venta de módulos (desde G195: CM → Control → elige la app → 🧩 Módulos; ver "G195 🧩" abajo)
 1. 💰 Vender módulos: **prendido**.
 2. Precios recomendados (por mes): sueltos $990 · **📊 Medir anuncios $990** · **🌐 Dominio propio $1.990** (te pide trabajo a ti).
 3. Packs (G112 b, iguales en las 6; ⭐ Normal = el destacado; cada pack sale más barato que sus sueltos; Completo trae los nuevos solo):
@@ -89,6 +89,15 @@ Logo y nombre → WhatsApp → productos con foto → link de pago o ⚡ Mercado
 - G32 a/b (Órbita 6.06, bd 5.44): Caja → cobrar → **🧾 Boleta SII** (o Reporte → **SII** en cada venta). Automática = tu cuenta OpenFactura (API key en Más → 🧾 Boletas); Manual (gratis) = emites en sii.cl y escribes el N°. Más → 🧾 Boletas → **❓ ¿Necesito boleta?** y **⚡ Boleta automática paso a paso**.
 - Boleta automática (OpenFactura) va como **beta**: prueba 1 boleta real antes de ofrecerla.
 - Mercado Pago automático para tu cobro: falta tu **Access Token de producción**.
+
+## G195 🧩 MÓDULOS COMERCIALES (núcleo 4.00 · CM 6.23 bd 4.85 · Despega 7.54 bd 6.10 · Barbería 4.16 bd 3.41 · Billetera 1.21.170 bd 92 · BiciTaller 3.97 bd 2.86 · Estaciona 2.84 bd 87; Edge Functions SIN cambio)
+1. Cloudflare **Listo** en las 6 → en cada app (Despega, Barbería, Billetera, BiciTaller, Estaciona, CM): **⬆️ Actualizar base**. Nada cambia para los negocios: la venta sigue como estaba (apagada = todo funciona como hoy).
+2. CM → Control → elige la app → **🧩 Módulos** → 📋 **Fichas**: revisa nombre, precio, ⭐ Premium (vienen 2-3 por app), días de prueba, 🎁 gratis para todos (con fecha). El precio NUNCA es 0: para regalar usa 🎁.
+3. 💲 **Precios**: precio general, % Premium (20), packs, descuento por cantidad (ej. 2:10, 3:15), días de gracia (3), referidos (30 días), oferta para quedarse (meses), aviso de precio nuevo (días).
+4. 📢 **Ofertas** (con fecha y a quién: todos/Free/Premium/nuevos/elegidos) · 🏷️ **Cupones** (% o meses gratis, 1 vez por negocio) · 👤 **Por negocio** (regalar/alargar/quitar, "para siempre" = días vacío, 📜 historial) · 🎁 **Lote** · 📊 **Métricas**.
+5. Cuando quieras cobrar: 🔀 **Venta** → Meses de regalo (3) → **👀 Vista previa** (cuántos negocios y qué módulos usaban) → **✅ Confirmar y prender**. Cada negocio recibe 3 meses gratis de lo que USABA, con aviso. Al vencer se apaga (datos quedan) y paga el precio vigente.
+6. Negocio: Más → 🧩 Módulos → ✅ Incluidos · 🧩 Tuyos (origen y fecha) · 🛒 Disponibles (Recomendado, Más vendido, oferta, 🏷️ Tengo un cupón). 🔁 Con renovación automática el precio queda congelado. Al quitar la renovación le pregunta por qué y le ofrece quedarse.
+7. Módulo NUEVO en una app: llega solo con su ficha, APAGADO y al precio general → lo prendes en 📋 Fichas.
 
 ## G190 📦 PUBLICAR LA CADENA G190 (núcleo 3.97 · CM 6.19 bd 4.84 · Despega 7.51 bd 6.09 · Barbería 4.13 bd 3.40 · Billetera 1.21.166 bd 91 · BiciTaller 3.94 bd 2.85 · Estaciona 2.81 bd 86; Edge Functions SIN cambio)
 1. ✅ Ya en main (06/12).

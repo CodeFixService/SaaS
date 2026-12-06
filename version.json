@@ -1,6 +1,6 @@
 {
-  "version": "6.22",
-  "bd": "4.84",
+  "version": "6.23",
+  "bd": "4.85",
   "funcion": "3.7",
-  "notas": "🧭 El panel de cada app ahora vive en Control (Apps → Panel lleva ahí): un solo lugar para configurar."
+  "notas": "🧩 CM → Control → 🧩 Módulos: fichas, precios, ofertas, cupones, regalos por negocio, métricas y 🔀 prender la venta."
 }

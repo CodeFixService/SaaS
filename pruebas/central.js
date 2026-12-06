@@ -209,9 +209,9 @@ const ok = (c, m) => { if (!c) throw new Error('FALLA: ' + m); console.log('ok',
         const g15c = await q.evaluate(() => { const c = document.getElementById('hoyRecuperar'); const w = c.querySelector('[data-wa]');
           return [!c.classList.contains('hidden'), c.textContent, w && w.href, document.getElementById('hoyHacerL').textContent, !!document.querySelector('#hoyHacerL [data-ir=hoyRecuperar]')]; });
         await q.evaluate(() => document.getElementById('hoyRecuperar').scrollIntoView()); await t.foto('hoy_recuperar', q);
-        await t.sim.su("update cfx_config set valor = valor || '{\"analisis\": false}' where clave = 'modulos'");
+        await t.sim.su("update cfx_config set valor = valor || '{\"analisis\": false}' where clave = 'modulos'"); await t.sim.su("update cfx_modulos_registro set prendido = false where clave = 'analisis'");
         const [g15d] = await t.sim.su("select set_config('request.jwt.claim.sub', $1, false), public.cfx_analisis_mio() m", [tid]); await t.sim.su("select set_config('request.jwt.claim.sub', '', false)");
-        await t.sim.su("update cfx_config set valor = valor - 'analisis' where clave = 'modulos'");
+        await t.sim.su("update cfx_config set valor = valor - 'analisis' where clave = 'modulos'"); await t.sim.su("update cfx_modulos_registro set prendido = true where clave = 'analisis'");
         ok(g15c[0] && /Ana Pérez/.test(g15c[1]) && /Queque viejo/.test(g15c[1]) && /^https:\/\/wa\.me\/56912345678\?text=Hola%20Ana/.test(g15c[2]) && /Escríbele a 1 cliente/.test(g15c[3]) && /1 producto no se vende/.test(g15c[3]) && g15c[4] && g15d.m === null,
           'Órbita: G15 clientes en riesgo y productos quietos en Hoy + módulo ' + JSON.stringify([g15c.slice(0, 1), g15c[2], g15d]));
         // G12 · C14 chat del núcleo: 3 mensajes seguidos y se bloquea el envío; reportar llega al admin. C19: con el módulo apagado no hay chat.
@@ -533,7 +533,7 @@ const ok = (c, m) => { if (!c) throw new Error('FALLA: ' + m); console.log('ok',
         const [g19e] = await t.sim.su("select (select origen from public.cfx_modulos_negocio where negocio = $1 and modulo = 'equipo') o, round(extract(epoch from (select hasta from public.cfx_modulos_negocio where negocio = $1 and modulo = 'equipo') - now()) / 86400)::int d, " +
           "public.is_pro($1) pro, public.limite_equipo($1) eq, public.pro_o_modulo($1, 'webhooks') wh, (select count(*) from public.cfx_modulos_negocio where negocio = $1 and origen = 'prueba')::int pr", [tid]);
         await q.reload(); await q.waitForTimeout(2500);
-        const g19u2 = await q.evaluate(() => [Cuenta.puede('equipo'), document.getElementById('modTienda').textContent.includes('Activo hasta')]);
+        const g19u2 = await q.evaluate(() => [Cuenta.puede('equipo'), /Pagado hasta el/.test(document.getElementById('modTienda').textContent)]);
         await q.emulateMedia({ colorScheme: 'dark' }); await q.reload(); await q.waitForTimeout(2500); await t.foto('modulos-oscuro', q); await q.emulateMedia({ colorScheme: 'light' });
         // Seguridad: anon no ve la tienda de módulos ni puede regalar; un cliente no es negocio.
         const [g19s] = await t.sim.su("select has_function_privilege('anon', 'public.cfx_modulos_tienda()', 'execute') a, has_function_privilege('authenticated', 'public.cfx_modulos_dar(uuid, text, int, text)', 'execute') d, " +
@@ -544,7 +544,7 @@ const ok = (c, m) => { if (!c) throw new Error('FALLA: ' + m); console.log('ok',
         await t.sim.su('update public.profiles set plan = $2, pro_until = $3 where id = $1', [tid, g18pl.plan, g18pl.pro_until]);
         await t.sim.su('delete from auth.users where id = $1', [g19adm.id]);
         ok(!g19w0.c.pro && g19w0.c.modulo && g19w0.m.estadisticas === false && g19u0.slice(0, 3).join() === 'true,3,true' && g19u0[3] >= 8 && g19u0[4] && g19u0[5] && g19u0[6] && !g19u0[7] &&
-          g19u1[0] && !g19u1[1] && !g19u1[2] && g19u1[3] && g19u1[4] && g19an && /Mi equipo/.test(g19d[0]) && g19d[1] === 2 && /990/.test(g19d[2]) && g19d[3] && g19d[4] &&
+          g19u1[0] && !g19u1[1] && !g19u1[2] && g19u1[3] && g19u1[4] && g19an && /Mi equipo/.test(g19d[0]) && g19d[1] === 2 && /990/.test(g19d[2]) && !g19d[3] && g19d[4] &&
           g19p && g19p.producto === 'equipo' && g19p.periodo === 'mensual' && g19p.monto === 990 && g19r.r.estado === 'aprobado' && g19e.o === 'pago' && g19e.d === 30 && !g19e.pro && g19e.eq > 0 && !g19e.wh && g19e.pr >= 5 &&
           g19u2.every(Boolean) && !g19s.a && !g19s.d && !g19s.r && g19s.c,
           'Órbita G19: 🧩 módulos de pago por negocio (prueba, compra y activación) ' + JSON.stringify([g19w0.m && g19w0.m.estadisticas, g19u0, g19u1, g19an, g19d, g19p, g19r.r, g19e, g19u2, g19s]));
@@ -638,26 +638,34 @@ const ok = (c, m) => { if (!c) throw new Error('FALLA: ' + m); console.log('ok',
         const [gh] = await t.sim.su("select public.cfx_secreto((select valor from cfx_secretos where clave = 'github')) tk, (select count(*) from extensions.http_log where method = 'PATCH' and uri like '%Aplicaciones/git/refs/heads/main' and content like '%bbb222%' and content like '%false%')::int pm, has_function_privilege('anon', 'public.cm_pruebas(text, text)', 'execute') an, has_function_privilege('authenticated', 'public.gh_api(text, text, jsonb)', 'execute') au");
         await t.foto('apps-confirmar');
         ok(antes && !despues && gh.tk === 'github_pat_prueba' && gh.pm === 1 && !gh.an && !gh.au, 'CM: ✅ Confirmar tras 🧪 Probar (pruebas → main) ' + JSON.stringify([antes, despues, gh]));
-        // G12 · C19: 🧩 Módulos en la tarjeta de una app que los tiene (aquí el CM con un gancho de prueba): apagar el chat.
-        await t.sim.su("create or replace function public.cfx_modulos_app() returns text[] language sql immutable as $$ select array['chat'] $$");
+        // G12 · C19 → G195: 🧩 Módulos de la tarjeta lleva a Control → 🧩 Módulos (fichas): apagar el chat.
+        await t.sim.su("select public.cfx_modulos_fichas(array['chat'], '{}'::text[])");
+        await t.sim.su("create or replace function public.cfx_modulos_app() returns text[] language sql stable as $$ select coalesce(array_agg(clave), '{}') from public.cfx_modulos_registro $$");
         await p.click('[data-app=cm] [data-a=rec]'); await p.waitForTimeout(2500);
-        await p.click('[data-app=cm] [data-a=mod]'); await p.waitForTimeout(600);
-        const md = await p.evaluate(() => [document.querySelector('dialog #mods').textContent, document.querySelector('dialog [data-m=chat]').checked]);
-        await p.click('dialog [data-m=chat]'); await p.waitForTimeout(1500);
-        const [mc] = await t.sim.su("select public.cfx_modulos() m, (select count(*) from cfx_registro where accion = 'módulo')::int r");
+        await p.click('[data-app=cm] [data-a=mod]'); await p.waitForTimeout(2500);
+        const md = await p.evaluate(() => [document.querySelector('#ctlCuerpo').textContent, document.querySelectorAll('#ctlCuerpo [data-ficha=chat]').length]);
+        await p.click('#ctlCuerpo [data-ficha=chat]'); await p.waitForTimeout(500);
+        await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); d.querySelector('#fOn').click(); d.querySelector('#fPr').value = '1490'; d.querySelector('#fOk').click(); }); await p.waitForTimeout(1500);
+        const [mc] = await t.sim.su("select public.cfx_modulos() m, (select count(*) from cfx_registro where accion = 'módulo' and detalle = 'chat apagado')::int r, (select precio from cfx_modulos_registro where clave = 'chat') pr");
         await t.foto('cm_modulos');
-        // G19: 💰 vender módulos por negocio desde el CM: prender la venta, poner precio, guardar y regalar el chat 30 días a una cuenta.
-        await p.evaluate(() => [...document.querySelectorAll('dialog')].pop().querySelector('#vOn').click()); await p.waitForTimeout(1500);
-        await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); d.querySelector('[data-pr=chat]').value = '1490'; d.querySelector('#vGuardar').click(); }); await p.waitForTimeout(1500);
-        await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); d.querySelector('#rEmail').value = 'juanjosuecastilloloyola@gmail.com'; d.querySelector('#rItem').value = 'chat'; d.querySelector('#rDias').value = '30'; d.querySelector('#rOk').click(); });
-        await p.waitForTimeout(1500);
-        const g19c = await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); const li = (d.querySelector('ul.list') || {}).textContent || ''; return [/Negocios con módulos/.test(d.textContent), /chat\s*\S*\s*hasta/.test(li), /Básico/.test(d.textContent), document.documentElement.scrollWidth <= innerWidth + 1]; });
+        // G19 → G195: 🔀 prender la venta (sin regalo de transición) y 🎁 regalar el chat 30 días a una cuenta.
+        await t.sim.su("update cfx_modulos_registro set prendido = true where clave = 'chat'");
+        await p.click('#ctlCuerpo [data-t=venta]'); await p.waitForTimeout(800);
+        await p.fill('#vM', '0'); await p.click('#vVer'); await p.waitForTimeout(1200); await p.click('#vOk'); await p.waitForTimeout(800);
+        await p.evaluate(() => { const b = [...document.querySelectorAll('dialog[open] button')].pop(); b && b.click(); }); await p.waitForTimeout(1800);
+        await p.click('#ctlCuerpo [data-t=negocio]'); await p.waitForTimeout(500);
+        await p.fill('#nB', 'juanjosuecastilloloyola@'); await p.click('#nOk'); await p.waitForTimeout(1500);
+        await p.click('#nR [data-dr]'); await p.waitForTimeout(400);
+        await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); d.querySelector('.cj-btn').click(); }); await p.waitForTimeout(300);
+        await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); const c = d.querySelector('[data-cj-cat][aria-expanded=false]'); c && c.click(); }); await p.waitForTimeout(300);
+        await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); d.querySelector('[data-cj-id=chat]').click(); d.querySelector('#rOk').click(); }); await p.waitForTimeout(1800);
+        const g19c = await p.evaluate(() => { const li = document.querySelector('#nR').textContent; return [/venta ya está prendida|Cada negocio/.test(document.querySelector('#ctlCuerpo').textContent), /Chat[\s\S]*hasta/i.test(li), /Historial \([1-9]/.test(li), document.documentElement.scrollWidth <= innerWidth + 1]; });
         const [g19cm] = await t.sim.su("select (select valor from cfx_config where clave = 'modulos_venta') v, (select count(*) from cfx_modulos_negocio where modulo = 'chat' and origen = 'regalo')::int n");
         await t.foto('cm_modulos_venta');
         await t.sim.su("update cfx_config set valor = valor || '{\"activo\": false}' where clave = 'modulos_venta'"); await t.sim.su('delete from cfx_modulos_negocio');
-        ok(g19c.every(Boolean) && g19cm.v.activo && g19cm.v.precios.chat === 1490 && g19cm.n === 1, 'CM G19: 💰 vender módulos (precio, guardar y regalar) ' + JSON.stringify([g19c, g19cm.v.precios, g19cm.n]));
-        await t.sim.su('drop function public.cfx_modulos_app()');
-        ok(/Chat/.test(md[0]) && md[1] && mc.m.chat === false && mc.r === 1, 'CM: 🧩 Módulos apaga el chat de una app ' + JSON.stringify([md, mc]));
+        ok(g19c.every(Boolean) && g19cm.v.activo && g19cm.n === 1, 'CM G19: 💰 vender módulos (prender, regalar con historial) ' + JSON.stringify([g19c, g19cm.n]));
+        await t.sim.su('drop function public.cfx_modulos_app()'); await t.sim.su('delete from cfx_modulos_registro');
+        ok(/Chat/i.test(md[0]) && md[1] === 1 && mc.m.chat === false && mc.r === 1 && mc.pr === 1490, 'CM: 🧩 Módulos apaga el chat y le pone precio ' + JSON.stringify([md[1], mc]));
         // G13 · C18: 🧹 Respaldo y limpieza junta lo del núcleo (🌙 auto) con lo de la app, y la limpieza automática se apaga y se prende.
         await t.sim.su("insert into cfx_registro (quien, accion, detalle, creado) values ('x', 'viejo', 'G13', now() - interval '200 days')");
         await p.evaluate(() => MisApps.limpieza(MisApps.APPS.find((x) => x.id === 'cm'))); await p.waitForTimeout(2500);

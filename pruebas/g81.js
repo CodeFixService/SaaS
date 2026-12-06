@@ -11,42 +11,19 @@ const { execSync } = require('child_process');
   const como = async (email, expr) => (await su("select " + expr + " as r from (select set_config('request.jwt.claim.sub', (select id::text from auth.users where email = $1), true)) x", [email]))[0].r;
   try {
     await t.sim.crearUsuario('juanjosuecastilloloyola@gmail.com', 'admin123'); await t.sim.crearUsuario('tienda@x.cl', 'clave123');
-    await su("create or replace function public.cfx_modulos_app() returns text[] language sql immutable as $$ select array['chat', 'cupones'] $$");
+    await su("select public.cfx_modulos_fichas(array['chat', 'cupones'])");  // G195: fichas en el registro
     await su("update public.cfx_config set valor = valor || '{\"activo\": true, \"precio\": 1490}' where clave = 'modulos_venta'");
     await p.goto(t.base + '/'); await p.fill('input[type=email]', 'juanjosuecastilloloyola@gmail.com'); await p.fill('input[type=password]', 'admin123'); await p.press('input[type=password]', 'Enter');
     await p.waitForURL(/admin/); await p.waitForTimeout(800); await t.sinModales();
     // ---- a) cards y campaña ----
     await p.goto(t.base + '/admin/#apps'); await p.waitForTimeout(5000); await t.sinModales();
     await p.click('[data-app=cm] [data-a=rec]'); await p.waitForTimeout(2500);
-    await p.click('[data-app=cm] [data-a=mod]'); await p.waitForTimeout(2000);
-    const a = await p.evaluate(() => {
-      const d = [...document.querySelectorAll('dialog')].pop(), cs = [...d.querySelectorAll('#venta > .card, #ventaMas > .card')].filter((c) => c.offsetParent).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top);
-      let min = 99; for (let i = 1; i < cs.length; i++) min = Math.min(min, cs[i].getBoundingClientRect().top - cs[i - 1].getBoundingClientRect().bottom);
-      return { n: cs.length, min, chips: d.querySelectorAll('#campCard .cfx-chip').length, todos: !!d.querySelector('#cTodos'), ancho: document.documentElement.scrollWidth <= innerWidth + 1 };
-    });
-    ok(a.n >= 3 && a.min >= 10, 'a) espacio entre cards ≥ 10 px ' + JSON.stringify(a));
-    ok(a.chips === 8 && a.todos && a.ancho, 'a) campaña: ✅ Todos + 4 meses + 4 duraciones, sin desborde');
-    const b = await p.evaluate(() => {
-      const d = [...document.querySelectorAll('dialog')].pop();
-      d.querySelector('#cTodos').click();
-      d.querySelector('[data-grupo=cMeses] [data-v="6"]').click(); d.querySelector('[data-grupo=cHasta] .cfx-chip:nth-child(3)').click();
-      return { todos: [...d.querySelectorAll('[data-camp]')].every((x) => x.checked), meses: d.querySelector('#cMeses').value, hasta: d.querySelector('#cHasta').value,
-        on: d.querySelector('[data-grupo=cMeses] .on').dataset.v };
-    });
-    const en60 = (await su("select to_char((now() at time zone 'America/Santiago')::date + 60, 'YYYY-MM-DD') d"))[0].d;
-    ok(b.todos && b.meses === '6' && b.on === '6' && b.hasta === en60, 'a) un toque: todos, 6 meses, 60 días ' + JSON.stringify(b));
-    // ---- c) 📅 calendario propio del núcleo (no el de Android) en "Termina el" ----
-    await p.click('#cHasta'); await p.waitForTimeout(400);
-    const c1 = await p.evaluate(() => { const g = document.querySelector('dialog.cfx-el[open]'); return g && [g.querySelector('.cfx-el-cab b').textContent, g.querySelectorAll('.cfx-el-d[data-f]').length, document.documentElement.scrollWidth <= innerWidth + 1]; });
-    ok(c1 && /Termina el/.test(c1[0]) && c1[1] >= 28 && c1[2], 'c) 📅 calendario propio al tocar la fecha ' + JSON.stringify(c1));
-    await t.foto('g81_calendario');
-    await p.click('dialog.cfx-el [data-x]'); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => !document.querySelector('dialog.cfx-el') && !!document.querySelector('#campCard')), 'c) ✕ cierra solo el calendario');
-    await p.evaluate(() => [...document.querySelectorAll('dialog')].pop().querySelector('#cOk').click()); await p.waitForTimeout(1500);
-    const v = (await su("select valor -> 'campana' c from cfx_config where clave = 'modulos_venta'"))[0].c;
-    ok(v && v.meses === 6 && v.modulos.length === 2 && v.hasta === en60, 'a) 🎁 Lanzar campaña guarda lo elegido ' + JSON.stringify(v));
-    await p.evaluate(() => [...document.querySelectorAll('dialog')].pop().querySelector('#campCard').scrollIntoView()); await p.waitForTimeout(300); await t.foto('g81_campana');
-    await p.evaluate(() => [...document.querySelectorAll('dialog')].pop().close());
+    // G195: la campaña pasó a CM → Control → 🧩 Módulos → 📢 Ofertas (cards con espacio, módulos en cajón, fecha)
+    await p.click('[data-app=cm] [data-a=mod]'); await p.waitForTimeout(2500);
+    await p.click('#ctlCuerpo [data-t=ofertas]'); await p.waitForTimeout(600); await p.click('#oNueva'); await p.waitForTimeout(500);
+    const a0 = await p.evaluate(() => ({ card: !!document.querySelector('#mCuerpo .card'), cajon: !!document.querySelector('#oIt .cj'), fecha: /^\d{4}-\d{2}-\d{2}$/.test(document.querySelector('#oHas').value), ancho: document.documentElement.scrollWidth <= innerWidth + 1 }));
+    ok(a0.card && a0.cajon && a0.fecha && a0.ancho, 'a) 📢 Oferta: tarjeta, módulos en cajón y fecha sugerida (320 px) ' + JSON.stringify(a0));
+    await t.foto('g81_campana');
     // ---- b) íconos por contexto ----
     const ic = await p.evaluate(() => { const el = document.createElement('div'); el.innerHTML = '<button>📣 Compartir</button><button>📣 Oferta</button><button>✅ Notificaciones</button><span><i>📣</i> <b>Compartir</b></span>';
       document.body.appendChild(el); window.CodeFixIconos.procesar(el); return [...el.querySelectorAll('svg')].map((s) => s.querySelector('circle[cx="18"][cy="5"]') ? 'compartir' : s.innerHTML.slice(0, 12)); });

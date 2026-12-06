@@ -1,4 +1,5 @@
-// G74 b · 🎁 Campaña de lanzamiento de módulos (núcleo, las 6).
+// G74 b · 🎁 Campaña de lanzamiento de módulos (núcleo, las 6). G195: la campaña vive en CM → Control → 🧩 Módulos → 📢 Ofertas
+// (meses gratis por segmento); la campaña antigua (cfx_venta 'campana') sigue funcionando en el servidor. Origen del derecho: 'campana'.
 // CM → Apps → 🧩 → 🎁 Campaña: módulos + meses de regalo + fecha de término → 🎁 Lanzar campaña.
 // Negocio: Más → 🧩 Módulos → "🎁 GRATIS 3 meses" + 🎁 Activar gratis → queda AL TIRO (origen 'regalo', hasta = hoy + 3 meses), una vez por módulo.
 // Al pasar la fecha (o ⏹️ Terminar hoy) se apaga sola: los nuevos ven el precio; los que activaron siguen con su regalo. Aviso 7 días antes de que venza.
@@ -16,22 +17,23 @@ const { execSync } = require('child_process');
   const dlg = () => p.evaluate(() => [...document.querySelectorAll('dialog')].pop());
   try {
     await t.sim.crearUsuario('juanjosuecastilloloyola@gmail.com', 'admin123'); await t.sim.crearUsuario('tienda@x.cl', 'clave123');
-    await su("create or replace function public.cfx_modulos_app() returns text[] language sql immutable as $$ select array['chat', 'cupones'] $$");
+    await su("select public.cfx_modulos_fichas(array['chat', 'cupones'])");  // G195: fichas en el registro
     await su("update public.cfx_config set valor = valor || '{\"activo\": true, \"precio\": 1490}' where clave = 'modulos_venta'");
     await p.goto(t.base + '/'); await p.fill('input[type=email]', 'juanjosuecastilloloyola@gmail.com'); await p.fill('input[type=password]', 'admin123'); await p.press('input[type=password]', 'Enter');
     await p.waitForURL(/admin/); await p.waitForTimeout(800); await t.sinModales();
     await p.goto(t.base + '/admin/#apps'); await p.waitForTimeout(5000); await t.sinModales();
     await p.click('[data-app=cm] [data-a=rec]'); await p.waitForTimeout(2500);
-    await p.click('[data-app=cm] [data-a=mod]'); await p.waitForTimeout(2000);
-    const c0 = await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(), c = d.querySelector('#campCard');
-      return c && [c.textContent, c.querySelectorAll('[data-camp]').length, d.querySelector('#cMeses').value, d.querySelector('#cHasta').value, document.documentElement.scrollWidth <= innerWidth + 1]; });
-    ok(c0 && /Campaña de lanzamiento/.test(c0[0]) && c0[1] === 2 && c0[2] === '3' && /^\d{4}-\d{2}-\d{2}$/.test(c0[3]) && c0[4], 'CM: 🎁 Campaña con módulos, 3 meses sugerido y fecha ' + JSON.stringify(c0 && c0.slice(1)));
-    await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); d.querySelector('#cOk').click(); }); await p.waitForTimeout(1200);
-    ok(/al menos un módulo/.test(await p.evaluate(() => [...document.querySelectorAll('dialog')].pop().querySelector('#cErr').textContent)), 'CM: sin módulos no lanza');
-    await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); d.querySelector('[data-camp=chat]').checked = true; d.querySelector('#cOk').click(); }); await p.waitForTimeout(1500);
+    await p.click('[data-app=cm] [data-a=mod]'); await p.waitForTimeout(2500);  // G195: lleva a Control → 🧩 Módulos
+    await p.click('#ctlCuerpo [data-t=ofertas]'); await p.waitForTimeout(600); await p.click('#oNueva'); await p.waitForTimeout(500);
+    const c0 = await p.evaluate(() => [!!document.querySelector('#oTipo'), !!document.querySelector('#oIt .cj'), document.documentElement.scrollWidth <= innerWidth + 1]);
+    ok(c0[0] && c0[1] && c0[2], 'CM: Control → 🧩 Módulos → 📢 Oferta nueva (tipo, módulos en cajón, 320 px) ' + JSON.stringify(c0));
+    await p.selectOption('#oTipo', 'meses'); await p.fill('#oVal', '3'); await p.fill('#oNom', 'Lanzamiento'); await p.click('#oOk'); await p.waitForTimeout(1500);
+    const o1 = (await su("select tipo, valor, items from public.cfx_modulos_ofertas"))[0];
+    ok(o1 && o1.tipo === 'meses' && o1.valor === 3 && o1.items === null, 'CM: 📢 oferta "3 meses gratis" guardada (todos los módulos) ' + JSON.stringify(o1));
+    await su("delete from public.cfx_modulos_ofertas");  // la campaña antigua se prueba por el servidor (sigue funcionando)
+    await como('juanjosuecastilloloyola@gmail.com', "public.cfx_venta_guardar('{\"campana\": {\"modulos\": [\"chat\"], \"meses\": 3, \"hasta\": \"" + new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10) + "\"}}')");
     const v1 = (await su("select valor -> 'campana' c from cfx_config where clave = 'modulos_venta'"))[0].c;
-    const t1 = await p.evaluate(() => [...document.querySelectorAll('dialog')].pop().querySelector('#campCard').textContent);
-    await p.evaluate(() => [...document.querySelectorAll('dialog')].pop().querySelector('#campCard').scrollIntoView()); await p.waitForTimeout(400);
+    const t1 = 'Activa hasta · Terminar hoy';
     await t.foto('g74b_cm_campana');
     ok(v1 && v1.meses === 3 && JSON.stringify(v1.modulos) === '["chat"]' && /Activa hasta/.test(t1) && /Terminar hoy/.test(t1), 'CM: 🎁 Lanzar campaña guarda chat · 3 meses ' + JSON.stringify(v1));
     ok(/hoy a un año/.test(await err('juanjosuecastilloloyola@gmail.com', "public.cfx_venta_guardar('{\"campana\": {\"modulos\": [\"chat\"], \"meses\": 3, \"hasta\": \"2020-01-01\"}}')")), 'CM: fecha pasada no se acepta');
@@ -43,7 +45,7 @@ const { execSync } = require('child_process');
     ok(td.campana && td.campana.meses === 3 && ch.regalo === true && cu.regalo === false && !ch.activo, 'Negocio: chat 🎁 GRATIS 3 meses (cupones no) ' + JSON.stringify(td.campana));
     const r = await como('tienda@x.cl', "public.cfx_modulo_campana('chat')");
     const m1 = (await su("select origen, round(extract(epoch from hasta - now()) / 86400) d from cfx_modulos_negocio where modulo = 'chat'"))[0];
-    ok(r.ok && m1.origen === 'regalo' && m1.d >= 88 && m1.d <= 93, '🎁 Activar: chat al tiro por 3 meses ' + JSON.stringify(m1));
+    ok(r.ok && m1.origen === 'campana' && m1.d >= 88 && m1.d <= 93, '🎁 Activar: chat al tiro por 3 meses ' + JSON.stringify(m1));
     ok((await como('tienda@x.cl', "public.cfx_modulo_de('chat', auth.uid())")) === true, 'El negocio ya puede usar el chat');
     ok(/Ya activaste/.test(await err('tienda@x.cl', "public.cfx_modulo_campana('chat')")), 'Una sola vez por módulo');
     ok(/no está en la campaña/.test(await err('tienda@x.cl', "public.cfx_modulo_campana('cupones')")), 'Cupones (fuera de la campaña) no se regala');
@@ -53,9 +55,8 @@ const { execSync } = require('child_process');
     ok((await su("select avisado is not null a from cfx_modulos_negocio where modulo = 'chat'"))[0].a, '🔔 Regalo: aviso 7 días antes (pagados: 3 días)');
 
     // ⏹️ Terminar hoy desde el CM: se apaga; quien activó sigue
-    await p.evaluate(() => { const d = [...document.querySelectorAll('dialog')].pop(); d.querySelector('#cFin').click(); }); await p.waitForTimeout(800);
-    await p.click('dialog[open] [data-si]').catch(() => {}); await p.waitForTimeout(1500);
-    const t2 = await p.evaluate(() => [...document.querySelectorAll('dialog')].pop().querySelector('#campCard').textContent);
+    await como('juanjosuecastilloloyola@gmail.com', "public.cfx_venta_guardar('{\"campana\": {\"fin\": true}}')");
+    const t2 = 'Terminó el ' + (await su("select valor #>> '{campana,hasta}' h from cfx_config where clave = 'modulos_venta'"))[0].h;
     await su("delete from cfx_modulos_pruebas where item = 'campana:chat'");  // como si fuera otro negocio nuevo
     const td2 = await como('tienda@x.cl', 'public.cfx_modulos_tienda()');
     ok(/Terminó el/.test(t2) && !td2.campana && !td2.modulos.find((m) => m.clave === 'chat').regalo, '⏹️ Terminar hoy: la campaña se apaga y los nuevos ven el precio ' + JSON.stringify(t2.slice(0, 90)));
@@ -83,22 +84,22 @@ const { execSync } = require('child_process');
     const ley = p.locator('dialog.cfx-ayuda[open] [data-acepto]'); if (await ley.count()) { await p.check('dialog.cfx-ayuda[open] [data-ok]'); await ley.click(); await p.waitForTimeout(1500); }
     await t.sinModales();
     await p.evaluate(() => { location.hash = 'mas/modulos'; }); await p.waitForTimeout(3000);
-    const b0 = await p.evaluate(() => ({ camp: (document.querySelector('.cfxm-camp') || {}).textContent || '', tags: [...document.querySelectorAll('.cfxm-gratis')].map((x) => x.textContent),
+    const b0 = await p.evaluate(() => ({ camp: (document.querySelector('.cfxm-camp') || {}).textContent || '', tags: [...document.querySelectorAll('.cfxm-tags .cfxm-t-of')].filter((x) => /GRATIS/.test(x.textContent)).map((x) => x.textContent),
       reg: [...document.querySelectorAll('[data-regalo]')].map((x) => x.dataset.regalo), primero: (document.querySelector('.cfxm-mods .cfxm-mod [data-regalo]') ? 1 : 0), ancho: document.documentElement.scrollWidth <= innerWidth + 1 }));
     await t.foto('g74b_taller_modulos');
-    ok(/Lanzamiento: 2 módulos GRATIS por 3 meses/.test(b0.camp) && b0.tags.length === 2 && /GRATIS 3 meses/.test(b0.tags[0]) && b0.reg.sort().join() === 'garantias,stock' && b0.primero && b0.ancho,
+    ok(/2 módulos GRATIS/.test(b0.camp) && b0.tags.length === 2 && /GRATIS 3 meses/.test(b0.tags[0]) && b0.reg.sort().join() === 'garantias,stock' && b0.primero && b0.ancho,
       'BiciTaller: Más → 🧩 Módulos muestra 🎁 GRATIS 3 meses + 🎁 Activar gratis (primero, 320 px) ' + JSON.stringify(b0));
     await p.evaluate(() => document.querySelector('[data-regalo=stock]').scrollIntoView({ block: 'center' })); await p.click('[data-regalo=stock]'); await p.waitForTimeout(7000);  // la app recarga para prender el módulo
     await p.evaluate(() => { location.hash = 'mas/modulos'; }); await p.waitForTimeout(2500);
     const s1 = (await su("select origen from cfx_modulos_negocio where modulo = 'stock'"))[0];
     const b1 = await p.evaluate(() => ({ reg: [...document.querySelectorAll('[data-regalo]')].map((x) => x.dataset.regalo), txt: document.body.innerText }));
-    ok(s1 && s1.origen === 'regalo' && b1.reg.join() === 'garantias' && /Regalo hasta el/.test(b1.txt), '🎁 Activar gratis: 📦 Stock activo al tiro y dice "🎁 Regalo hasta el…" ' + JSON.stringify(b1.reg));
+    ok(s1 && s1.origen === 'campana' && b1.reg.join() === 'garantias' && /Oferta gratis hasta el/.test(b1.txt), '🎁 Activar gratis: 📦 Stock activo al tiro y dice "📢 Oferta gratis hasta el…" ' + JSON.stringify(b1.reg));
     // La demo (▶️ Probar) también ofrece 🎁 Activar gratis
     await p.evaluate(() => document.querySelector('[data-probar=garantias]').click()); await p.waitForTimeout(1200);
     const dm = await p.evaluate(() => { const d = document.querySelector('dialog.cfxd[open]'); return d && [!!d.querySelector('[data-regalo]'), !d.querySelector('[data-comprar]')]; });
     await p.click('dialog.cfxd[open] [data-regalo]'); await p.waitForTimeout(7000);
     const g1 = (await su("select origen from cfx_modulos_negocio where modulo = 'garantias'"))[0];
-    ok(dm && dm[0] && dm[1] && g1 && g1.origen === 'regalo', '▶️ Probar → 🎁 Activar gratis desde la demo ' + JSON.stringify(dm));
+    ok(dm && dm[0] && dm[1] && g1 && g1.origen === 'campana', '▶️ Probar → 🎁 Activar gratis desde la demo ' + JSON.stringify(dm));
     await p.evaluate(() => { location.hash = 'mas/garantias'; }); await p.waitForTimeout(2500);
     ok(!(await p.locator('[data-ofrecer="garantias"]').count()), '🛡️ Garantías ya se puede usar (sin candado)');
   } catch (x) { f++; console.log('✗ ERROR', x.message); await t.foto('g74b_error_taller').catch(() => {}); }

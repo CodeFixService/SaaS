@@ -543,7 +543,7 @@
       else if (act === 'con') conectar(a);
       else if (act === 'salir') cliente(a).auth.signOut().then(() => cargar(a));
       else if (act === 'rec') cargar(a);
-      else if (act === 'mod') modulos(a);
+      else if (act === 'mod') { if (global.ControlApps && global.ControlApps.ir) global.ControlApps.ir(a.id, 'modulos'); else modulos(a); }  // G195: vive en Control → 🧩 Módulos
       else if (act === 'limp') limpieza(a);
       else if (act === 'adm') abrirAdmin(a);
       else if (act === 'panel') abrirPanel(a);

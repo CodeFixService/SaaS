@@ -41,16 +41,18 @@ const LINEAS = () => { window.lineas = (txt) => { const w = document.createTreeW
     const ap1 = await p.evaluate(() => ({ ver: document.querySelectorAll('#v-apps [data-a=ver]').length, limp: !!document.querySelector('[data-app=aplicaciones] [data-a=limp]'), todo: !!document.querySelector('#v-apps #resTodo') }));
     assert(ap1.ver === 7 && ap1.limp && ap1.todo, 'G42g Apps: Ver app, Respaldo y limpieza, Respaldar todas ' + JSON.stringify(ap1));
     await t.foto('g42_apps');
-    // G42i: Módulos → vender + regalar a un negocio de correo largo → "Negocios con módulos" sin texto corrido
-    await card.locator('[data-a=mod]').click(); await p.waitForTimeout(1500);
-    await p.check('dialog #vOn'); await p.waitForTimeout(1500);
-    await p.fill('dialog #rEmail', LARGO); await p.click('dialog #rOk'); await p.waitForTimeout(1500);
-    await p.evaluate(LINEAS);
-    const neg = await p.evaluate((LARGO) => { const d = document.querySelector('dialog[open]'), h = [...d.querySelectorAll('h3')].find((x) => /Negocios con/.test(x.textContent)), c = h && h.closest('.card');
-      return { hay: !!(c && c.querySelector('li')), dentro: c ? [...c.querySelectorAll('li *')].every((n) => { const r = n.getBoundingClientRect(), rc = c.getBoundingClientRect(); return !r.width || r.right <= rc.right + 1; }) : false, ancho: d.scrollWidth <= d.clientWidth + 1, partido: lineas(LARGO) }; }, LARGO);
-    if (neg.hay) { await p.locator('dialog h3', { hasText: 'Negocios con' }).scrollIntoViewIfNeeded(); }
+    // G42i → G195: Apps → 🧩 lleva a Control → 🧩 Módulos → 👤 Por negocio: regalar a un negocio de correo largo → su tarjeta sin texto corrido.
+    await card.locator('[data-a=mod]').click(); await p.waitForTimeout(2500);
+    await p.click('#ctlCuerpo [data-t=negocio]'); await p.waitForTimeout(500);
+    await p.fill('#nB', LARGO); await p.click('#nOk'); await p.waitForTimeout(1500);
+    await p.click('#nR [data-dr]'); await p.waitForTimeout(400);
+    await p.evaluate(() => { const d = document.querySelector('dialog[open]'); d.querySelector('.cj-btn').click(); const c = d.querySelector('[data-cj-cat][aria-expanded=false]'); c && c.click(); });
+    await p.waitForTimeout(300);
+    await p.evaluate(() => { const d = document.querySelector('dialog[open]'); d.querySelector('[data-cj-id]').click(); d.querySelector('#rOk').click(); }); await p.waitForTimeout(2000);
+    const neg = await p.evaluate((LARGO) => { const c = [...document.querySelectorAll('#nR .card')].find((x) => x.querySelector('h3') && x.querySelector('h3').textContent.includes(LARGO)), rc = c && c.getBoundingClientRect();
+      return { hay: !!(c && /hasta|para siempre/.test(c.textContent)), dentro: c ? [...c.querySelectorAll('*')].every((n) => { const r = n.getBoundingClientRect(); return !r.width || r.right <= rc.right + 1; }) : false, ancho: document.documentElement.scrollWidth <= innerWidth + 1 }; }, LARGO);
     await t.foto('g42_modulos');
-    assert(neg.hay && neg.dentro && neg.ancho && neg.partido === 1, 'G42i Negocios con módulos: correo largo dentro de la tarjeta ' + JSON.stringify(neg));
+    assert(neg.hay && neg.dentro && neg.ancho, 'G42i Por negocio: correo largo dentro de la tarjeta ' + JSON.stringify(neg));
     await p.keyboard.press('Escape'); await t.sinModales();
     // G42g: Resumen → Empresas solo 🧹 Limpiar
     await p.goto(t.base + '/admin/#resumen'); await p.waitForTimeout(4000); await t.sinModales();
