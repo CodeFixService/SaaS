@@ -43,7 +43,7 @@ const { abrir } = require('./h');
     await toca('dialog[open] #oOk'); await p.waitForTimeout(3000);
     const r2 = (await su("select * from public.reservas where nombre = 'Luisa Rojas'"))[0] || {};
     ok(r2.servicio_nombre === 'Presupuesto' && r2.estado === 'recibida', '🧾 presupuesto creado');
-    await toca('#dAddR'); await p.waitForTimeout(300);
+    await toca('#dCj .cj-btn'); await p.waitForTimeout(300); await toca('#dCj [data-cj-otro]'); await p.waitForTimeout(300);  // G196 #7: ＋ Repuesto = ✏️ Otro del cajón
     await p.fill('#dItems [data-k=nombre] >> nth=-1', 'Cadena 11v'); await p.fill('#dItems [data-k=precio] >> nth=-1', '25000');
     await p.evaluate(() => { const e = document.querySelector('#dItems [data-k=precio]'); e.dispatchEvent(new Event('input', { bubbles: true })); });
     await toca('#dGuardar'); await p.waitForTimeout(1500);

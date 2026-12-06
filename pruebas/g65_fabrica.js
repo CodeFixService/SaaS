@@ -33,7 +33,7 @@ const { abrir } = require('./h');
 
     // 📦 Orden: repuesto de la lista → precio sugerido
     await toca('#hTablero [data-tj="' + id + '"] b'); await p.waitForTimeout(2000);
-    await toca('#dAddR'); await p.waitForTimeout(300);
+    await toca('#dCj .cj-btn'); await p.waitForTimeout(300); await toca('#dCj [data-cj-otro]'); await p.waitForTimeout(300);  // G196 #7: ＋ Repuesto = ✏️ Otro del cajón
     const ins = p.locator('#dItems [data-k=nombre]').last();
     const lst = await ins.getAttribute('list');  // G59d: con 📦 stock la lista es stRep (mis repuestos + los de fábrica)
     ok(/^(fabRep|stRep)$/.test(lst) && await p.locator('#' + lst + ' option[value="Cadena 11 velocidades"]').count() === 1, '📦 el ítem tiene la lista de repuestos (' + lst + ')');
