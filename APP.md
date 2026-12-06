@@ -12,15 +12,15 @@ Leer esto antes que el código (G42j). Repo SaaS · id `mando` · Supabase vqevu
 |---|---|
 | `/` | Entrada (logo con 2 órbitas 🌌). Admin/socio → `/admin/`, el resto → `/app/` |
 | `/admin/#resumen` | Resumen · Empresas · 🧹 Limpiar |
-| `/admin/#apps` | Una tarjeta por app: versión, bd, 🚀 Liberar, ↗ Abrir app, 🧭 panel de la app · 🧩 venta de módulos de ESA app (precios, packs, 🎁 Campaña de lanzamiento G74 b, 🎁 Regalar) |
+| `/admin/#apps` | Una tarjeta por app: versión, bd, 🚀 Liberar, ↗ Abrir app, 🧭 Panel (G193: acceso directo a Control → 🧭 Panel de esa app) · 🧩 venta de módulos de ESA app (precios, packs, 🎁 Campaña de lanzamiento G74 b, 🎁 Regalar) |
 | `/admin/#usuarios` `#pagos` `#mensajes` `#analitica` | Usuarios, pagos, soporte (💬 chat + 🐞 Fallas reportadas con 🎁 15 días, G55) y análisis nocturno de las 6 apps |
-| `/admin/#control` | 🔔 claves push (+ CM: claves nuevas y 🧪 probar servidor), 📜 Registro (CM: CSV y vaciar), ✉️ Correo, 🌐 Dominio de CodeFix (tiendas: solo mirar), 🛒 app ML de CodeFix · G145: UN solo lugar por cosa |
+| `/admin/#control` | 🧭 Panel de la app elegida (G193: el ÚNICO lugar del panel; ControlApps.ir(app, 'panel', {seccion, boton})) · 🔔 claves push (+ CM: claves nuevas y 🧪 probar servidor), 📜 Registro (CM: CSV y vaciar), ✉️ Correo, 🌐 Dominio de CodeFix (tiendas: solo mirar), 🛒 app ML de CodeFix · G145: UN solo lugar por cosa |
 | `/admin/#ajustes` | Versión, Ajustes generales, Mi cuenta (`#versiones` → Versión · `#registro` → Control → 📜) |
 | `/app/#hoy` `#pedidos` `#metas` `#tablero` `#insights` `#panel` `#mas` | App personal (CM.ir(hash)) |
 
 ## Archivos clave
 - `admin/admin.js` (rutas y permisos), `apps.js` (liberar), `control.js`, `pagos.js`, `mensajes.js`, `analitica.js`.
-- `admin/panel.js` + `panel-<app>.js`: panel de cada app (solo lo propio, G42f). Panel nuevo → `<script>` en admin/index.html + FILES de sw.js.
+- `admin/panel.js` + `panel-<app>.js`: panel de cada app (solo lo propio, G42f). G193: se muestra en Control → 🧭 Panel (PanelApps.abrir con { dentro: true }); MisApps.abrirPanel solo redirige ahí. Prueba g193.js. Panel nuevo → `<script>` en admin/index.html + FILES de sw.js.
 - `app/cm.js` (núcleo de la app personal), `app/m-*.js` (una pantalla cada uno), `app/estilo.js`.
 - `shared/app.js` (conexión, sesión, push), `shared/config.js` (VERSION/DB_VERSION; ⚠️ tiene el correo: solo Edit).
 - `shared/galaxia.css` 🌌 SOLO CM (después de tema.css): estrellas en oscuro, órbitas, degradados. Se apaga con 🎨 fondo propio y con reduced-motion.

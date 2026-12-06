@@ -551,11 +551,13 @@
     pintarCabecera();
     APPS.forEach(cargar);
   }
-  // G34 · 🧭 Abre el panel de la app dentro de Apps (← Apps vuelve a las tarjetas).
+  // G34 · 🧭 Panel de la app → G193: lleva a CM → Control → 🧭 Panel con esa app elegida.
   function abrirPanel(a, o) {
-    const el = raiz; if (!el || !global.PanelApps) return;
+    if (!global.PanelApps) return;
+    // G193: un solo lugar → el panel vive en CM → Control (misma app elegida). Ya no se abre otra pantalla aquí. Control pide conectar si falta.
+    if (global.ControlApps && global.ControlApps.ir) return global.ControlApps.ir(a.id, 'panel', o);
     if (!(E[a.id] || {}).conectado) return conectar(a, () => abrirPanel(a, o));
-    global.PanelApps.abrir(a, cliente(a), el, () => render(el), o);
+    if (raiz) global.PanelApps.abrir(a, cliente(a), raiz, () => render(raiz), o);
     try { global.scrollTo(0, 0); } catch (x) { /* nada */ }
   }
   // Para el panel de Pagos: deja listas (y conectadas, si ya entraste) las 7 apps sin pintar las tarjetas.

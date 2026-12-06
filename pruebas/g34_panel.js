@@ -75,8 +75,8 @@ const REPOS = { SaaS: '/home/user/SaaS', Aplicaciones: '/home/user/Aplicaciones'
     assert(/Conectado/.test(await p.textContent('.cfx-hm-zona #svR')), 'ping a la función enviar');
     for (const k of ['actividad', 'clientes', 'marca', 'link', 'inactivas']) { await hoja(k); assert(!(await p.locator('.cfx-hm-zona .warn').count()), k + ' abre sin error'); }
     assert(await t.anchoOk(), 'sin scroll horizontal (360 px)');
-    await t.sinModales(); await p.evaluate(() => document.querySelectorAll('.cfx-hoja-m').forEach((x) => x.remove())); await p.click('#pnVolver'); await p.waitForTimeout(800);
-    assert(await p.locator('[data-app=aplicaciones]').count() === 1, '← Apps vuelve a las tarjetas');
+    await t.sinModales(); await p.evaluate(() => document.querySelectorAll('.cfx-hoja-m').forEach((x) => x.remove())); await p.click('[data-v=apps]');  /* G193: el panel vive en Control; se vuelve con la pestaña Apps */ await p.waitForTimeout(800);
+    assert(await p.locator('[data-app=aplicaciones]').count() === 1, 'Apps vuelve a las tarjetas');
     // 2) Admin entra a Despega → va directo al CM. Negocio → se queda en su app.
     const D = await (async () => { const s = await require('./h').servir('/home/user/Aplicaciones'); return { s, base: 'http://localhost:' + s.address().port }; })();
     const ctx2 = await t.browser.newContext({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block' });

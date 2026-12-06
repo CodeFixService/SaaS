@@ -52,7 +52,7 @@ const REPOS = { SaaS: '/home/user/SaaS', Aplicaciones: '/home/user/Aplicaciones'
     const conectar = async (id) => { const c = p.locator('[data-app=' + id + ']'); await c.locator('[data-a=con]').click(); await p.waitForTimeout(400);
       await p.fill('dialog #ce', ADM); await p.fill('dialog #cp', 'admin123'); await p.click('dialog #cok'); await p.waitForTimeout(2500); await t.sinModales(); return c; };
     const hoja = async (k) => { await t.sinModales(); await p.evaluate(() => document.querySelectorAll('.cfx-hoja-m').forEach((x) => x.remove())); await p.click('.cfx-aj [data-k=' + k + ']'); await p.waitForTimeout(1500); };
-    const volver = async () => { await t.sinModales(); await p.evaluate(() => document.querySelectorAll('.cfx-hoja-m').forEach((x) => x.remove())); await p.click('#pnVolver'); await p.waitForTimeout(800); };
+    const volver = async () => { await t.sinModales(); await p.evaluate(() => document.querySelectorAll('.cfx-hoja-m').forEach((x) => x.remove())); await p.click('[data-v=apps]');  /* G193: el panel vive en Control; se vuelve con la pestaña Apps */ await p.waitForTimeout(800); };
     const panel = async (id, secciones) => {
       const c = await conectar(id);
       assert(await c.locator('[data-a=panel]').count() === 1, '🧭 Panel en ' + id);

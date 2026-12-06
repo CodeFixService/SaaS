@@ -133,7 +133,7 @@
     const M = window.MisApps, e = M.estado[a.id] || {};
     const d = modal('<div class="fila" style="align-items:center"><span class="app-ico">' + App.ico(a.ico, 22) + '</span><h2 class="grow" style="margin:0">' + esc(a.nombre.split(' ·')[0]) + '</h2><button type="button" class="small ghost" data-cerrar aria-label="Cerrar">✕</button></div>' +
       '<div id="empD"><p class="sub">Cargando…</p></div>' + (a.propia ? '<p class="sub">Ver app, Respaldo y limpieza: en Apps.</p>'
-        : '<div class="btns"><a class="btn" href="' + esc(M.urlLimpia(a)) + '" target="_blank" rel="noopener" data-limpia>🧹 Limpiar</a></div><p class="sub">Ver app, 🧭 Panel y Respaldo: en Apps.</p>'));
+        : '<div class="btns"><a class="btn" href="' + esc(M.urlLimpia(a)) + '" target="_blank" rel="noopener" data-limpia>🧹 Limpiar</a></div><p class="sub">Ver app y Respaldo: en Apps · 🧭 Panel: en Control.</p>'));
     const z = d.querySelector('#empD');
     if (!e.conectado) { z.innerHTML = '<p class="sub">Conéctala en Apps para ver su detalle.</p>'; return; }
     let s = null; try { s = await M.rpcDe(M.cliente(a), 'cfx_series', { p_meses: 6 }); } catch (x) { /* base aún sin actualizar */ }
@@ -258,7 +258,7 @@
       const b = ev.target.closest('[data-nap]'); if (!b) return; d.close();
       if (b.dataset.nap === 'cm') return nuevaCM();
       const a = M.APPS.find((x) => x.id === b.dataset.nap), k = CREAR[a.id];
-      show('apps'); setTimeout(() => M.abrirPanel(a, { seccion: k[0], boton: k[1] }), 50);
+      M.abrirPanel(a, { seccion: k[0], boton: k[1] });  // G193: va a Control → 🧭 Panel
     };
   }
   // G87 C · 🔑 Cuenta creada por el admin: va por WhatsApp (+56 9 validado), clave temporal al azar y la persona crea la suya al entrar.
