@@ -201,6 +201,8 @@
     ini = ini || {};
     const d = JSON.parse(JSON.stringify((p && p.datos) || {}));
     d.items = d.items || [];
+    if (!p && Array.isArray(ini.items)) d.items = ini.items.slice(0, 60); // G196 CM #2: viene desde una checklist
+    if (!p && ini.nota) d.nota = String(ini.nota).slice(0, 300);
     let quien = p ? p.titulo : '', primero = '';
     if (!p && ini.titulo) { const w = ini.titulo.trim().split(/\s+/); quien = w.shift() || ''; primero = w.join(' '); }
     const previos = Array.from(new Set(CM.por('pedido').flatMap((x) => (x.datos.items || []).map((i) => i.que)).filter(Boolean))).slice(0, 40);
@@ -351,5 +353,5 @@
       } catch (er) { toast(er.message); }
     };
   }
-  CM.mod.pedidos = { render, form, pdf };
+  CM.mod.pedidos = { render, form, pdf, COLORES };
 })();

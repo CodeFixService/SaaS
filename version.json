@@ -1,6 +1,6 @@
 {
-  "version": "6.23",
+  "version": "6.24",
   "bd": "4.85",
   "funcion": "3.7",
-  "notas": "🧩 CM → Control → 🧩 Módulos: fichas, precios, ofertas, cupones, regalos por negocio, métricas y 🔀 prender la venta."
+  "notas": "✅ Checklist con detalle opcional → 🧾 Crear pedido · 🎬 Estudio: el export de cada mes se suma sin duplicar (mes a mes y reporte) · 🔎 filtros en Usuarios."
 }

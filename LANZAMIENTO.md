@@ -90,6 +90,14 @@ Logo y nombre → WhatsApp → productos con foto → link de pago o ⚡ Mercado
 - Boleta automática (OpenFactura) va como **beta**: prueba 1 boleta real antes de ofrecerla.
 - Mercado Pago automático para tu cobro: falta tu **Access Token de producción**.
 
+## G196 🐞 Fallas del túnel (núcleo 4.01 · CM 6.24 · Despega 7.55 bd 6.11 · Barbería 4.17 · Billetera 1.21.171 bd 93 · BiciTaller 3.98 bd 2.87 · Estaciona 2.85; Edge SIN cambio)
+1. Cloudflare **Listo** en las 6 → **⬆️ Actualizar base** en Despega, Billetera y BiciTaller (las otras no cambian de base).
+2. CM → Control → 🧩 Módulos → BiciTaller: el módulo nuevo **🎟️ Puntos y premios** llega APAGADO → prenderlo cuando quieras.
+3. Probar (teléfono): Billetera → Más → 🧮 Calculadora → 🧰 Más cálculos (Promedio, Margen, IVA) y 🏷️ Mis productos · Caja → "Partiste con $X" · casillas chicas en Cuentas por pagar.
+4. Despega: Caja → producto → Código (00001…) · tienda /t/ → buscar por código y filtros · en PC Mensajes y Planes.
+5. BiciTaller: 🚲 Recibir bici → escribe el WhatsApp de un cliente → salen sus bicis · orden → cajón de servicios/repuestos + 🔑 Comprobar código · 🔔 campana · cliente → 💬 Mensajes.
+6. CM: Tablero → ✅ Checklists → abre una → ＋ detalle en un paso → marca → 🧾 Crear pedido · 🎬 Estudio → 📊 Qué funciona → Avanzado → Subir historial 2 veces el mismo archivo (no duplica) → 📅 Mes a mes / ⬇️ Bajar reporte · Control → Usuarios → filtros.
+
 ## G195 🧩 MÓDULOS COMERCIALES (núcleo 4.00 · CM 6.23 bd 4.85 · Despega 7.54 bd 6.10 · Barbería 4.16 bd 3.41 · Billetera 1.21.170 bd 92 · BiciTaller 3.97 bd 2.86 · Estaciona 2.84 bd 87; Edge Functions SIN cambio)
 1. Cloudflare **Listo** en las 6 → en cada app (Despega, Barbería, Billetera, BiciTaller, Estaciona, CM): **⬆️ Actualizar base**. Nada cambia para los negocios: la venta sigue como estaba (apagada = todo funciona como hoy).
 2. CM → Control → elige la app → **🧩 Módulos** → 📋 **Fichas**: revisa nombre, precio, ⭐ Premium (vienen 2-3 por app), días de prueba, 🎁 gratis para todos (con fecha). El precio NUNCA es 0: para regalar usa 🎁.

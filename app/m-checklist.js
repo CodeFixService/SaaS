@@ -77,6 +77,41 @@
     else await CM.add('plantilla', { titulo: t, datos: { p, rubro: r, base: (pl && pl.base) || '' } });
     toast('Plantilla guardada');
   }
+  // G196 CM #2: detalle OPCIONAL por paso (como en Pedidos: color, cantidad, precio, nota) → 🧾 Crear pedido con lo marcado.
+  const detDe = (x, txt) => (((x.datos || {}).det || {})[txt]) || null;
+  const detTxt = (dt) => dt ? [dt.color, dt.cant ? 'x' + dt.cant : '', dt.precio ? '$' + Math.round(+dt.precio).toLocaleString('es-CL') : '', dt.nota].filter(Boolean).join(' · ') : '';
+  function editarDet(id, txt, alListo) {
+    const x = CM.get(id); if (!x) return;
+    const dt = detDe(x, txt) || {}, COL = (CM.mod.pedidos && CM.mod.pedidos.COLORES) || [];
+    const n = (v) => Number(String(v || '').replace(/[^\d]/g, '')) || 0;
+    const d = modal('<h2>📝 ' + esc(txt) + '</h2><p class="sub">Detalle opcional: si lo llenas, pasa tal cual al pedido.</p>' +
+      (COL.length ? '<label>Color</label><div class="colores" id="cdCols">' + COL.map((c) => '<button type="button" data-c="' + esc(c[0]) + '" title="' + esc(c[0]) + '" aria-label="' + esc(c[0]) + '" style="background:' + c[1] + '"></button>').join('') + '</div>' : '') +
+      '<input id="cdC" maxlength="30" placeholder="Color (opcional)" value="' + esc(dt.color || '') + '" autocomplete="off">' +
+      '<div class="row"><div><label for="cdN">Cantidad</label><input id="cdN" maxlength="15" inputmode="numeric" placeholder="1" value="' + esc(dt.cant || '') + '"></div><div><label for="cdP">Precio c/u</label><input id="cdP" maxlength="12" inputmode="numeric" placeholder="$0" value="' + esc(dt.precio ? '$' + Math.round(+dt.precio).toLocaleString('es-CL') : '') + '"></div></div>' +
+      '<label for="cdD">Nota corta</label><input id="cdD" maxlength="80" placeholder="Ej: con nombre Sofía" value="' + esc(dt.nota || '') + '" autocomplete="off">' +
+      '<div class="btns">' + (detDe(x, txt) ? '<button class="ghost" type="button" id="cdX">Quitar detalle</button>' : '<button class="ghost" data-cerrar type="button">Cancelar</button>') + '<button type="button" id="cdOk">Guardar</button></div>');
+    const $ = (s) => d.querySelector(s);
+    d.querySelectorAll('#cdCols button').forEach((b) => { b.onclick = () => { $('#cdC').value = b.dataset.c; }; });
+    $('#cdP').oninput = () => { const v = n($('#cdP').value); $('#cdP').value = v ? '$' + v.toLocaleString('es-CL') : ''; };
+    const guardarDet = async (nuevo) => {
+      const y = CM.get(id), det = Object.assign({}, (y.datos || {}).det || {});
+      if (nuevo) det[txt] = nuevo; else delete det[txt];
+      await CM.upd(id, { datos: Object.assign({}, y.datos, { det }) }); d.close(); alListo();
+    };
+    $('#cdOk').onclick = async () => {
+      const v = { color: $('#cdC').value.trim().slice(0, 30), cant: $('#cdN').value.trim().slice(0, 15), precio: n($('#cdP').value) || undefined, nota: $('#cdD').value.trim().slice(0, 80) };
+      Object.keys(v).forEach((k) => { if (!v[k]) delete v[k]; });
+      try { await guardarDet(Object.keys(v).length ? v : null); } catch (e) { toast(e.message); }
+    };
+    if ($('#cdX')) $('#cdX').onclick = async () => { try { await guardarDet(null); } catch (e) { toast(e.message); } };
+  }
+  function crearPedido(id, cerrar) {
+    const x = CM.get(id); if (!x) return;
+    const P = pasos(x), H = hechos(x), sel = P.filter((s, k) => H.has(k));
+    if (!sel.length) return toast('Marca lo que va en el pedido');
+    const items = sel.map((s) => { const dt = detDe(x, s) || {}, it = { que: s.slice(0, 60) }; if (dt.color) it.color = dt.color; if (dt.cant) it.cant = dt.cant; if (dt.nota) it.nota = dt.nota; if (+dt.precio) it.precio = +dt.precio; else it.verificar = true; return it; });
+    cerrar(); CM.pedido(null, { items, nota: 'Desde la checklist: ' + x.titulo });
+  }
   // Ficha de una checklist: tachar pasos, editar, reiniciar, guardar como plantilla, borrar.
   function abrir(id) {
     const it = CM.get(id); if (!it) return;
@@ -85,7 +120,8 @@
       const x = CM.get(id); if (!x) { d.close(); return; }
       const P = pasos(x), H = hechos(x);
       d.querySelector('#clF').innerHTML = '<h2>✅ ' + esc(x.titulo) + '</h2><div class="fila">' + barra(x) + '</div>' +
-        '<div class="cl-pasos">' + P.map((s, k) => '<label class="chk2 cl-paso' + (H.has(k) ? ' ok' : '') + '"><input type="checkbox" data-k="' + k + '"' + (H.has(k) ? ' checked' : '') + '> <span>' + esc(s) + '</span></label>').join('') + '</div>' +
+        '<div class="cl-pasos">' + P.map((s, k) => { const dt = detTxt(detDe(x, s)); return '<div class="cl-fila"><label class="chk2 cl-paso' + (H.has(k) ? ' ok' : '') + '"><input type="checkbox" data-k="' + k + '"' + (H.has(k) ? ' checked' : '') + '> <span>' + esc(s) + (dt ? '<small class="cl-dt">' + esc(dt) + '</small>' : '') + '</span></label><button type="button" class="ghost small cl-detb" data-det="' + k + '" aria-label="Detalle de ' + esc(s) + '">' + (dt ? '✏️' : '＋') + '</button></div>'; }).join('') + '</div>' +
+        (CM.pedido && H.size ? '<button type="button" class="block" data-a="pedido">🧾 Crear pedido (' + H.size + ')</button><p class="sub">Va lo marcado con su detalle (＋ detalle es opcional).</p>' : '') +
         (P.length && H.size === P.length ? '<p class="ok-txt">🎉 ¡Completa!</p>' : '') +
         '<div class="btns cl-btns"><button class="ghost small" type="button" data-a="reini">↺ Reiniciar</button><button class="ghost small" type="button" data-a="edit">✏️ Editar</button>' +
         '<button class="ghost small" type="button" data-a="plant">📋 Guardar como plantilla</button><button class="ghost small" type="button" data-a="borrar">🗑️ Borrar</button><button type="button" data-cerrar>Listo</button></div>';
@@ -101,9 +137,11 @@
       pintar();
     };
     d.onclick = async (e) => {
-      const b = e.target.closest('[data-a]'); if (!b) return;
+      const b = e.target.closest('[data-a],[data-det]'); if (!b) return;
       const x = CM.get(id), r = (x.datos || {}).rubro || rubro();
       try {
+        if (b.dataset.det != null) { editarDet(id, pasos(x)[+b.dataset.det], pintar); return; }
+        if (b.dataset.a === 'pedido') return crearPedido(id, () => d.close());
         if (b.dataset.a === 'reini') { await CM.upd(id, { datos: Object.assign({}, x.datos, { ok: [] }), estado: 'abierto' }); pintar(); }
         else if (b.dataset.a === 'edit') editor({ h: '✏️ Editar checklist', t: x.titulo, p: pasos(x) }, async (t, p) => { const H = [...hechos(x)].filter((k) => k < p.length); await CM.upd(id, { titulo: t, datos: Object.assign({}, x.datos, { p, ok: H }), estado: H.length === p.length ? 'hecho' : 'abierto' }); pintar(); });
         else if (b.dataset.a === 'plant') editor({ h: '📋 Guardar como plantilla', t: x.titulo, p: pasos(x) }, (t, p) => guardarPlantilla(null, r, t, p));
