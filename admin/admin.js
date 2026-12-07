@@ -51,7 +51,7 @@
       ],
       fuentes: [{ k: 'usuarios', t: 'Usuarios', ico: 'usuario', min: 2, buscar: async (q) => ((await rpc('admin_usuarios', { p_buscar: q })) || []).slice(0, 30).map((u) => ({
         t: u.nombre || u.email, d: [u.email, u.rol].filter(Boolean).join(' · '), ico: 'usuario',
-        accion: () => { show('usuarios'); setTimeout(() => { const i = $('uQ'); if (i) i.value = u.email; usuarios(u.email); }, 0); } })) }]
+        accion: () => { show('usuarios'); setTimeout(() => { const i = $('uQ'); if (i) { i.value = u.email; i.dispatchEvent(new Event('input', { bubbles: true })); } else usuarios(u.email); }, 0); } })) }]
     });
     return BUS;
   }
@@ -219,12 +219,22 @@
 
   async function usuarios(q) {
     const cont = el('usuarios');
-    if (!cont.dataset.ok) { cont.dataset.ok = 1; cont.innerHTML = '<div class="titulo-v"><h2>Usuarios</h2><button class="small" id="uN" type="button">+ Cuenta</button></div><input id="uQ" type="search" placeholder="Buscar por nombre o correo" style="margin-bottom:14px"><div id="uL"></div>'; $('uQ').oninput = () => { clearTimeout(cont.t); cont.t = setTimeout(() => usuarios($('uQ').value), 300); }; $('uN').onclick = nueva; }
+    if (!cont.dataset.ok) { cont.dataset.ok = 1; cont.innerHTML = '<div class="titulo-v"><h2>Usuarios</h2><button class="small" id="uN" type="button">+ Cuenta</button></div><div id="uF"></div><div id="uL"></div>';
+      // G196 CM #4 🔎: el mismo buscador con filtros del núcleo (CFX_FILTRO): el texto busca en la base; rol, plan, estado, fecha y orden filtran lo que llegó.
+      if (window.CFX_FILTRO) {
+        cont.q = q || '';
+        cont.fx = CFX_FILTRO.montar($('uF'), { en: $('uL'), items: '.card', buscar: 'Buscar por nombre o correo', clave: 'cm-usuarios', fecha: true, orden: true,
+          grupos: [{ k: 'rol', t: 'Rol' }, { k: 'plan', t: 'Plan', op: [['pro', 'Pro'], ['gratis', 'Gratis']] }, { k: 'estado', t: 'Estado', op: [['activo', 'Activa'], ['suspendido', 'Suspendida']] }],
+          alCambiar: (e) => { if ((e.q || '') === cont.q) return; cont.q = e.q || ''; clearTimeout(cont.t); cont.t = setTimeout(() => usuarios(cont.q), 300); } });
+        const i = $('uF').querySelector('.cfx-fx-q'); if (i) { i.id = 'uQ'; q = cont.q = i.value; }
+      } else { $('uF').innerHTML = '<input id="uQ" type="search" placeholder="Buscar por nombre o correo" style="margin-bottom:14px">'; $('uQ').oninput = () => { clearTimeout(cont.t); cont.t = setTimeout(() => usuarios($('uQ').value), 300); }; } $('uN').onclick = nueva; }
     try {
       const L = await rpc('admin_usuarios', { p_buscar: q || '' });
-      $('uL').innerHTML = L.map((u) => '<div class="card"><div class="fila"><span class="tit">' + esc(u.nombre || u.email) + '</span><span class="pill ' + (u.rol === 'admin' ? 'dark' : u.rol === 'socio' ? 'info' : '') + '">' + u.rol + '</span>' + (u.suspendido ? '<span class="pill bad">suspendido</span>' : '') + '</div>' +
+      const pro = (u) => !!(u.premium_hasta && new Date(u.premium_hasta) > new Date());
+      $('uL').innerHTML = L.map((u) => '<div class="card" data-cfx-rol="' + esc(u.rol) + '" data-cfx-plan="' + (pro(u) ? 'pro' : 'gratis') + '" data-cfx-estado="' + (u.suspendido ? 'suspendido' : 'activo') + '" data-cfx-fecha="' + esc(u.created_at || '') + '" data-cfx-nombre="' + esc(u.nombre || u.email) + '" data-cfx-buscar="' + esc(u.email) + '"><div class="fila"><span class="tit">' + esc(u.nombre || u.email) + '</span><span class="pill ' + (u.rol === 'admin' ? 'dark' : u.rol === 'socio' ? 'info' : '') + '">' + u.rol + '</span>' + (u.suspendido ? '<span class="pill bad">suspendido</span>' : '') + '</div>' +
         '<p class="sub">' + esc(u.email) + ' · ' + u.registros + ' registros · ' + (u.premium_hasta && new Date(u.premium_hasta) > new Date() ? 'Pro hasta ' + App.fCorta(u.premium_hasta.slice(0, 10)) : 'gratis') + ' · visto ' + (u.visto_at ? App.hace(u.visto_at) : 'nunca') + '</p>' +
         (u.rol === 'admin' || !SUPER ? '' : '<div class="btns-s"><button class="small ghost" data-a="clave" data-id="' + u.id + '" data-n="' + esc(u.email) + '" data-t="' + esc(u.telefono || '') + '">🔑 Clave</button><button class="small ghost" data-a="pro" data-id="' + u.id + '">Días Pro</button><button class="small ghost" data-a="susp" data-id="' + u.id + '" data-s="' + (u.suspendido ? 0 : 1) + '">' + (u.suspendido ? 'Reactivar' : 'Suspender') + '</button><button class="small ghost" data-a="rol" data-id="' + u.id + '" data-n="' + esc(u.email) + '" data-r="' + (u.rol === 'socio' ? 'usuario' : 'socio') + '">' + (u.rol === 'socio' ? 'Pasar a usuario' : '🤝 Pasar a socio') + '</button><button class="small ghost" data-a="del" data-id="' + u.id + '" data-n="' + esc(u.email) + '">Eliminar</button></div>') + '</div>').join('') || '<p class="empty">Sin resultados</p>';
+      if (cont.fx) cont.fx.refrescar();
     } catch (e) { $('uL').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
   }
   el('usuarios').onclick = async (e) => {
