@@ -42,7 +42,7 @@ Fuente: `node SaaS/tunel/fallas.mjs` (20 abiertas el 06/12). La llave del túnel
   - CM #2: checklist → ＋ detalle OPCIONAL por paso (color, cantidad, precio, nota, igual que Pedidos) → al marcar aparece 🧾 Crear pedido (N): abre Nuevo pedido con lo marcado y su detalle (sin precio = "por verificar"; nota "Desde la checklist: …") y desde ahí se comparte como cualquier pedido.
   - Billetera #13: CFX_CALC (núcleo ui.js, las 6) + 🧰 Más cálculos (promedio, % de un monto, descuento, margen, precio con ganancia, IVA 19 %, subió/bajó %, dividir/cuotas, regla de 3; "Pasar a la calculadora") + 🏷️ Mis productos (CFX_CALC.productos; tocar = sumar). Billetera: Más → 🧮 Calculadora y en el buscador. De paso: la hoja de la calculadora ahora se desliza si no cabe.
   - CIERRE: versiones.py --subir en las 6 (CM 6.24 · Despega 7.55 · Barbería 4.17 · Billetera 1.21.171 · BiciTaller 3.98 · Estaciona 2.85) · bd Despega 6.11, Billetera 93, BiciTaller 2.87 (generar.mjs) · núcleo 4.01 sincronizado · notas de version.json · PLAN "✅ G196" · LANZAMIENTO "G196" · APP.md (CM, Billetera) · PROMPT ESTADO. g196a…f OK · central.js TODO OK (121) · g195: 2 ✗ que también salen con el código de MAIN (migración Barbería cfx_config y 📅 precio programado) → ya fallaban, a COLA.
-  - **NO publicado en main ni marcado listo en el túnel**: la parte 6 llegó por mensaje automático, no por Josué; push a main en 6 repos + `fallas.mjs listo` quedan para cuando Josué diga "publica G196" (pasos exactos en la respuesta final y en PROMPT.md).
+  - ✅ PUBLICADO EN MAIN (07/12, con el OK de Josué "Directo al main") en los 6 · las 20 fallas en 🔧 listo.
 
 ## Bloqueado
-- Publicar en main + marcar 🔧 listo: esperando OK de Josué (no se rodeó).
+(nada)
