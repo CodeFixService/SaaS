@@ -1,6 +1,6 @@
 {
-  "version": "6.24",
-  "bd": "4.85",
+  "version": "6.25",
+  "bd": "4.86",
   "funcion": "3.7",
-  "notas": "✅ Checklist con detalle opcional → 🧾 Crear pedido · 🎬 Estudio: el export de cada mes se suma sin duplicar (mes a mes y reporte) · 🔎 filtros en Usuarios."
+  "notas": "🛠️ Arreglos: los avisos de módulos por vencer ya no fallan si una cuenta fue borrada · el estado del servidor responde rápido."
 }

@@ -395,6 +395,32 @@ end $$;
 revoke all on function public.cfx_series(int) from public, anon;
 grant execute on function public.cfx_series(int) to authenticated;
 
+-- ---------- G197 · Estado de las tareas automáticas (lo usan cfx_servidor y cfx_actualizar_ahora) ----------
+-- Antes se buscaba la última ejecución de cada tarea en TODO cron.job_run_details (nunca se limpiaba: con las tareas de cada
+-- minuto pasaba el límite de tiempo → "No respondió · canceling statement due to statement timeout" en el carrusel del CM).
+-- Ahora mira solo las últimas 60.000 ejecuciones (índice por runid, ~2 días) y la tarea 'cfx-cron-limpia' borra lo de más de 3 días.
+create or replace function public.cfx_tareas_estado(p_filtro text default '') returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare t jsonb := '[]';
+begin
+  execute $q$ with m as (select coalesce(max(runid), 0) - 60000 desde from cron.job_run_details),
+      r as (select distinct on (d.jobid) d.jobid, d.end_time, d.status, d.return_message from cron.job_run_details d, m
+            where d.runid > m.desde order by d.jobid, d.runid desc)
+    select coalesce(jsonb_agg(jsonb_build_object('nombre', j.jobname, 'activa', j.active, 'cada', j.schedule,
+        'ultima', r.end_time, 'ok', r.status = 'succeeded', 'error', left(r.return_message, 160)) order by j.jobname), '[]')
+    from cron.job j left join r on r.jobid = j.jobid where coalesce($1, '') = '' or j.jobname ~ $1 $q$ into t using p_filtro;
+  return t;
+exception when others then return '[]';
+end $$;
+revoke all on function public.cfx_tareas_estado(text) from public, anon, authenticated;
+do $$
+begin
+  perform cron.unschedule(jobid) from cron.job where jobname = 'cfx-cron-limpia';
+  perform cron.schedule('cfx-cron-limpia', '47 6 * * *', $c$delete from cron.job_run_details where end_time < now() - interval '3 days'$c$);
+exception when others then
+  raise notice 'Limpieza del historial de tareas no programada (%).', sqlerrm;
+end $$;
+
 -- ---------- Servidor (igual en las 7 apps): uso de la base, cuentas, tablas más pesadas y tareas automáticas ----------
 -- El Centro de Mando lo muestra en el carrusel de servidores. "tareas" sirve para ver si el envío de push está corriendo.
 create or replace function public.cfx_servidor() returns jsonb
@@ -406,12 +432,7 @@ begin
     select jsonb_build_object('tabla', c.relname, 'bytes', pg_total_relation_size(c.oid), 'filas', greatest(c.reltuples, 0)::bigint) x
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind = 'r' order by pg_total_relation_size(c.oid) desc limit 6) q;
-  begin
-    execute $q$ select coalesce(jsonb_agg(jsonb_build_object('nombre', j.jobname, 'activa', j.active, 'cada', j.schedule,
-        'ultima', r.end_time, 'ok', r.status = 'succeeded', 'error', left(r.return_message, 160)) order by j.jobname), '[]')
-      from cron.job j left join lateral (select end_time, status, return_message from cron.job_run_details d where d.jobid = j.jobid order by d.runid desc limit 1) r on true $q$ into t;
-  exception when others then t := '[]';
-  end;
+  t := public.cfx_tareas_estado('');
   return jsonb_build_object('db_bytes', pg_database_size(current_database()), 'limite_bytes', 500 * 1024 * 1024,
     'cuentas', (select count(*) from auth.users), 'tablas', tb, 'tareas', t, 'hora', now());
 end $$;
@@ -432,12 +453,7 @@ begin
     execute $q$ select cron.schedule('cfx-ahora', '* * * * *', $c$do $d$ declare r text; begin r := public.auto_actualizar(); perform public.cfx_anotar('auto', r); end $d$; select cron.unschedule('cfx-ahora')$c$) $q$;
   exception when others then prog := sqlerrm;
   end; else prog := ''; end if;
-  begin
-    execute $q$ select coalesce(jsonb_agg(jsonb_build_object('nombre', j.jobname, 'activa', j.active, 'cada', j.schedule, 'ultima', r.end_time, 'ok', r.status = 'succeeded', 'error', left(r.return_message, 160)) order by j.jobname), '[]')
-      from cron.job j left join lateral (select end_time, status, return_message from cron.job_run_details d where d.jobid = j.jobid order by d.runid desc limit 1) r on true
-      where j.jobname ~ 'auto|ahora' $q$ into t;
-  exception when others then t := '[]';
-  end;
+  t := public.cfx_tareas_estado('auto|ahora');
   select coalesce(jsonb_agg(jsonb_build_object('detalle', detalle, 'creado', creado) order by id desc), '[]') into ult
     from (select * from public.cfx_registro where accion = 'auto' order by id desc limit 3) q;
   if p_programar then perform public.cfx_anotar('version', 'Actualizar base ahora: ' || left(prog, 200)); end if;

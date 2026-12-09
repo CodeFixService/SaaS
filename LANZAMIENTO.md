@@ -90,6 +90,11 @@ Logo y nombre → WhatsApp → productos con foto → link de pago o ⚡ Mercado
 - Boleta automática (OpenFactura) va como **beta**: prueba 1 boleta real antes de ofrecerla.
 - Mercado Pago automático para tu cobro: falta tu **Access Token de producción**.
 
+## G197 🛠️ Servidores y avisos de módulos (CM 6.25 bd 4.86 · Despega 7.56 bd 6.12 · Barbería 4.18 bd 3.42 · Billetera 1.21.172 bd 94 · BiciTaller 3.99 bd 2.88 · Estaciona 2.86 bd 88; Edge SIN cambio)
+1. Cloudflare **Listo** en las 6 → las bases se actualizan solas (máx. 10 min) o CM → Control → app → **⬆️ Actualizar base** en las 6.
+2. CM → Control → carrusel de servidores: CM y Reservaki ya no dicen "No respondió"; aparece la tarea nueva **cfx-cron-limpia** (limpia el historial de tareas cada día).
+3. Billetera → **cfx-modulos** sigue con ⚠️ hasta su próxima vuelta (13:17 UTC, 10:17 Chile): después queda ✅. Para verlo antes: CM → Control → Billetera → ⬆️ Actualizar base y esperar la vuelta.
+
 ## G196 🐞 Fallas del túnel (núcleo 4.01 · CM 6.24 · Despega 7.55 bd 6.11 · Barbería 4.17 · Billetera 1.21.171 bd 93 · BiciTaller 3.98 bd 2.87 · Estaciona 2.85; Edge SIN cambio)
 1. Cloudflare **Listo** en las 6 → **⬆️ Actualizar base** en Despega, Billetera y BiciTaller (las otras no cambian de base).
 2. CM → Control → 🧩 Módulos → BiciTaller: el módulo nuevo **🎟️ Puntos y premios** llega APAGADO → prenderlo cuando quieras.
