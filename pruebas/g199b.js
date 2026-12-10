@@ -17,11 +17,11 @@ const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fallas++;
 const PAGINA = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<link rel="stylesheet" href="/' + (JS === 'js' ? 'css' : 'shared') + '/tema.css"><script src="/' + JS + '/cola.js"></script></head>' +
   '<body style="background:var(--cfx-fondo,#111);color:var(--cfx-texto,#eee)"><header style="height:56px">Prueba</header><button id="pagar">Pagar con Mercado Pago</button>' +
-  '<script src="/vendor/supabase.js"></script><script src="/' + JS + '/ui.js"></script></body></html>';
+  '<script src="/' + (fs.existsSync(path.join(REPO, 'vendor/supabase.js')) ? '' : 'shared/') + 'vendor/supabase.js"></script><script src="/' + JS + '/ui.js"></script></body></html>';
 
 (async () => {
   const llamadas = [];
-  let rechazar = false;
+  let rechazar = false, baseVieja = false;
   const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/prueba.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(PAGINA); }
@@ -29,11 +29,16 @@ const PAGINA = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta
       let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => {
         const cab = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
         if (req.method === 'OPTIONS') { res.writeHead(204, cab); return res.end(); }
-        const rpc = u.pathname.split('/').pop(), args = b ? JSON.parse(b) : {};
+        let rpc = u.pathname.split('/').pop(), args = b ? JSON.parse(b) : {}, opId = null;
+        // cfx_op (parte 3): la cola manda { p_op_id, p_rpc, p_args }; base vieja sin cfx_op → 404 PGRST202 y la cola llama directo
+        if (rpc === 'cfx_op') {
+          if (baseVieja) { res.writeHead(404, cab); return res.end(JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.cfx_op(p_args, p_op_id, p_rpc) in the schema cache', details: null, hint: null })); }
+          opId = args.p_op_id; rpc = args.p_rpc; args = args.p_args || {};
+        }
         if (rpc === 'ventas_hoy') { res.writeHead(200, cab); return res.end(JSON.stringify([{ total: 5000 }])); }
         if (rechazar && rpc === 'anotar') { res.writeHead(400, cab); return res.end(JSON.stringify({ code: 'P0001', message: 'Hora ya tomada', details: null, hint: null })); }
         // Idempotente como cfx_ops (parte 3): el mismo p_op_id no se anota dos veces.
-        if (!llamadas.some((x) => x.args.p_op_id && x.args.p_op_id === args.p_op_id)) llamadas.push({ rpc, args });
+        if (!llamadas.some((x) => x.opId && x.opId === opId)) llamadas.push({ rpc, args, opId });
         res.writeHead(200, cab); res.end(JSON.stringify({ ok: true, monto: args.p_monto }));
       });
       return;
@@ -91,7 +96,7 @@ const PAGINA = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta
   await conectar();
   await p.waitForFunction(() => CFX_COLA.estado().pendientes === 0, null, { timeout: 8000 }).catch(() => {});
   ok(llamadas.length === 2 && llamadas[0].args.p_monto === 1000 && llamadas[1].args.p_monto === 2000, 'al volver la red se subió todo, en orden (' + llamadas.length + ')');
-  ok(llamadas.every((x) => /^[0-9a-f-]{36}$/.test(x.args.p_op_id || '')) && llamadas[0].args.p_op_id === r1.op_id, 'cada envío lleva p_op_id (uuid) = op_id');
+  ok(llamadas.every((x) => /^[0-9a-f-]{36}$/.test(x.opId || '') && !('p_op_id' in x.args)) && llamadas[0].opId === r1.op_id, 'cada envío va por cfx_op con p_op_id (uuid) = op_id; la RPC no cambia');
   ok(await p.evaluate(() => document.getElementById('cfxCola').hidden), 'con red y nada pendiente el indicador se oculta');
   ok(await p.evaluate(() => !document.getElementById('pagar').disabled), 'con red el botón 🔴 vuelve a funcionar');
 
@@ -121,6 +126,11 @@ const PAGINA = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta
   await p.waitForFunction(() => CFX_COLA.estado().errores === 0, null, { timeout: 3000 }).catch(() => {});
   ok(await p.evaluate(() => CFX_COLA.estado().errores === 0), 'descartado tras confirmar');
   ok(errores.length === 0, 'sin errores de consola' + (errores.length ? ': ' + errores.join(' | ') : ''));
+
+  // 7) Base vieja sin cfx_op (aún no actualizada) → la cola llama la RPC directo, como hoy
+  rechazar = false; baseVieja = true;
+  const r8 = await p.evaluate(() => CFX_COLA.poner('anotar', { p_monto: 8000 }));
+  ok(r8.estado === 'hecho' && llamadas.some((x) => x.args.p_monto === 8000 && !x.opId), 'base sin cfx_op → directo, igual que hoy');
 
   await browser.close(); srv.close();
   console.log(fallas ? '\n❌ ' + fallas + ' falla(s)' : '\n✅ g199b OK');

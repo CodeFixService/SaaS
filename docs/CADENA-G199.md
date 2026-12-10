@@ -52,7 +52,17 @@ Riesgos a cubrir: sesión vencida (cuenta.js ya da 7 días offline) · iPhone bo
   · Red caída/5xx/429 → sigue ⏳; rechazo (4xx o `{error}` en data) → ⚠️ con motivo, Reintentar/Descartar (CFX_DIALOGO). Indicador arriba bajo CFX_FIJO.arriba(): "📴 Sin conexión · ⏳ N pendientes · ⚠️ N rechazados" → bandeja.
   · g199b.js (pruebas/, por defecto Billetera; `node g199b.js Taller` etc.): 22 ✅ en modo avión; falla con lo viejo. Humo: las 6 cargan cola.js sin errores y muestran 📴.
   · ⚠️ Para la parte 6/Josué: `?cfx-cero` (🧹 Limpiar y abrir, carga.js) borra IndexedDB → borraría pendientes sin subir. Si importa, que avise antes (no tocado aquí).
-- ⬜ **3/6 · Servidor** · `nucleo/sql/cola.sql` (cfx_ops + helper `cfx_op_hecha/guardar`) y `p_op_id` en las RPC 🟢 de las 5 apps (instalar.sql/schema de cada una); probado en la base local.
+- ✅ **3/6 · Servidor** · `nucleo/sql/cola.sql` (cfx_ops + helper `cfx_op_hecha/guardar`) y `p_op_id` en las RPC 🟢 de las 5 apps (instalar.sql/schema de cada una); probado en la base local.
+  ✅ Rama `claude/g199-p3-servidor-1796883173` (en los 6 repos). Sin subir versiones (al publicar: SQL del núcleo cambió → `versiones.py --subir` bd en las 6).
+  · 🔁 DECIDIDO: en vez de cambiar la firma de ~200 RPC (🟢+🟡), UN despachador `cfx_op(p_op_id, p_rpc, p_args)` en `nucleo/sql/cola.sql`
+    (en sincronizar.py → instalar.sql/schema.sql de las 6). Llama `public.<p_rpc>` COMO el usuario (security invoker: mismos permisos/validaciones)
+    y guarda el resultado en `cfx_ops` en la misma transacción → mismo op_id = mismo resultado, nunca duplica. Ninguna RPC de las apps cambió.
+  · raise → se deshace todo y el op_id queda libre (reintento vuelve a probar) · `{error}` → no se guarda (reintentable) · 2 envíos simultáneos:
+    el 2.º espera al 1.º (llave primaria) · otro usuario con el mismo op_id no ve nada · anon no puede · arreglos/jsonb/setof/void como PostgREST · se borran a los 45 días.
+    Helpers para RPC que quieran p_op_id propio: `cfx_op_hecha(op_id)` / `cfx_op_guardar(op_id, rpc, resultado)`.
+  · `nucleo/cola.js`: `poner()` ahora envía por `cfx_op` (ya NO agrega p_op_id a los args); base sin cfx_op (PGRST202) → RPC directo como hoy. `{opId:false}` = directo.
+    👉 Partes 4-6: solo usar `CFX_COLA.poner('rpc_de_siempre', args)`; no tocar SQL de las RPC para idempotencia.
+  · g199c.js (base local, 6 bases + Billetera real `crear_cliente` 2× = 1 cliente): 92 ✅; falla con lo viejo. g199b.js: +1 (base vieja → directo) y ahora corre en las 6 (`node g199b.js <Repo>`: 24 ✅ c/u).
 - ⬜ **4/6 · Piloto: Billetera + Despega** · Billetera completa por CFX_COLA. Despega: Caja (ventas/productos) y Diseños pasan a la cola (se mantiene el respaldo diario como red de seguridad).
 - ⬜ **5/6 · BiciTaller + Estaciona**.
 - ⬜ **6/6 · Barbería (reservas 🟡) + CIERRE** · Prueba modo avión de las 6 (g199a…f) → informe final (qué funciona sin red por app, ramas, SQL a correr, pasos de Josué para publicar) →
