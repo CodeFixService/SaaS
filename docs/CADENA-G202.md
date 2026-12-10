@@ -55,7 +55,11 @@ Foto de cada una: `SALIDA=<scratchpad> node SaaS/tunel/fallas.mjs foto <app> <id
   - #21 copia: `taller.js` `copiaFoto()` descarga cada foto subida (llegada, entrega, daño, ingreso) al teléfono; casilla "📲 Guardar copia en mi teléfono" (se recuerda, `tl_foto_copia`).
   - #21 borrar + resumen: nueva columna `reservas.fotos_resumen`; `limpiar('fotos'|'todo'|'auto')` (corre a las 4 AM vía `tareas_periodicas`) guarda el conteo y borra las fotos de órdenes cerradas hace >7 días. Las fotos de orden están en la base (base64), no en Storage: se borran con DELETE, sin API de Storage. Resumen visible en la orden del taller y en `/r/` del cliente. `generar.mjs` corrido (instalar.sql/ts).
   - Original: · #21 (máx. 3 fotos por estado; copia local en el teléfono; borrar fotos de Storage 7 días tras cerrar la orden con la API de Storage, dejando resumen).
-- ⬜ **5/6 · Estaciona: mapa + GPS + versiones** · #3 (deslizar dentro del mapa no cambia de pestaña) + #4 (GPS preciso). Luego **versiones UNA vez** en todas las apps tocadas en 1–5.
+- ✅ **5/6 · Estaciona: mapa + GPS + versiones** (rama `claude/g202-paso5-estaciona`)
+  - #3: núcleo `barra.js` → el gesto de cambiar pestaña ignora toques dentro de `.leaflet-container`, `.maplibregl-map` y `.cfx-mapa` (los mosaicos son `<img>`/divs, no `canvas`: por eso pasaba). Sincronizado a las 6.
+  - #4: Estaciona `js/mapa.js` nueva `Mapa.ubicarPreciso()` (enableHighAccuracy, `watchPosition` hasta 8 s o ±15 m, se queda con la mejor `accuracy`, maximumAge 0); "Cerca de mí" muestra círculo de precisión azul y avisa si queda >60 m. `js/app.js` botón 📍 del formulario de publicar usa lo mismo.
+  - Versiones (versiones.py --subir las 6): Despega 7.62 · CM 6.31 · Barbería 4.24 · Billetera 1.21.178 · BiciTaller 3.105 (+ bd 2.93: schema.sql l.15 + config.js + generar.mjs) · Estaciona 2.93.
+  - Original: · #3 (deslizar dentro del mapa no cambia de pestaña) + #4 (GPS preciso). Luego **versiones UNA vez** en todas las apps tocadas en 1–5.
 - ⬜ **6/6 · 5 pruebas globales + main + túnel** (base local; INDUCCION §2). Ninguna otra prueba.
   1. **G1 · Sintaxis**: `node --check` de todos los .js cambiados vs main en los 6 repos + `versiones.py` sin args OK.
   2. **G2 · Base**: el SQL de las apps que cambiaron SQL corre 2 veces seguidas sin ERROR (si ninguna cambió SQL: solo Taller `schema.sql`).
