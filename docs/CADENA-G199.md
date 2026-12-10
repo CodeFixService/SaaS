@@ -71,7 +71,16 @@ Riesgos a cubrir: sesión vencida (cuenta.js ya da 7 días offline) · iPhone bo
   · Despega SQL (instalar.sql, tras caja_descontar): tabla `caja_registros` (uid, tipo venta|gasto, id, datos, borrado) + `caja_registro_guardar` (1 o p_lista sin pisar) + `caja_registros_desde(p_desde)`. Caja: cada venta/gasto/anulación → cola; al abrir junta lo de otros teléfonos (1.ª vez sube lo que ya había). caja_descontar (stock) → cola (ya no stockPend). caja.json diario sigue. Diseños: publicar_ficha + ficha_datos_guardar → cola (sin red se publican solos después).
   · g199d.js (3 verificaciones; base local): Billetera sin red ⏳ → sube 1 vez por cfx_op con la cola vieja migrada · límite → ⚠️ → Anotar igual · Despega venta sin red → caja_registros → otro teléfono la trae. Falla con lo viejo. g194 y g199b OK.
   · 👉 Parte 5: mismo patrón `escribir()` (copiar de Billetera/Despega) + `CFX_COLA.usar(sb, {app, uid})` en cada página; `.from().insert/update` de BiciTaller → RPC idempotente.
-- ⬜ **5/6 · BiciTaller + Estaciona**.
+- ✅ **5/6 · BiciTaller + Estaciona**.
+  ✅ Rama `claude/g199-p5-taller-estaciona-1796908909` (en los 6 repos). Sin subir versiones (al publicar: BiciTaller código + bd (schema.sql → generar.mjs); Estaciona código).
+  · 🔁 Patrón CENTRAL (no sitio por sitio): `rpc()` de cada app (BiciTaller shared/app.js · Estaciona js/base.js) manda por `CFX_COLA.poner` las RPC 🟢/🟡 del inventario (lista ESCRIBE)
+    y por `CFX_COLA.leer` las lecturas clave (lista LEE; sin red "📴 Sin conexión · datos de hace X", 1 vez/min). Con red = igual que hoy (rechazo → el error de siempre, no queda en la bandeja).
+    Sin red → lanza Error con `.cola = true` "Guardado sin internet ⏳ Se subirá solo." (los toast/err de siempre lo muestran). `usar(sb, {app:'taller'|'estaciona', uid})` al tener cuenta (requerir / Api.guardar).
+  · BiciTaller SQL (final de schema.sql): `taller_fila_guardar(p_tabla, p_id, p)` / `taller_fila_borrar` (solo servicios|promos|bloqueos; security invoker = mismas RLS y límites del plan; id del teléfono → upsert).
+    taller.js: servicios/promos/bloqueos ya no usan `.from().insert/update/delete` (planilla y días cerrados incluidos; diálogos se cierran si quedó ⏳). Lecturas de servicios/promos/bloqueos guardadas.
+  · Decidido: notificaciones (avisos) siguen `.from()` directo (la lista igual necesita red) · páginas públicas t/ r/ (reservar/pagar como invitado) = 🔴 directo · cliente/ usa App.rpc → cola.
+    Estaciona 🟡 (arriendos/extensiones/espera): sin red ⏳; si al volver el servidor rechaza → ⚠️ en la bandeja del núcleo con el motivo. `mapa` no se guarda (args cambian con la vista).
+  · g199e.js (3 verif.; base local): BiciTaller servicio sin red ⏳ → 1 vez por cfx_op · Estaciona patente ⏳ + copia de mis_patentes → sube 1 vez · arriendo 🟡 rechazado → ⚠️ con motivo. Falla con lo viejo.
 - ⬜ **6/6 · Barbería (reservas 🟡) + CIERRE** · Prueba modo avión de las 6 (g199a…f) → informe final (qué funciona sin red por app, ramas, SQL a correr, pasos de Josué para publicar) →
   **mandarlo al correo de Josué** (el de su cuenta, viene en el contexto de la sesión; NO escribirlo en el repo): 1º conector de correo si está conectado; si no, la función `enviar` de Despega si tiene una acción para mandar un correo al admin sin tocar producción de más; si no, página privada (artifact) + notificación al teléfono, y decirlo.
 
