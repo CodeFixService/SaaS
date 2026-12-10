@@ -4,7 +4,7 @@
 Uso:  python3 nucleo/sincronizar.py /ruta/a/los/repos      (carpeta que contiene saas, emprendedor, barberia, …)
 Hace en cada repositorio:
   1b. Módulos opcionales (OPCIONAL: tienda.js y despacho.js de la tienda) solo a las apps que los usan.
-  1. Copia los scripts de JS (seguro, humano y carga en el <head>; iconos, instalar, barra, ui, auto, fotos, voz, respaldo, pagos, verificar, premium, ayuda, datos, vitrina) y tema.css a la carpeta que usa esa app.
+  1. Copia los scripts de JS (seguro, humano, carga y cola [G199 📴 sin internet] en el <head>; iconos, instalar, barra, ui, auto, fotos, voz, respaldo, pagos, verificar, premium, ayuda, datos, vitrina) y tema.css a la carpeta que usa esa app.
   2. Enlaza Bootstrap (solo utilidades, antes del CSS propio) y tema.css en cada página (después del CSS propio) y los scripts al final del <body>, si faltan.
   3. Agrega los archivos a la lista del service worker (para que funcionen sin internet).
   4. Crea icons/badge.png (ícono chico de las notificaciones de Android, insignia.py) si falta o cambió el ícono.
@@ -44,7 +44,7 @@ SQL = {
 }
 INI, FIN = '-- >>> CFX núcleo (no editar aquí: se copia de saas/nucleo/sql con sincronizar.py)', '-- <<< CFX núcleo'
 TABLA = re.compile(r'create table (?:if not exists )?((?:public|privado)\.[a-z_]+)', re.I)
-CABEZA = ('seguro.js', 'humano.js', 'equipos.js', 'carga.js')  # van primero en el <head> (antes de que la app cree su conexión a Supabase)
+CABEZA = ('seguro.js', 'humano.js', 'equipos.js', 'carga.js', 'cola.js')  # G199: cola.js (📴 bandeja de salida sin internet) · van primero en el <head> (antes de que la app cree su conexión a Supabase)
 JS = ('iconos.js', 'instalar.js', 'barra.js', 'ui.js', 'auto.js', 'fotos.js', 'voz.js', 'respaldo.js', 'pagos.js', 'verificar.js', 'premium.js', 'empresa.js', 'ayuda.js', 'datos.js', 'vitrina.js', 'filtro.js', 'limpiar.js', 'buscar.js')
 # Módulos de JS opcionales: se copian solo a las apps que los usan (la app los enlaza donde corresponde; no van en todas las páginas).
 OPCIONAL = {'Aplicaciones': ('estudio.js', 'recurrente.js', 'cierre.js', 'est-motor.js', 'est-importador.js', 'est-links.js', 'tienda.js', 'despacho.js', 'modulos.js', 'qr.js', 'comprobante.js', 'impresora.js', 'tap.js'), 'saas': ('est-motor.js', 'est-importador.js', 'est-links.js', 'qr.js', 'comprobante.js', 'impresora.js'), 'barberia': ('estudio.js', 'recurrente.js', 'cierre.js', 'est-motor.js', 'est-importador.js', 'est-links.js', 'qr.js', 'modulos.js', 'comprobante.js', 'impresora.js', 'boleta.js'),  # G37: comprobante + impresora · G39: módulos

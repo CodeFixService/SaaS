@@ -43,7 +43,15 @@ Riesgos a cubrir: sesión vencida (cuenta.js ya da 7 días offline) · iPhone bo
   · BiciTaller usa `.from().insert/update/delete` directo (servicios/promos/bloqueos/notificaciones) → pasarlos a RPC/upsert por id para que sean idempotentes.
   · Sin g199a.js: parte sin código (la letra a queda para la prueba modo avión de la parte 6).
 
-- ⬜ **2/6 · Núcleo** · `nucleo/cola.js` (CFX_COLA + lecturas guardadas + indicador), agregado a sw.js de las 6 vía sincronizar.py; g199b.js en modo avión.
+- ✅ **2/6 · Núcleo** · `nucleo/cola.js` (CFX_COLA + lecturas guardadas + indicador), agregado a sw.js de las 6 vía sincronizar.py; g199b.js en modo avión.
+  ✅ Rama `claude/g199-p2-nucleo-1796882884` (en los 6 repos). Núcleo sigue 4.04 (no se suben versiones en la cadena).
+  · `nucleo/cola.js` en CABEZA de sincronizar.py → `<head>` de todas las páginas + sw.js de las 6 (shared/ o js/cola.js).
+  · API para las partes 4-6: `CFX_COLA.usar(sb, {app})` 1 vez · `await CFX_COLA.poner(rpc, args, {etiqueta})` → `{op_id, estado:'hecho'|'pendiente'|'error', resultado|motivo}` (manda `p_op_id`; `{opId:false}` para RPC sin p_op_id aún) ·
+    `CFX_COLA.leer(clave, () => sb.rpc(...))` → `{datos, viejo, hace}` (clave con uid/negocio) · `CFX_COLA.al(fn)` / evento `cfx-cola` para pintar ⏳ · `CFX_COLA.necesitaRed(boton, nota)` 🔴.
+  · Guarda 1º en IndexedDB `cfx-offline` (ops, lecturas; sin IDB → localStorage). Envía en orden (navigator.locks entre pestañas), al abrir, `online`, volver a la pestaña y cada 30 s; renueva sesión si vence en <2 min; 401 → renueva y queda ⏳.
+  · Red caída/5xx/429 → sigue ⏳; rechazo (4xx o `{error}` en data) → ⚠️ con motivo, Reintentar/Descartar (CFX_DIALOGO). Indicador arriba bajo CFX_FIJO.arriba(): "📴 Sin conexión · ⏳ N pendientes · ⚠️ N rechazados" → bandeja.
+  · g199b.js (pruebas/, por defecto Billetera; `node g199b.js Taller` etc.): 22 ✅ en modo avión; falla con lo viejo. Humo: las 6 cargan cola.js sin errores y muestran 📴.
+  · ⚠️ Para la parte 6/Josué: `?cfx-cero` (🧹 Limpiar y abrir, carga.js) borra IndexedDB → borraría pendientes sin subir. Si importa, que avise antes (no tocado aquí).
 - ⬜ **3/6 · Servidor** · `nucleo/sql/cola.sql` (cfx_ops + helper `cfx_op_hecha/guardar`) y `p_op_id` en las RPC 🟢 de las 5 apps (instalar.sql/schema de cada una); probado en la base local.
 - ⬜ **4/6 · Piloto: Billetera + Despega** · Billetera completa por CFX_COLA. Despega: Caja (ventas/productos) y Diseños pasan a la cola (se mantiene el respaldo diario como red de seguridad).
 - ⬜ **5/6 · BiciTaller + Estaciona**.
