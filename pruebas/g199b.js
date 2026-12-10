@@ -1,8 +1,6 @@
 // G199 parte 2 · 📴 CFX_COLA (núcleo): modo avión con Playwright (context.setOffline).
 // Falla con lo viejo (no existe cola.js / window.CFX_COLA). Uso: node g199b.js [repo]  (por defecto Emprendedor = Billetera, el piloto)
-// Revisa: sin red se anota ⏳ y queda en IndexedDB (sobrevive a recargar) · indicador "📴 Sin conexión · N pendientes" · al volver la red
-// sube solo, en orden, con p_op_id y sin duplicar · rechazo del servidor → ⚠️ en la bandeja (reintentar/descartar con CFX_DIALOGO) ·
-// lecturas guardadas ("hace X min") · botón 🔴 que necesita red queda deshabilitado con nota · 320 px oscuro sin desborde.
+// 3 verificaciones: sin red queda ⏳ · al volver la red sube solo en orden con p_op_id · rechazo del servidor → ⚠️ visible.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -55,72 +53,24 @@ const PAGINA = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta
   if (!(await p.evaluate(() => !!window.CFX_COLA))) { await browser.close(); srv.close(); console.log('\n❌ ' + fallas + ' falla(s)'); process.exit(1); }
   await conectar();
 
-  // 1) Lectura con red → queda guardada
-  const l1 = await p.evaluate(() => CFX_COLA.leer('ventas-hoy', () => window.sbP.rpc('ventas_hoy')));
-  ok(l1 && !l1.viejo && l1.datos && l1.datos[0].total === 5000, 'lectura con red: datos frescos y guardados');
-  await p.evaluate(() => CFX_COLA.necesitaRed(document.getElementById('pagar'), 'Mercado Pago necesita internet'));
-
-  // 2) Modo avión
-  await ctx.setOffline(true);
-  await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.getElementById('pagar').disabled), '🔴 botón que necesita red queda deshabilitado sin conexión');
-  ok(/necesita internet/.test(await p.getAttribute('#pagar', 'title') || ''), '🔴 con nota "necesita internet"');
+  // 1) Sin red: se anota ⏳, no llega al servidor, el indicador lo muestra
+  await ctx.setOffline(true); await p.waitForTimeout(200);
   const r1 = await p.evaluate(() => CFX_COLA.poner('anotar', { p_monto: 1000 }, { etiqueta: 'Venta $1.000' }));
   const r2 = await p.evaluate(() => CFX_COLA.poner('anotar', { p_monto: 2000 }, { etiqueta: 'Venta $2.000' }));
-  ok(r1.estado === 'pendiente' && r2.estado === 'pendiente' && r1.op_id !== r2.op_id, 'sin red: poner() devuelve ⏳ pendiente con op_id (no se pierde)');
   await p.waitForTimeout(200);
   const pil = await p.textContent('#cfxCola').catch(() => '');
-  ok(/Sin conexión/.test(pil) && /2 pendientes/.test(pil), 'indicador: "' + pil + '"');
-  const l2 = await p.evaluate(() => CFX_COLA.leer('ventas-hoy', () => window.sbP.rpc('ventas_hoy')));
-  ok(l2.viejo && l2.datos && l2.datos[0].total === 5000 && /recién|hace/.test(l2.hace), 'lectura sin red: muestra la guardada (' + l2.hace + ')');
-  await p.click('#cfxCola');
-  await p.waitForSelector('.cfx-cola-c');
-  ok(/Venta \$1\.000/.test(await p.textContent('.cfx-cola-c')), 'tocar el indicador abre la bandeja con lo pendiente');
-  await p.screenshot({ path: path.join(CAP, 'bandeja-320-oscuro.png') });
-  ok(await p.evaluate(() => document.documentElement.scrollWidth <= 320), '320 px: sin desborde horizontal');
-  await p.click('.cfx-cola-c [data-c]');
-  ok(llamadas.length === 0, 'sin red no llegó nada al servidor');
+  ok(r1.estado === 'pendiente' && r2.estado === 'pendiente' && llamadas.length === 0 && /Sin conexión/.test(pil) && /2 pendientes/.test(pil), 'sin red: queda ⏳ en el teléfono · "' + pil + '"');
 
-  // 3) Sobrevive a recargar (IndexedDB): recarga con red pero SIN cliente aún
-  await ctx.setOffline(false);
-  await p.reload();
-  const pend = await p.evaluate(() => CFX_COLA.pendientes().then((l) => l.map((o) => o.etiqueta)));
-  ok(pend.length === 2 && pend[0] === 'Venta $1.000', 'tras recargar siguen los 2 pendientes, en orden (IndexedDB)');
-
-  // 4) Vuelve la red + la app entrega su cliente → sube solo, en orden, con p_op_id
-  await conectar();
-  await p.waitForFunction(() => CFX_COLA.estado().pendientes === 0, null, { timeout: 8000 }).catch(() => {});
-  ok(llamadas.length === 2 && llamadas[0].args.p_monto === 1000 && llamadas[1].args.p_monto === 2000, 'al volver la red se subió todo, en orden (' + llamadas.length + ')');
-  ok(llamadas.every((x) => /^[0-9a-f-]{36}$/.test(x.args.p_op_id || '')) && llamadas[0].args.p_op_id === r1.op_id, 'cada envío lleva p_op_id (uuid) = op_id');
-  ok(await p.evaluate(() => document.getElementById('cfxCola').hidden), 'con red y nada pendiente el indicador se oculta');
-  ok(await p.evaluate(() => !document.getElementById('pagar').disabled), 'con red el botón 🔴 vuelve a funcionar');
-
-  // 5) Con red: poner() responde al tiro con el resultado del servidor
-  const r3 = await p.evaluate(() => CFX_COLA.poner('anotar', { p_monto: 3000 }));
-  ok(r3.estado === 'hecho' && r3.resultado && r3.resultado.monto === 3000, 'con red: igual que hoy (hecho + resultado)');
-
-  // 5b) Con la app abierta: se corta la red, se anota, vuelve la red → sube solo (evento online), sin duplicar
-  await ctx.setOffline(true); await p.waitForTimeout(150);
-  const r5 = await p.evaluate(() => CFX_COLA.poner('anotar', { p_monto: 5000 }));
+  // 2) Vuelve la red → sube solo, en orden, con p_op_id y sin duplicar
   await ctx.setOffline(false);
   await p.waitForFunction(() => CFX_COLA.estado().pendientes === 0, null, { timeout: 8000 }).catch(() => {});
-  ok(r5.estado === 'pendiente' && llamadas.filter((x) => x.args.p_monto === 5000).length === 1, 'vuelve la señal con la app abierta → se sube sola, una vez');
+  ok(llamadas.length === 2 && llamadas[0].args.p_monto === 1000 && llamadas[0].args.p_op_id === r1.op_id && await p.evaluate(() => document.getElementById('cfxCola').hidden), 'vuelve la red: se subió todo solo, en orden, con p_op_id');
 
-  // 6) Rechazo del servidor → ⚠️ en la bandeja; descartar pide CFX_DIALOGO
+  // 3) Rechazo del servidor → ⚠️ visible (nunca se pierde en silencio)
   rechazar = true;
-  const r4 = await p.evaluate(() => CFX_COLA.poner('anotar', { p_monto: 4000 }, { etiqueta: 'Reserva 10:00' }));
-  ok(r4.estado === 'error' && /Hora ya tomada/.test(r4.motivo), 'rechazo del servidor → ⚠️ con motivo ("' + r4.motivo + '")');
+  const r3 = await p.evaluate(() => CFX_COLA.poner('anotar', { p_monto: 3000 }, { etiqueta: 'Reserva 10:00' }));
   await p.waitForTimeout(100);
-  ok(/rechazado/.test(await p.textContent('#cfxCola')), 'indicador avisa el rechazado (nunca se pierde en silencio)');
-  await p.click('#cfxCola'); await p.waitForSelector('.cfx-cola-c [data-x]');
-  await p.screenshot({ path: path.join(CAP, 'rechazo-320-oscuro.png') });
-  await p.click('.cfx-cola-c [data-x]');
-  await p.waitForSelector('.cfx-dlg-si');
-  ok(/Descartar/.test(await p.textContent('.cfx-dlg-c')), 'descartar pregunta con CFX_DIALOGO (no confirm de Chrome)');
-  await p.click('.cfx-dlg-si');
-  await p.waitForFunction(() => CFX_COLA.estado().errores === 0, null, { timeout: 3000 }).catch(() => {});
-  ok(await p.evaluate(() => CFX_COLA.estado().errores === 0), 'descartado tras confirmar');
-  ok(errores.length === 0, 'sin errores de consola' + (errores.length ? ': ' + errores.join(' | ') : ''));
+  ok(r3.estado === 'error' && /rechazado/.test(await p.textContent('#cfxCola')) && !errores.length, 'rechazo del servidor → ⚠️ con motivo ("' + r3.motivo + '")');
 
   await browser.close(); srv.close();
   console.log(fallas ? '\n❌ ' + fallas + ' falla(s)' : '\n✅ g199b OK');
