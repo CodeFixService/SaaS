@@ -81,8 +81,14 @@ Riesgos a cubrir: sesión vencida (cuenta.js ya da 7 días offline) · iPhone bo
   · Decidido: notificaciones (avisos) siguen `.from()` directo (la lista igual necesita red) · páginas públicas t/ r/ (reservar/pagar como invitado) = 🔴 directo · cliente/ usa App.rpc → cola.
     Estaciona 🟡 (arriendos/extensiones/espera): sin red ⏳; si al volver el servidor rechaza → ⚠️ en la bandeja del núcleo con el motivo. `mapa` no se guarda (args cambian con la vista).
   · g199e.js (3 verif.; base local): BiciTaller servicio sin red ⏳ → 1 vez por cfx_op · Estaciona patente ⏳ + copia de mis_patentes → sube 1 vez · arriendo 🟡 rechazado → ⚠️ con motivo. Falla con lo viejo.
-- ⬜ **6/6 · Barbería (reservas 🟡) + CIERRE** · Prueba modo avión de las 6 (g199a…f) → informe final (qué funciona sin red por app, ramas, SQL a correr, pasos de Josué para publicar) →
+- ✅ **6/6 · Barbería (reservas 🟡) + CIERRE** · Prueba modo avión de las 6 (g199a…f) → informe final (qué funciona sin red por app, ramas, SQL a correr, pasos de Josué para publicar) →
   **mandarlo al correo de Josué** (el de su cuenta, viene en el contexto de la sesión; NO escribirlo en el repo): 1º conector de correo si está conectado; si no, la función `enviar` de Despega si tiene una acción para mandar un correo al admin sin tocar producción de más; si no, página privada (artifact) + notificación al teléfono, y decirlo.
+  ✅ Rama `claude/g199-p6-barberia-cierre-1796909314` (en los 6 repos). Sin subir versiones (al publicar: Barbería código; núcleo carga.js → las 6).
+  · Barbería: mismo patrón central que la parte 5 en `shared/cuenta.js` rpc() (ESCRIBE 🟢/🟡 → cola · LEE → copia guardada) · `C.accion` muestra ⏳ sin ⚠️ y cierra la hoja (no se toca 2 veces).
+    Reservas/horas 🟡 sin red ⏳ → al volver, hora ocupada → ⚠️ en la bandeja con el motivo. 🔴 directo: pagos, chat, fotos, admin, /b/ y /r/ (invitado sin cuenta).
+  · Núcleo carga.js: 🧹 Limpiar y abrir (`?cfx-cero`) ya NO borra la bandeja `cfx-offline` (lo pendiente nunca se pierde).
+  · g199f.js (Barbería, 3 verif.; falla con lo viejo) · g199a.js = modo avión de las 6 de una vez (g199b ×6 + c, d, e, f).
+  · Informe final: `docs/G199-INFORME.md` (sin datos personales) → enviado como página privada + aviso al teléfono (no hay conector de correo; `enviar` de Despega no tiene acción de correo al admin).
 
 ## Bloqueado
 (nada aún)
