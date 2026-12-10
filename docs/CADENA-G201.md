@@ -34,7 +34,13 @@ las pruebas sueltas (g199b…f, g200, central.js) se miran SOLO si una global fa
 9. Respuestas cortas, en español. Nada de datos personales de Josué (correo incluido) en commits ni en el repo (es público).
 
 ## Pasos
-- ⬜ **1/6 · Núcleo (SaaS)** · `git merge origin/main` en SaaS. `nucleo/sincronizar.py`: lista con `cola.sql` Y `optimizar.sql` (orden de main + cola). `supabase/instalar.sql`: lo de main + regenerar núcleo. `PROMPT.md`: lo de main + la línea G199 de la rama. `pruebas/g199a.js` = el de main; el de la rama → `pruebas/g199g.js` (corregir su comentario de uso). Núcleo = 4.05 de main (sin subir aún). NO correr sincronizar sobre las otras 5 todavía.
+- ✅ **1/6 · Núcleo (SaaS)** · rama `claude/g201-p1-nucleo-1796915170` (en los 6 repos; solo SaaS cambia).
+  - `git merge origin/main` en SaaS (merge commit, sin rebase).
+  - `nucleo/sincronizar.py`: lista de main (con `optimizar.sql`) + `cola.sql` al final.
+  - `supabase/instalar.sql`: lado de main + `sincronizar.py` solo con saas → trae `cfx_op` (cola) y `cfx_opt_*` juntos; núcleo sigue 4.05.
+  - `PROMPT.md`: el de main + PENDIENTE "00000) G199 📴 SIN INTERNET … CADENA G201 en curso".
+  - `pruebas/g199a.js` = el de main (📣); el modo avión de la rama → `pruebas/g199g.js` (uso y mensajes corregidos).
+  - Chequeos: node --check, py_compile, diff --check, sin marcas ✔. Historia: el clon se hizo `--depth 1` y luego `fetch --unshallow` (ok para unir).
 - ⬜ **2/6 · Despega + Billetera** (Aplicaciones, Emprendedor) · `git merge origin/main`; en `supabase/instalar.sql` quedarse con main en el bloque del núcleo y versiones, conservar el SQL propio de G199 (Despega: `caja_registros`, `caja_registro_guardar`, `caja_registros_desde`). Luego `sincronizar.py` solo con saas + estos 2 en el sync.
 - ⬜ **3/6 · BiciTaller + Estaciona** (Taller, Estacionamiento) · igual que el 2. Taller: arreglar `schema.sql` (conservar `taller_fila_guardar/borrar`) y regenerar `instalar.sql` + `functions/servidor/instalar.ts` con `node supabase/generar.mjs` (no editarlos a mano). `sincronizar.py` con saas + estos 2.
 - ⬜ **4/6 · Barbería + versiones** · `git merge origin/main` en Barberia (mismo criterio). Luego `sincronizar.py` con las 6 juntas (1 vez) + `git checkout icons/badge.png` y `python3 SaaS/nucleo/versiones.py --subir` en las 6 (núcleo y bd). `versiones.py` sin argumentos = sin diferencias.

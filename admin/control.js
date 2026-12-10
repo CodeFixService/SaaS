@@ -6,7 +6,7 @@
   const A = global.App, { esc, toast, modal, confirmar } = A;
   const M = () => global.MisApps;
   let raiz = null, actual = 'cm', seccion = 'negocios', pend = null;
-  const SECC = [['panel', '🧭 Panel'], ['modulos', '🧩 Módulos'], ['negocios', '🏪 Negocios'], ['avisar', '📣 Avisar'], ['anuncios', '📢 Anuncios'], ['planes', '🧩 Planes'], ['textos', '✏️ Textos'], ['keys', '🔑 Keys'], ['pruebas', '🎁 Pruebas'], ['cupones', '🏷️ Cupones'], ['verif', '🪪 Verificaciones'], ['humano', '🤖 Humano'], ['equipos', '📱 Equipos'], ['dominio', '🌐 Dominio'], ['push', '🔔 Notificaciones'], ['correo', '✉️ Correo'], ['ml', '🛒 Mercado Libre'], ['referidos', '🎁 Referidos'], ['socios', '🤝 Socios'], ['datos', '🔒 Datos'], ['seguridad', '🛡️ Seguridad'], ['salud', '🩺 Salud'], ['registro', '📜 Registro']];
+  const SECC = [['panel', '🧭 Panel'], ['modulos', '🧩 Módulos'], ['negocios', '🏪 Negocios'], ['avisar', '📣 Avisar'], ['anuncios', '📢 Anuncios'], ['planes', '🧩 Planes'], ['textos', '✏️ Textos'], ['keys', '🔑 Keys'], ['pruebas', '🎁 Pruebas'], ['cupones', '🏷️ Cupones'], ['verif', '🪪 Verificaciones'], ['humano', '🤖 Humano'], ['equipos', '📱 Equipos'], ['dominio', '🌐 Dominio'], ['push', '🔔 Notificaciones'], ['correo', '✉️ Correo'], ['ml', '🛒 Mercado Libre'], ['referidos', '🎁 Referidos'], ['socios', '🤝 Socios'], ['datos', '🔒 Datos'], ['seguridad', '🛡️ Seguridad'], ['salud', '🩺 Salud'], ['optimizar', '⚡ Optimizar'], ['registro', '📜 Registro']];
   // Nombres legibles de las claves de los planes (las demás se muestran tal cual).
   const NOMBRE = { productos: 'Productos', clientes: 'Clientes', fichas: 'Diseños publicados', equipo: 'Equipo', pedidos_mes: 'Pedidos al mes', respuestas: 'Respuestas rápidas',
     contactos: 'Contactos', favoritos: 'Favoritos', mensajes_seguidos: 'Mensajes seguidos', barberos: 'Barberos', servicios: 'Servicios', ofertas: 'Ofertas',
@@ -621,7 +621,9 @@
     if (!global.ModulosCM) { caja().innerHTML = '<p class="sub warn">Falta admin/modulos.js: recarga el Centro de Mando.</p>'; return; }
     global.ModulosCM.render(caja(), { rpc, nf, nombre: app().nombre.split(' ·')[0] });
   }
-  const F = { panel, modulos, negocios, avisar, anuncios, planes, textos, keys, pruebas, cupones, verif, humano, equipos, dominio, push, correo, ml, referidos, socios, datos, seguridad, salud, registro };
+  const F = { panel, modulos, negocios, avisar, anuncios, planes, textos, keys, pruebas, cupones, verif, humano, equipos, dominio, push, correo, ml, referidos, socios, datos, seguridad, salud, optimizar, registro };
+  // G200 ⚡ Optimizar: pantalla propia (admin/optimizar.js); usa la app elegida arriba para lo de "Solo esta app".
+  function optimizar() { global.CMOptimizar.render(caja(), { app }); }
   // Referidos: quién invitó a quién (con qué cuenta), ranking, premio automático y premio a mano (días + sticker).
   const STICKERS = ['🏆 ¡Eres un crack invitando!', '🚀 ¡Vas volando! Gracias por recomendarnos', '💪 ¡Sigue así, vas muy bien!', '🌟 ¡Gracias por correr la voz!'];
   // G95 🎁 Pruebas gratis: quién probó qué y cuándo (una vez por correo; la lista no se borra al eliminar la cuenta).
@@ -690,14 +692,14 @@
 
   async function render(el) {
     raiz = el;
-    if (SOCIO() && /^(planes|textos)$/.test(seccion)) seccion = 'negocios';
+    if (SOCIO() && /^(planes|textos|optimizar)$/.test(seccion)) seccion = 'negocios';
     try { const s0 = sessionStorage.getItem('cm-control-secc'); if (s0) { sessionStorage.removeItem('cm-control-secc'); if (F[s0]) seccion = s0; } } catch (x) { /* nada */ }  // G85: desde Pagos → 🏷️ Cupones
     el.innerHTML = '<div class="titulo-v"><h2>Control</h2><span class="sub">Las 7 apps</span></div><p class="sub">Cargando…</p>';
     await M().preparar();
     const a = app();
     el.innerHTML = '<div class="titulo-v"><h2>Control</h2><span class="sub">Las 7 apps</span></div>' +
       '<div id="ctlApps"></div>' +  // G85: caja de apps (antes, 7 botones que bajaban de línea)
-      '<div class="chips" data-cfx-pestanas>' + SECC.filter((s) => !(SOCIO() && /^(planes|textos)$/.test(s[0]))).map((s) => '<button type="button" class="chip' + (s[0] === seccion ? ' on' : '') + '" data-s="' + s[0] + '">' + s[1] + '</button>').join('') + '</div><div id="ctlCuerpo"></div>';
+      '<div class="chips" data-cfx-pestanas>' + SECC.filter((s) => !(SOCIO() && /^(planes|textos|optimizar)$/.test(s[0]))).map((s) => '<button type="button" class="chip' + (s[0] === seccion ? ' on' : '') + '" data-s="' + s[0] + '">' + s[1] + '</button>').join('') + '</div><div id="ctlCuerpo"></div>';
     await M().cajaApps(el.querySelector('#ctlApps'), actual, (id) => { actual = id; render(el); }, { sub: (x) => conectada(x) ? '' : '🔌 Sin conectar' });
     el.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { seccion = b.dataset.s; render(el); }; });
     if (!conectada(a)) {

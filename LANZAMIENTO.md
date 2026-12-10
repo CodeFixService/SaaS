@@ -90,6 +90,15 @@ Logo y nombre → WhatsApp → productos con foto → link de pago o ⚡ Mercado
 - Boleta automática (OpenFactura) va como **beta**: prueba 1 boleta real antes de ofrecerla.
 - Mercado Pago automático para tu cobro: falta tu **Access Token de producción**.
 
+## G200 ⚡ Optimizar (núcleo optimizar.sql + CM → Control → ⚡ Optimizar)
+1. Cloudflare en **Listo** en las 6 (las bases se actualizan solas en máx. 10 min).
+2. CM → **Control** → pestaña **⚡ Optimizar** → **📏 Peso de cada app**: toca **Conectar** en las que falten.
+3. Prueba suave: **📱 Solo** una app → **🔄 Avisos de actualizaciones** → mira la ventana (filas, peso, tablas, 🛡️ inmunes) → **Borrar** → abajo, **🗃️ Historial** lo anota.
+4. **🧹 En todas las apps a la vez** → ¿De cuándo? → **🔄 / 🧾 / 🔔 / 📜 / 🖼️** (fotos: mínimo "Más de 30 días").
+5. 👤 **Borrar una cuenta**: escribe el correo → la ventana muestra lo suyo → escribe el correo otra vez → Borrar. Tu cuenta y la de tus socios salen 🛡️ inmunes.
+6. ☢️ **Vaciar la app** (solo las 5 apps, nunca el CM): baja el Excel de respaldo solo → escribe **VACIAR** → quedan tu cuenta, tus socios y la configuración.
+7. 🌙 **Automático** (apagado de fábrica): prende, elige hora y días (0 = esa parte no) → marca "Guardar igual en todas" → Guardar.
+
 ## G198 🐞 CADENA de 6 partes: fallas del túnel (núcleo 4.04 · CM 6.28 bd 4.88 · Despega 7.59 bd 6.14 · Barbería 4.21 bd 3.44 · Billetera 1.21.175 bd 96 · BiciTaller 3.102 bd 2.90 · Estaciona 2.89 bd 90; Edge SIN cambio)
 1. Cloudflare **Listo** en las 6 → bases solas (máx. 10 min) o CM → Control → app → **⬆️ Actualizar base** en las 6.
 2. CM → Control → (Reservaki / BiciTaller / Billetera) → **🎁 Referidos**: "Premio automático" es el ÚNICO lugar de los días por invitar (ya no está en 🧭 Panel). Revisa el número y **Guardar**.
