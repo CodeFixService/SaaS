@@ -1,4 +1,4 @@
-# ⛓️ CADENA G201 · Publicar G199 "apps sin internet" en main (6 chats seguidos, cada uno lanza el siguiente)
+# ✅ ⛓️ CADENA G201 (CERRADA) · Publicar G199 "apps sin internet" en main (6 chats seguidos, cada uno lanza el siguiente)
 
 Pedido de Josué (10/12/2026): revisar lo pendiente (G199 sin internet, terminado en ramas) y publicarlo con un plan de 6 pasos automáticos.
 **El paso 6 sube directo a main.** Contexto mínimo. **Solo 3 pruebas globales** (paso 5); NO correr las baterías de la base:
@@ -68,7 +68,8 @@ las pruebas sueltas (g199b…f, g200, central.js) se miran SOLO si una global fa
   2. **G2 · Sin internet**: `node pruebas/g199g.js` (modo avión de las 6). Si es larga, recortarla a 3 verificaciones: ⏳ sin red en las 6 → sube 1 sola vez por `cfx_op` → rechazo ⚠️ con motivo (Barbería hora tomada).
   3. **G3 · Lo de main sigue**: `node pruebas/g199a.js` (📣 promos Estaciona) + `node pruebas/g200*.js` si existe (⚡ Optimizar). Si hay más de una, juntar en `pruebas/g201.js` con 3 verificaciones.
   - Si una global falla → correr SOLO la prueba suelta de esa área (g199b…f / g200) para ubicar, arreglar, y volver a correr esa global. Anotar qué falló aquí.
-- ⬜ **6/6 · Publicar en main** · Si el paso 5 quedó ✅: en cada uno de los 6 repos `git push origin HEAD:main` (los 5 de apps primero, SaaS al final) y luego push a la rama de sesión.
+- ✅ **6/6 · Publicar en main** · rama `claude/g201-p6-publicar-1796915968` · main no se había movido (fast-forward en las 6) · PROMPT.md HECHO/PENDIENTE actualizados · cadena cerrada.
+  - (Referencia:) Si el paso 5 quedó ✅: en cada uno de los 6 repos `git push origin HEAD:main` (los 5 de apps primero, SaaS al final) y luego push a la rama de sesión.
   Si main cambió entre medio: `git fetch origin main && git merge origin/main` + `node --check` y reintentar (NUNCA force-push; si algo se rompe: `git revert` en main).
   `PROMPT.md`: HECHO += "G201 · G199 sin internet publicado (6 apps)"; PENDIENTE DE JOSUÉ arriba de todo = los pasos de abajo. Marcar esta cadena ✅.
   Cierre: informe corto como página privada (artifact) + aviso al teléfono, con los pasos de Josué:
