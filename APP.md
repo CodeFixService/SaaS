@@ -14,7 +14,7 @@ Leer esto antes que el código (G42j). Repo SaaS · id `mando` · Supabase vqevu
 | `/admin/#resumen` | Resumen · Empresas · 🧹 Limpiar |
 | `/admin/#apps` | Una tarjeta por app: versión, bd, 🚀 Liberar, ↗ Abrir app, 🧭 Panel (G193: acceso directo a Control → 🧭 Panel de esa app) · 🧩 venta de módulos de ESA app (precios, packs, 🎁 Campaña de lanzamiento G74 b, 🎁 Regalar) |
 | `/admin/#usuarios` `#pagos` `#mensajes` `#analitica` | Usuarios, pagos, soporte (💬 chat + 🐞 Fallas reportadas con 🎁 15 días, G55) y análisis nocturno de las 6 apps |
-| `/admin/#control` | 🧭 Panel de la app elegida (G193: el ÚNICO lugar del panel; ControlApps.ir(app, 'panel', {seccion, boton})) · 🔔 claves push (+ CM: claves nuevas y 🧪 probar servidor), 📜 Registro (CM: CSV y vaciar), ✉️ Correo, 🌐 Dominio de CodeFix (tiendas: solo mirar), 🛒 app ML de CodeFix · G145: UN solo lugar por cosa |
+| `/admin/#control` | 🧭 Panel de la app elegida (G193: el ÚNICO lugar del panel; ControlApps.ir(app, 'panel', {seccion, boton})) · 🔔 claves push (+ CM: claves nuevas y 🧪 probar servidor), 📜 Registro (CM: CSV y vaciar), ✉️ Correo, 🌐 Dominio de CodeFix (tiendas: solo mirar), 🛒 app ML de CodeFix · G145: UN solo lugar por cosa · ⚡ Optimizar (G200, admin/optimizar.js: peso, borrar avisos/registros/fotos viejas en todas o una app, cuenta, vaciar, 🌙 automático, 🗃️ historial; solo admin) |
 | `/admin/#ajustes` | Versión, Ajustes generales, Mi cuenta (`#versiones` → Versión · `#registro` → Control → 📜) |
 | `/app/#hoy` `#pedidos` `#metas` `#tablero` `#insights` `#panel` `#mas` | App personal (CM.ir(hash)) |
 

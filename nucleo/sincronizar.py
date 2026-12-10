@@ -118,7 +118,7 @@ def sql_comun(repo, nombre):
         print('  ⚠️ ', nombre, 'no tiene las marcas del SQL común en', archivo)
         return
     i, j = s.index(INI), s.index(FIN)
-    comun = ''.join(open(os.path.join(AQUI, 'sql', f), encoding='utf-8').read() for f in ('pagos.sql', 'admin.sql', 'ayuda.sql', 'legal.sql', 'referidos.sql', 'socios.sql', 'inventario.sql', 'salud.sql', 'modulos.sql', 'modulos_venta.sql', 'modulos_extras.sql', 'chat.sql', 'calificaciones.sql', 'fidelidad.sql', 'carrito.sql', 'limpieza.sql', 'analisis.sql', 'qr.sql', 'seguridad.sql', 'dominio.sql', 'push.sql', 'boleta.sql', 'anuncios.sql', 'mp_negocio.sql', 'estudio.sql', 'fotos.sql', 'personal.sql', 'redes.sql', 'catalogo.sql', 'reclamar.sql', 'tipo.sql', 'recurrente.sql', 'equipos.sql', 'caja.sql'))
+    comun = ''.join(open(os.path.join(AQUI, 'sql', f), encoding='utf-8').read() for f in ('pagos.sql', 'admin.sql', 'ayuda.sql', 'legal.sql', 'referidos.sql', 'socios.sql', 'inventario.sql', 'salud.sql', 'modulos.sql', 'modulos_venta.sql', 'modulos_extras.sql', 'chat.sql', 'calificaciones.sql', 'fidelidad.sql', 'carrito.sql', 'limpieza.sql', 'optimizar.sql', 'analisis.sql', 'qr.sql', 'seguridad.sql', 'dominio.sql', 'push.sql', 'boleta.sql', 'anuncios.sql', 'mp_negocio.sql', 'estudio.sql', 'fotos.sql', 'personal.sql', 'redes.sql', 'catalogo.sql', 'reclamar.sql', 'tipo.sql', 'recurrente.sql', 'equipos.sql', 'caja.sql'))
     tablas = sorted(set(TABLA.findall(s[:i] + s[j:])) | set(TABLA.findall(comun)))
     comun = comun.replace('<CHK>', chk).replace('<LISTA>', "array['" + "', '".join(tablas) + "']")
     nuevo = s[:i] + INI + '\n' + comun + s[j:]
