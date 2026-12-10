@@ -46,7 +46,11 @@ las pruebas sueltas (g199b…f, g200, central.js) se miran SOLO si una global fa
   - Lo demás del núcleo se unió solo: `cfx_ops`/`cfx_op*` (cola) y `cfx_opt_*` (optimizar) juntos; Despega conserva `caja_registros`, `caja_registro_guardar`, `caja_registros_desde`. Billetera no tiene SQL propio de G199.
   - `sincronizar.py` con saas + estos 2: sin cambios extra (núcleo 4.05). `nucleo.json`/`version.json` = main (se suben en el paso 4).
   - Chequeos: node --check de los .js cambiados vs main, diff --check, sin marcas ✔.
-- ⬜ **3/6 · BiciTaller + Estaciona** (Taller, Estacionamiento) · igual que el 2. Taller: arreglar `schema.sql` (conservar `taller_fila_guardar/borrar`) y regenerar `instalar.sql` + `functions/servidor/instalar.ts` con `node supabase/generar.mjs` (no editarlos a mano). `sincronizar.py` con saas + estos 2.
+- ✅ **3/6 · BiciTaller + Estaciona** · rama `claude/g201-p3-taller-1796915391` (en los 6 repos; cambian Taller y Estacionamiento).
+  - `git merge origin/main` en ambos (merge commit). Único choque: la línea `cfx_tablas()` → la de la rama + `cfx_opt_historial` (unión), en Taller `schema.sql` y en Estaciona `instalar.sql`.
+  - Taller: `instalar.sql` + `functions/servidor/instalar.ts` regenerados con `node supabase/generar.mjs` (conserva `taller_fila_guardar/borrar`).
+  - `sincronizar.py` con saas + estos 2: sin cambios extra (núcleo 4.05). Versiones = main (se suben en el paso 4).
+  - Chequeos: node --check de los .js cambiados vs main, diff --check, sin marcas ✔.
 - ⬜ **4/6 · Barbería + versiones** · `git merge origin/main` en Barberia (mismo criterio). Luego `sincronizar.py` con las 6 juntas (1 vez) + `git checkout icons/badge.png` y `python3 SaaS/nucleo/versiones.py --subir` en las 6 (núcleo y bd). `versiones.py` sin argumentos = sin diferencias.
 - ⬜ **5/6 · Las 3 pruebas globales** (base local; arranca con INDUCCION §2). Ninguna otra.
   1. **G1 · Base**: `instalar.sql`/`schema.sql` de las 6 corre 2 veces seguidas en la base local sin error (re-ejecutable; `cfx_op` y `cfx_opt_*` existen juntos).
