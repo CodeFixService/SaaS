@@ -60,7 +60,13 @@ Foto de cada una: `SALIDA=<scratchpad> node SaaS/tunel/fallas.mjs foto <app> <id
   - #4: Estaciona `js/mapa.js` nueva `Mapa.ubicarPreciso()` (enableHighAccuracy, `watchPosition` hasta 8 s o ±15 m, se queda con la mejor `accuracy`, maximumAge 0); "Cerca de mí" muestra círculo de precisión azul y avisa si queda >60 m. `js/app.js` botón 📍 del formulario de publicar usa lo mismo.
   - Versiones (versiones.py --subir las 6): Despega 7.62 · CM 6.31 · Barbería 4.24 · Billetera 1.21.178 · BiciTaller 3.105 (+ bd 2.93: schema.sql l.15 + config.js + generar.mjs) · Estaciona 2.93.
   - Original: · #3 (deslizar dentro del mapa no cambia de pestaña) + #4 (GPS preciso). Luego **versiones UNA vez** en todas las apps tocadas en 1–5.
-- ⬜ **6/6 · 5 pruebas globales + main + túnel** (base local; INDUCCION §2). Ninguna otra prueba.
+- ✅ **6/6 · 5 pruebas globales + main + túnel** (rama `claude/g202-paso6-main`, todo en main)
+  - G1 ✅ `node --check` de los .js cambiados en los 6 repos (41) + `versiones.py` al día. G2 ✅ Taller `instalar.sql` + `schema.sql` 2 veces sin ERROR (`fotos_resumen` creada).
+  - G3 ✅ `pruebas/g202.js`: rueda 40×40 (18 círculos) · Editar abre «Producto 9» en ventana · 🔎 en Ajustes del cliente. **Arreglo nuevo**: la ventana de Editar salía fuera de pantalla (la vista `.view` tiene `transform` → `position:fixed` relativo a ella); `apps/caja` agrega `.view.con-modal { transform:none }` mientras está abierta → Despega 7.63.
+  - G4 ✅ 3 fotos de llegada entran, la 4ª «Máximo 3 fotos» · Premium del cliente abre la ventana de pago con contenido y Esc la cierra.
+  - G5 ✅ deslizar en el mapa deja `#/` (con el `barra.js` viejo cambiaba a `#/reservas`: la prueba distingue).
+  - main: 5 apps y SaaS sin force-push · túnel: las 9 fallas en 🔧 listo · PROMPT.md HECHO/PENDIENTE al día.
+  - Original: **6/6 · 5 pruebas globales + main + túnel** (base local; INDUCCION §2). Ninguna otra prueba.
   1. **G1 · Sintaxis**: `node --check` de todos los .js cambiados vs main en los 6 repos + `versiones.py` sin args OK.
   2. **G2 · Base**: el SQL de las apps que cambiaron SQL corre 2 veces seguidas sin ERROR (si ninguna cambió SQL: solo Taller `schema.sql`).
   3. **G3 · Despega**: `pruebas/g202.js` (Playwright, 320 px oscuro) con 3 verificaciones: colores circulares (ancho = alto) · editar producto abre el existente en ventana · buscar visible en Ajustes del cliente.
