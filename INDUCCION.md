@@ -35,6 +35,7 @@ Sin red a Supabase. Sin deno: `.ts` con `node --experimental-strip-types --check
 - Vender igual con o sin RUT (G31). Free/Pro/Módulo lo decide Claude (G39).
 
 ## 4. Probar como Josué
+- ⚠️ Josué (10/12): POCAS pruebas. 1 script por cambio con MÁX. 3 verificaciones; central.js solo si Josué lo pide.
 - `./base.sh /home/user/<repo> <bd>` → script `pruebas/g4x_*.js` que FALLE con el código viejo.
 - Celular: `node celular.js saas Aplicaciones` (320/360, claro/oscuro) → `capturas/celular-<app>.txt`.
 - Todo: `node central.js` (~5 min, 132 ok).
