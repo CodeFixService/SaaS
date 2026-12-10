@@ -51,7 +51,13 @@ las pruebas sueltas (g199b…f, g200, central.js) se miran SOLO si una global fa
   - Taller: `instalar.sql` + `functions/servidor/instalar.ts` regenerados con `node supabase/generar.mjs` (conserva `taller_fila_guardar/borrar`).
   - `sincronizar.py` con saas + estos 2: sin cambios extra (núcleo 4.05). Versiones = main (se suben en el paso 4).
   - Chequeos: node --check de los .js cambiados vs main, diff --check, sin marcas ✔.
-- ⬜ **4/6 · Barbería + versiones** · `git merge origin/main` en Barberia (mismo criterio). Luego `sincronizar.py` con las 6 juntas (1 vez) + `git checkout icons/badge.png` y `python3 SaaS/nucleo/versiones.py --subir` en las 6 (núcleo y bd). `versiones.py` sin argumentos = sin diferencias.
+- ✅ **4/6 · Barbería + versiones** · rama `claude/g201-p4-barberia-1796915482` (en los 6 repos; cambian las 6).
+  - Barberia: `git merge origin/main` (merge commit). Único choque: `cfx_tablas()` en `instalar.sql` → unión (`cfx_ops` + `cfx_opt_historial`).
+  - `sincronizar.py` con las 6 juntas: sin cambios extra (núcleo 4.05) · `icons/badge.png` intacto.
+  - `versiones.py --subir`: CM 6.30 · Despega 7.61 · Barbería 4.23 · Billetera 1.21.177 · BiciTaller 3.104 · Estaciona 2.92. `versiones.py` sin args ✔.
+  - ⚠️ `versiones.py` NO sube `bd` → subida +1 a mano en los lugares de PROMPT.md (VERSIONES), porque main (G200) ya la había subido y G199 agrega `cola.sql` al núcleo: CM bd 4.90 · Despega 6.16 · Barbería 3.46 · Billetera 98 · BiciTaller 2.92 (`generar.mjs`) · Estaciona 93.
+  - `notas` de version.json = las de main (⚡ Optimizar); el paso 6 puede sumar "📴 sin internet" si quiere.
+  - Chequeos: node --check, diff --check, sin marcas ✔.
 - ⬜ **5/6 · Las 3 pruebas globales** (base local; arranca con INDUCCION §2). Ninguna otra.
   1. **G1 · Base**: `instalar.sql`/`schema.sql` de las 6 corre 2 veces seguidas en la base local sin error (re-ejecutable; `cfx_op` y `cfx_opt_*` existen juntos).
   2. **G2 · Sin internet**: `node pruebas/g199g.js` (modo avión de las 6). Si es larga, recortarla a 3 verificaciones: ⏳ sin red en las 6 → sube 1 sola vez por `cfx_op` → rechazo ⚠️ con motivo (Barbería hora tomada).
