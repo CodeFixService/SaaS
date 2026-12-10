@@ -644,8 +644,10 @@
     const F2 = r.filas || [], rk = {};
     F2.forEach((f) => { const k = f.invito; rk[k] = rk[k] || { id: k, email: f.invito_email || '—', n: 0, pagaron: 0, dias: 0 }; rk[k].n++; if (f.pago) rk[k].pagaron++; rk[k].dias += f.dias_dados || 0; });
     const R = Object.values(rk).sort((a, b) => b.n - a.n || b.pagaron - a.pagaron);
-    caja().innerHTML = '<div class="card"><h3 style="margin-top:0">Premio automático</h3><p class="sub">Cuando un invitado paga su primer Premium, quien lo invitó recibe estos días (0 = apagado).</p>' +
-        '<div class="fila"><input id="rfDias" type="number" inputmode="numeric" min="0" max="365" style="max-width:110px" value="' + ((r.config || {}).dias_auto || 0) + '"><button type="button" class="small" id="rfGuardar">Guardar</button></div></div>' +
+    caja().innerHTML = '<div class="card"><h3 style="margin-top:0">Premio automático</h3><p class="sub">Cuando un invitado paga su primer Premium, quien lo invitó recibe estos días (0 = apagado).' +
+        ((r.config || {}).propio ? ' 🤝 Un solo lugar: vale también para la invitación propia de ' + esc(app().nombre.split(' ·')[0]) + ' (antes se cambiaba en su 🧭 Panel).' : '') + '</p>' +
+        '<div class="fila"><input id="rfDias" type="number" inputmode="numeric" min="0" max="365" style="max-width:110px" value="' + ((r.config || {}).dias_auto || 0) + '"><button type="button" class="small" id="rfGuardar">Guardar</button></div>' +
+        (r.modulo_dias != null ? '<p class="sub">🧩 Aparte, al primer pago de un módulo ambos ganan ' + (+r.modulo_dias || 0) + ' días de ese módulo: se cambia en 🧩 Módulos → 💲 Precios.</p>' : '') + '</div>' +
       '<h3>Ranking de embajadores</h3>' + (R.length ? R.map((x, i) => '<div class="card"><div class="fila"><span class="tit grow">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] + ' ' : '') + esc(x.email) + '</span><span class="pill info">' + x.n + ' invitado' + (x.n > 1 ? 's' : '') + '</span></div>' +
           '<p class="sub">' + x.pagaron + ' ya pagaron · ' + x.dias + ' días regalados</p><div class="btns-s"><button type="button" class="small" data-premio="' + esc(x.id) + '" data-em="' + esc(x.email) + '">🎁 Dar días o sticker</button></div></div>').join('')
         : '<p class="empty">Aún nadie se registró con un código.</p>') +

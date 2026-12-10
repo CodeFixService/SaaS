@@ -5,7 +5,7 @@
   const CAMPOS = [['minutos_pago', 'Minutos para pagar el abono y subir el comprobante'], ['minutos_devolucion', 'Minutos para cancelar con devolución del abono'],
     ['horas_cancelacion', 'Horas mínimas para cancelar/reagendar con saldo a favor'], ['dias_saldo', 'Días que dura el saldo a favor'],
     ['dias_regalo_taller', 'Días de Premium de regalo al crear un taller (también si se registra solo)'], ['dias_aviso_vencimiento', 'Días antes del vencimiento para avisar'],
-    ['dias_comprobantes', 'Días que se guardan los comprobantes'], ['dias_referido', 'Días de Premium para el taller que invita (0 = sin premio)'],
+    ['dias_comprobantes', 'Días que se guardan los comprobantes'],  // G198: dias_referido → Control → 🎁 Referidos
     ['horas_libera_premium', 'Horas antes de la cita en que una hora exclusiva Premium se abre a todos'], ['dias_fotos', 'Días que se guardan las fotos antes/después']];
   const clave = () => { const L = 'abcdefghjkmnpqrstuvwxyz', r = crypto.getRandomValues(new Uint32Array(9)), l = (i) => L[r[i] % L.length], n = (i) => String(r[i] % 10); return l(0).toUpperCase() + l(1) + l(2) + n(3) + n(4) + n(5) + n(6) + l(7) + l(8); };
 
@@ -165,7 +165,7 @@
         z.innerHTML = '<div class="card"><label>Registro abierto de talleres (link y QR)<select id="rgReg" data-c="registro_talleres"><option value="1"' + (String(c.registro_talleres) !== '0' ? ' selected' : '') + '>✅ Abierto: cualquier taller crea su cuenta gratis</option>' +
           '<option value="0"' + (String(c.registro_talleres) === '0' ? ' selected' : '') + '>⛔ Cerrado: solo yo creo talleres</option></select></label>' +
           CAMPOS.map(([k, t]) => '<label>' + esc(t) + '<input data-c="' + k + '" inputmode="numeric" value="' + esc(c[k] == null ? '' : c[k]) + '"></label>').join('') +
-          '<label>Tu WhatsApp de soporte<input data-c="soporte_whatsapp" data-txt="1" value="' + esc(c.soporte_whatsapp || '') + '" placeholder="+56 9 …"></label><div class="btns"><button type="button" id="rgOk">💾 Guardar reglas</button></div></div>';
+          '<label>Tu WhatsApp de soporte<input data-c="soporte_whatsapp" data-txt="1" value="' + esc(c.soporte_whatsapp || '') + '" placeholder="+56 9 …"></label><p class="sub">🤝 Los días por invitar se cambian en Control → 🎁 Referidos (un solo lugar).</p><div class="btns"><button type="button" id="rgOk">💾 Guardar reglas</button></div></div>';
         z.querySelector('#rgOk').onclick = async (ev) => {
           const cambios = Array.from(z.querySelectorAll('[data-c]')).map((i) => [i.dataset.c, i.dataset.txt ? i.value.trim() : Number(String(i.value).replace(/\D/g, '')) || 0]).filter(([k, v]) => String(c[k] == null ? '' : c[k]) !== String(v));
           if (!cambios.length) return toast('Sin cambios');

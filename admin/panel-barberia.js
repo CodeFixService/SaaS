@@ -21,7 +21,7 @@
     ['dias_prioridad', '🔥 Días de anticipación para viernes y sábados sin Premium', '0 = sin prioridad.'],
     ['dias_sin_volver', '👋 Días sin venir para "clientes que no vuelven"', ''],
     ['descuento_3meses', '📦 Descuento (%) por pagar 3 meses por adelantado', '0 = no se ofrece.'],
-    ['dias_referido', '🤝 Días de Premium por cada barbería que trae', 'Cuando la invitada paga su primer mes. 0 = sin premio.'],
+    // G198: dias_referido se cambia SOLO en Control → 🎁 Referidos (cfx_ref_dias_app).
     ['registro_barberias', '✅ Registro abierto de negocios (1 = abierto, 0 = cerrado)', 'Con el link o QR cualquiera crea su negocio en Reservaki (barbería, spa…).']];
   const PERMISOS = [['pagos', '💰 Aprobar y rechazar pagos Premium'], ['premium', '⭐ Activar Premium y regalar días'], ['cuentas', '🔑 Restablecer claves y suspender'],
     ['ajustes', '⚙️ Precios, planes, reglas y textos'], ['avisos', '📣 Avisos masivos'], ['crear', '➕ Crear barberías'],
@@ -295,7 +295,7 @@
       { k: 'reglas', ico: '⚖️', t: 'Reglas', d: 'Minutos, horas y días', abrir: async (z) => {
         await cargarAj();
         z.innerHTML = '<div class="card">' + REGLAS.map(([k, t, dd]) => '<label>' + esc(t) + '<input data-rg="' + k + '" type="number" inputmode="numeric" value="' + regla(k) + '"></label>' + (dd ? '<p class="sub">' + esc(dd) + '</p>' : '')).join('') +
-          '<div class="btns"><button type="button" id="rgOk">💾 Guardar reglas</button></div></div>';
+          '<p class="sub">🤝 Los días por invitar se cambian en Control → 🎁 Referidos (un solo lugar).</p><div class="btns"><button type="button" id="rgOk">💾 Guardar reglas</button></div></div>';
         z.querySelector('#rgOk').onclick = async (ev) => { const p = {}; z.querySelectorAll('[data-rg]').forEach((i) => { p[i.dataset.rg] = i.value; });
           ev.target.disabled = true; try { await rpc('admin_guardar_reglas', { p }); await cargarAj(); toast('✅ Reglas guardadas'); } catch (x) { toast('⚠️ ' + x.message); } ev.target.disabled = false; };
       } },

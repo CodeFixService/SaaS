@@ -90,6 +90,15 @@ Logo y nombre → WhatsApp → productos con foto → link de pago o ⚡ Mercado
 - Boleta automática (OpenFactura) va como **beta**: prueba 1 boleta real antes de ofrecerla.
 - Mercado Pago automático para tu cobro: falta tu **Access Token de producción**.
 
+## G198 🐞 CADENA de 6 partes: fallas del túnel (núcleo 4.04 · CM 6.28 bd 4.88 · Despega 7.59 bd 6.14 · Barbería 4.21 bd 3.44 · Billetera 1.21.175 bd 96 · BiciTaller 3.102 bd 2.90 · Estaciona 2.89 bd 90; Edge SIN cambio)
+1. Cloudflare **Listo** en las 6 → bases solas (máx. 10 min) o CM → Control → app → **⬆️ Actualizar base** en las 6.
+2. CM → Control → (Reservaki / BiciTaller / Billetera) → **🎁 Referidos**: "Premio automático" es el ÚNICO lugar de los días por invitar (ya no está en 🧭 Panel). Revisa el número y **Guardar**.
+3. BiciTaller → Más → **Invita y gana**: abre 📣 Compartir del taller (un solo link).
+4. Estaciona → mapa: la 2.ª vez abre al tiro; colores tipo Google Maps (claro y oscuro).
+5. 💵 Caja (Billetera Más → Caja; Despega Caja → Reporte; BiciTaller/Estaciona Más → Caja; Barbería Caja): 🔓 Abrir → 🔒 Cerrar → vuelve 🔓 Abrir. En Despega/BiciTaller/Estaciona/Barbería: CM → 🧩 Módulos → **Prender** "cierre_caja".
+6. ⭐ Mi plan (las 5): Gratis y Premium lado a lado + 🧩 Módulos abajo · 💎 pack completo PAGADO = Premium gratis.
+7. Túnel: marca 🔧 listo lo que veas bien (CM #5 #6 #7 · Billetera #20 · Despega #14 #19 #21 #22 #23 · BiciTaller #12 #16 #17 #18 #19 · Estaciona #1).
+
 ## G197 🛠️ Servidores y avisos de módulos (CM 6.25 bd 4.86 · Despega 7.56 bd 6.12 · Barbería 4.18 bd 3.42 · Billetera 1.21.172 bd 94 · BiciTaller 3.99 bd 2.88 · Estaciona 2.86 bd 88; Edge SIN cambio)
 1. Cloudflare **Listo** en las 6 → las bases se actualizan solas (máx. 10 min) o CM → Control → app → **⬆️ Actualizar base** en las 6.
 2. CM → Control → carrusel de servidores: CM y Reservaki ya no dicen "No respondió"; aparece la tarea nueva **cfx-cron-limpia** (limpia el historial de tareas cada día).

@@ -69,3 +69,4 @@ Ahora: app 5.55 · bd 4.67 · función 3.7 · núcleo 3.22 (G114: 🐞 Tablero "
 
 ## 🧩 G195 CM → Control → 🧩 Módulos
 admin/modulos.js (ModulosCM.render): Fichas · Precios · Ofertas · Cupones · Por negocio (+historial) · Lote · Métricas · Venta (🔀 transición). Apps → 🧩 = ControlApps.ir(app, "modulos"). El CM no tiene módulos.
+- G198 (6.28 · núcleo 4.04): 🤝 días por invitar SOLO en Control → 🎁 Referidos (admin/control.js referidos(); núcleo referidos.sql + gancho cfx_ref_dias_app de Barbería/BiciTaller/Billetera; quitado de panel-barberia/bicitaller/billetera). Núcleo ayuda.js: window.CFX_INVITAR (la app abre su propia invitación). Prueba: pruebas/g198f.js.
