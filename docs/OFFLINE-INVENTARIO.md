@@ -305,3 +305,4 @@ Sacado con `grep` de `.rpc/rpc/R/api(` y `.from().insert/update/upsert/delete/se
 - **Billetera**: migrar `lc-cola-<uid>` a CFX_COLA al abrir (sin perder pendientes) y mantener la pantalla Por subir enlazada a la bandeja.
 - **BiciTaller**: `.from()` directo en servicios/promos/bloqueos/notificaciones → pasar a RPC (o upsert por id generado en el teléfono) para que sea idempotente.
 - Clasificación hecha por nombre + revisión; si una parte ve un caso mal clasificado, lo corrige aquí con 1 línea.
+- Parte 4: `registrar_recordatorio` (Billetera) en verdad 🔴 (abre WhatsApp/push); `pagar_fiado`/`pagar_cuota` necesitan la consulta previa del servidor → sin red se anota como Abono.
