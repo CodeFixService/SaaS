@@ -41,7 +41,11 @@ las pruebas sueltas (g199b…f, g200, central.js) se miran SOLO si una global fa
   - `PROMPT.md`: el de main + PENDIENTE "00000) G199 📴 SIN INTERNET … CADENA G201 en curso".
   - `pruebas/g199a.js` = el de main (📣); el modo avión de la rama → `pruebas/g199g.js` (uso y mensajes corregidos).
   - Chequeos: node --check, py_compile, diff --check, sin marcas ✔. Historia: el clon se hizo `--depth 1` y luego `fetch --unshallow` (ok para unir).
-- ⬜ **2/6 · Despega + Billetera** (Aplicaciones, Emprendedor) · `git merge origin/main`; en `supabase/instalar.sql` quedarse con main en el bloque del núcleo y versiones, conservar el SQL propio de G199 (Despega: `caja_registros`, `caja_registro_guardar`, `caja_registros_desde`). Luego `sincronizar.py` solo con saas + estos 2 en el sync.
+- ✅ **2/6 · Despega + Billetera** · rama `claude/g201-p2-apps-1796915286` (en los 6 repos; cambian Aplicaciones y Emprendedor).
+  - `git merge origin/main` en ambos (merge commit). Único choque: la línea generada `cfx_tablas()` en `supabase/instalar.sql` → la de la rama + `cfx_opt_historial` (unión).
+  - Lo demás del núcleo se unió solo: `cfx_ops`/`cfx_op*` (cola) y `cfx_opt_*` (optimizar) juntos; Despega conserva `caja_registros`, `caja_registro_guardar`, `caja_registros_desde`. Billetera no tiene SQL propio de G199.
+  - `sincronizar.py` con saas + estos 2: sin cambios extra (núcleo 4.05). `nucleo.json`/`version.json` = main (se suben en el paso 4).
+  - Chequeos: node --check de los .js cambiados vs main, diff --check, sin marcas ✔.
 - ⬜ **3/6 · BiciTaller + Estaciona** (Taller, Estacionamiento) · igual que el 2. Taller: arreglar `schema.sql` (conservar `taller_fila_guardar/borrar`) y regenerar `instalar.sql` + `functions/servidor/instalar.ts` con `node supabase/generar.mjs` (no editarlos a mano). `sincronizar.py` con saas + estos 2.
 - ⬜ **4/6 · Barbería + versiones** · `git merge origin/main` en Barberia (mismo criterio). Luego `sincronizar.py` con las 6 juntas (1 vez) + `git checkout icons/badge.png` y `python3 SaaS/nucleo/versiones.py --subir` en las 6 (núcleo y bd). `versiones.py` sin argumentos = sin diferencias.
 - ⬜ **5/6 · Las 3 pruebas globales** (base local; arranca con INDUCCION §2). Ninguna otra.
