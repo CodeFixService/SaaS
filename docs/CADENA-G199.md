@@ -1,0 +1,48 @@
+# ⛓️ CADENA G199 · Todas las apps funcionan SIN INTERNET (6 chats seguidos, cada uno lanza el siguiente)
+
+Pedido de Josué (10/12/2026): que todas las apps se puedan usar sin internet, como Despega guarda los Diseños y la Caja en el teléfono,
+y que lo anotado se suba solo apenas vuelva la señal. Lo que no pueda funcionar sin red, queda deshabilitado con nota (está bien).
+Dividido en 6 chats para optimizar contexto; **el 6º manda el informe al correo de Josué**.
+
+## Decisiones ya tomadas (no re-preguntar)
+- 🌿 **NADA a main.** Todo en ramas de sesión. Josué revisa y publica al final (según PUBLICAR de PROMPT.md). NO subir versiones.
+- 🗄️ **SQL**: se escribe y se prueba SOLO en la base local de pruebas (INDUCCION §2, `./base.sh`). **NUNCA** se corre en los Supabase de producción.
+- 📱 Puede haber **varios celulares por negocio** a la vez → nada de "subir el archivo entero y pisar" para datos compartidos.
+- 🟡 **Reservas / cupos / stock**: se anotan sin red y se confirman al volver; si el servidor la rechaza (hora tomada), aviso claro, nunca se pierde en silencio.
+- 🧪 Piloto: **Billetera (Emprendedor)**, la más simple.
+
+## Diseño (lo que se construye)
+Hoy (Despega): `sw.js` guarda la app · Caja y Diseños viven en localStorage (`Core` db por cuenta) · se suben después
+(`publicarFichasPendientes` al abrir, `caja.json` 1 vez/día, `recuperarFichas` repone). Las otras 4 apps llaman `.rpc()` directo → sin red no se anota nada.
+Nuevo, en el NÚCLEO (`SaaS/nucleo`, una vez para las 6; las apps solo se enganchan):
+1. **CFX_COLA (bandeja de salida)** en IndexedDB: cada escritura = `{op_id (uuid), app, rpc, args, creado, intentos, estado}`.
+   Se muestra al tiro en pantalla con ⏳ (pendiente). Envía en orden al volver la red (`online`, al abrir, cada ~30 s si hay pendientes),
+   renovando antes la sesión de Supabase. Rechazo del servidor → ⚠️ en la bandeja con el motivo y botón reintentar/descartar (descartar pide CFX_DIALOGO).
+2. **Lecturas guardadas**: la última respuesta de cada lectura importante queda en IndexedDB y se muestra sin red ("📴 datos de hace X min").
+3. **Indicador** en la cabecera: "📴 Sin conexión · N pendientes" (tocar = ver la bandeja). Nada de alert/confirm de Chrome.
+4. **Servidor**: cada RPC 🟢/🟡 acepta `p_op_id uuid` opcional; tabla `cfx_ops(op_id pk, uid, rpc, resultado jsonb, creado)` → si ya se hizo, devuelve el mismo resultado (nunca duplica). Sin p_op_id = igual que hoy (apps viejas siguen funcionando).
+5. 🔴 Necesita red (deshabilitado con nota sin conexión): Mercado Pago/Flow, boleta SII, primer ingreso, vitrina pública, verificación. Push/correos: quedan en cola.
+Riesgos a cubrir: sesión vencida (cuenta.js ya da 7 días offline) · iPhone borra datos si no está instalada (recordar instalar) · localStorage ~5 MB → IndexedDB.
+
+## Reglas para cada chat
+1. Lee primero `SaaS/PROMPT.md` y este archivo. Lee SOLO el APP.md del repo que tocas. NO releas lo que no necesitas.
+2. Repos en /home/user: SaaS, Aplicaciones, Barberia, Emprendedor, Taller, Estacionamiento. Si falta: `add_repo` (owner CodeFixService, access push) y clónalo en /home/user/<Nombre>.
+3. Rama: en CADA repo parte de la rama de la parte anterior (`git fetch origin <RAMA_ANTERIOR> && git checkout -B <tu rama de sesión> FETCH_HEAD`; si no existe en ese repo, usa main). Empuja SOLO a tu rama de sesión, en los 6 repos aunque no los toques.
+4. Haz SOLO tu parte. Prueba g199a.js, g199b.js… (una letra por parte) que FALLE con lo viejo; usar `context.setOffline(true)` de Playwright para el modo avión. Si tocaste núcleo: `sincronizar.py` + `git checkout icons/badge.png`. Commit + push. Marca tu parte ✅ aquí abajo con tu rama y 1 línea por cosa hecha/decidida. Si un permiso bloquea: NO rodearlo; anotarlo en "Bloqueado".
+5. 🛡️ Nada de lo que existe se pierde. 320 px y oscuro. Todo funciona igual CON internet que hoy.
+6. Al terminar, lanza el siguiente chat con `create_session` (mismo entorno, sin source_url), title "CodeFix G199 · Parte N/6", prompt corto:
+   `Continúa la CADENA G199 (apps sin internet). Eres la parte N de 6. Rama anterior: <TU_RAMA>. Lee SaaS/docs/CADENA-G199.md en esa rama (git fetch origin <TU_RAMA> en /home/user/SaaS y checkout) y sigue sus reglas.`
+   Si create_session falla, deja ese prompt en tu respuesta final para que Josué lo pegue.
+7. Respuestas cortas, en español. Nada de datos personales de Josué (correo incluido) en commits ni en el repo (es público).
+
+## Partes
+- ⬜ **1/6 · Inventario** · Por app (Despega, Barbería, BiciTaller, Estaciona, Billetera): lista de cada escritura (`.rpc/.insert/.update/.delete`) y lectura clave, clasificada 🟢 sin red / 🟡 se confirma después / 🔴 necesita red, con archivo:línea. Va en `docs/OFFLINE-INVENTARIO.md` (una tabla por app, corta). Sin código de apps.
+- ⬜ **2/6 · Núcleo** · `nucleo/cola.js` (CFX_COLA + lecturas guardadas + indicador), agregado a sw.js de las 6 vía sincronizar.py; g199b.js en modo avión.
+- ⬜ **3/6 · Servidor** · `nucleo/sql/cola.sql` (cfx_ops + helper `cfx_op_hecha/guardar`) y `p_op_id` en las RPC 🟢 de las 5 apps (instalar.sql/schema de cada una); probado en la base local.
+- ⬜ **4/6 · Piloto: Billetera + Despega** · Billetera completa por CFX_COLA. Despega: Caja (ventas/productos) y Diseños pasan a la cola (se mantiene el respaldo diario como red de seguridad).
+- ⬜ **5/6 · BiciTaller + Estaciona**.
+- ⬜ **6/6 · Barbería (reservas 🟡) + CIERRE** · Prueba modo avión de las 6 (g199a…f) → informe final (qué funciona sin red por app, ramas, SQL a correr, pasos de Josué para publicar) →
+  **mandarlo al correo de Josué** (el de su cuenta, viene en el contexto de la sesión; NO escribirlo en el repo): 1º conector de correo si está conectado; si no, la función `enviar` de Despega si tiene una acción para mandar un correo al admin sin tocar producción de más; si no, página privada (artifact) + notificación al teléfono, y decirlo.
+
+## Bloqueado
+(nada aún)
