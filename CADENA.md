@@ -17,10 +17,10 @@ Cadena anterior (formato y lecciones): `docs/CADENA-G196.md`.
 7. Respuestas cortas, en español. Nada de datos personales de Josué en commits ni textos públicos.
 
 ## Partes (agrupadas por zona de código para no pisarse)
-- ⬜ **1/6 · Núcleo visual (ayuda.js / barra.js / tema.css)**
-  - BiciTaller #18 + Estaciona #1 (parte globos): globos rojos SOLO con avisos (> 0); en cero no se muestra nada, en las 6 apps (arriba y en la barra de abajo).
-  - Despega #21: al cambiar color, el principal y el degradado se pintan juntos y al tiro; navegar/tocar menús no repinta ni parpadea (pintar desde lo guardado antes del primer cuadro, en las 6).
-  - CM #5: en /admin/ los puntitos de stock (rojo/verde) uniformes y centrados, misma estructura en todas las filas.
+- ✅ **1/6 · Núcleo visual (ayuda.js / barra.js / tema.css)** · rama `claude/g198-parte1-1796872775` · prueba g198a.js (sin base; falla con lo viejo: 10 ✗) · g156, g185 y g91g_tienda OK · **Núcleo cambió (iconos.js, tema.css, carga.js, ayuda.js; sincronizado a las 6) → parte 6: subir núcleo.** Sin SQL. BiciTaller (taller.js, app.css) cambió → subir BiciTaller.
+  - BiciTaller #18 + Estaciona #1 (globos): iconos.js marca `.cfx-cero` todo `.badge/.num/.cfx-badge` cuyo texto es 0 y tema.css lo oculta (arriba y en la barra, en las 6, también al cambiar el número en vivo). `.pill` no se toca (ahí un 0 es dato, p. ej. stock); `data-cfx-cero` deja ver el 0 si algún día se quiere.
+  - Despega #21: carga.js (en el `<head>` de las 6) guarda y repone ANTES del primer cuadro los colores a tu gusto + 2º color + clases cfx-col-* (antes solo el color principal) · ayuda.js: el degradado se aplica en el mismo cuadro del cambio de color y, al navegar/tocar menús, solo sobre lo nuevo/cambiado y al tiro (antes esperaba 150 ms con el color liso → parpadeo).
+  - CM #5 (la foto es BiciTaller → Repuestos): el número de stock va en su propia columna a la izquierda, círculo de 32 px centrado en la fila, igual en todas (antes se pegaba al nombre y bajaba de línea con nombres largos).
 - ⬜ **2/6 · Arreglos puntuales por app (sin núcleo si se puede)**
   - BiciTaller #16 (revisión con ✓ verdes: texto corrido/cortado) y #17 (Ingreso / Orden / Ingreso de bici cortados): que se lea en cualquier pantalla (320 px → PC).
   - Despega #14 ↩️: el código del producto (ej. "0025" o "25") no se encuentra en los buscadores: que TODOS los buscadores (Caja, vitrina, catálogo, CFX_BUSCAR/CFX_FILTRO) lo encuentren, con o sin ceros.
