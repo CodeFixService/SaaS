@@ -36,7 +36,10 @@ Foto de cada una: `SALIDA=<scratchpad> node SaaS/tunel/fallas.mjs foto <app> <id
 8. Respuestas cortas, en español. Nada de datos personales de Josué (correo incluido) en commits ni en el repo (es público).
 
 ## Pasos
-- ⬜ **1/6 · Despega: colores + buscar** · Despega #20 (si la causa es del núcleo, arreglarla en el núcleo y sincronizar a las 6) + #25 (buscar con CFX_FILTRO en Ajustes del cliente).
+- ✅ **1/6 · Despega: colores + buscar** (rama `claude/g202-paso1-despega`)
+  - #20: núcleo `ayuda.js` `.cfx-rd-rec button` → 40×40 border-box con `padding:0/margin:0/max-*/flex:0 0 40px !important` (el padding global de botones de Despega lo estiraba). Sincronizado a las 6.
+  - #25: núcleo `ajustes()` nueva opción `buscarEn: ['Configuración']` (CFX_MENU.montar → perfil → ajustes) monta CFX_FILTRO arriba de esa sección; Despega `index.html` la activa solo para el cliente.
+  - Original: · Despega #20 (si la causa es del núcleo, arreglarla en el núcleo y sincronizar a las 6) + #25 (buscar con CFX_FILTRO en Ajustes del cliente).
 - ⬜ **2/6 · Despega: Ajustes de productos** · #24 (botón bajar estable, cajones contraíbles, editar en ventana emergente sin volver al inicio) + #26 (copiar y editar abren el existente, no uno nuevo).
 - ⬜ **3/6 · BiciTaller: ícono, cajón, Premium** · #20 (ícono en SVG; cajón de apps con `overscroll-behavior: contain` y que no quede pegado; si el cajón es del núcleo → núcleo + sincronizar) + #22 (ventana Premium del cliente: ver por qué queda pegada; si depende de pago externo, que muestre error claro y se pueda cerrar).
 - ⬜ **4/6 · BiciTaller: fotos de la orden** · #21 (máx. 3 fotos por estado; copia local en el teléfono; borrar fotos de Storage 7 días tras cerrar la orden con la API de Storage, dejando resumen). Si requiere SQL: re-ejecutable, en schema.sql → `node supabase/generar.mjs`.
