@@ -57,9 +57,20 @@
             (f.prendido ? '' : ' <span class="pill">apagado</span>') + (f.premium ? ' <span class="pill info">⭐ Premium</span>' : '') + (f.gratis ? ' <span class="pill ok">🎁 gratis</span>' : '') + (f.nuevo ? ' <span class="pill">✨ nuevo</span>' : '') +
             (f.lanzamiento ? ' <span class="pill">🚀</span>' : '') + (f.precio_prox ? ' <span class="pill">📅 ' + $(f.precio_prox) + ' el ' + dma(f.precio_desde) + '</span>' : '') +
             '<br><span class="sub">' + (f.precio ? $(f.lista) + '/mes' : $(f.lista) + '/mes (general)') + ' · ' + tot + ' activo(s)' + (tot ? ': ' + Object.entries(or).map(([k, n]) => (ORIG[k] || k) + ' ' + n).join(' · ') : '') + '</span>' +
-            (f.nota ? '<br><span class="sub">🔜 ' + esc(f.nota) + '</span>' : '') + '</span><span>›</span></div></div>'; }).join('') : '<p class="empty">Sin módulos con ese filtro.</p>');
+            (f.nota ? '<br><span class="sub">🔜 ' + esc(f.nota) + '</span>' : '') + '</span>' +
+            // G198 #12: prender/apagar de UN toque (antes: abrir la ficha → casilla → Guardar; quedaba escondido)
+            '<button type="button" class="small' + (f.prendido ? ' ghost' : '') + '" data-on="' + esc(f.clave) + '" style="flex:none;align-self:center">' + (f.prendido ? 'Apagar' : '🟢 Prender') + '</button><span>›</span></div></div>'; }).join('') : '<p class="empty">Sin módulos con ese filtro.</p>');
       c.querySelector('#mBus').oninput = (e) => { const q = e.target.value.trim().toLowerCase(); c.querySelectorAll('[data-ficha]').forEach((x) => { x.hidden = q && !x.dataset.txt.includes(q); }); };
-      c.onclick = (ev) => {
+      c.onclick = async (ev) => {
+        const on = ev.target.closest('[data-on]');
+        if (on) {
+          const x = D.fichas.find((y) => y.clave === on.dataset.on); if (!x) return;
+          if (x.prendido && !(await confirmar('¿Apagar ' + x.nombre + '? Deja de verse y venderse en ' + (o.nombre || 'la app') + '. Los datos y los derechos quedan guardados.', 'Apagar'))) return;
+          on.disabled = true;
+          try { D = await rpc('cfx_modulo_ficha_guardar', { p_clave: x.clave, p: { prendido: !x.prendido } }); toast((x.prendido ? '⚪ Apagado: ' : '🟢 Prendido: ') + x.nombre); fichas(c); }
+          catch (er) { on.disabled = false; toast(nf(er)); }
+          return;
+        }
         const f = ev.target.closest('[data-f]'); if (f) { filtro = f.dataset.f; fichas(c); return; }
         const k = ev.target.closest('[data-ficha]'); if (k) ficha(D.fichas.find((x) => x.clave === k.dataset.ficha));
       };
@@ -98,13 +109,17 @@
         '<label>🧺 Descuento por cantidad (ej.: 2:10, 3:15 = 2 módulos −10 %, 3 o más −15 %)<input id="pC" value="' + esc((g.cantidad || []).map((x) => x.n + ':' + x.pct).join(', ')) + '"></label>' +
         '<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + num('pR', '💔 Oferta para quedarse (meses, 0 = no)', g.retener_meses ?? 0) + num('pF', '🤝 Referidos: días de regalo (0 = no)', g.referido_dias ?? 30) +
         num('pG', '💳 Días de gracia si falla el cobro', g.gracia_dias ?? 3) + num('pV', '📅 Avisar cambio de precio (días antes)', g.aviso_precio_dias ?? 7) + '</div></div>' +
-        '<div class="card"><h3>📦 Packs</h3>' + Object.entries(packs).map(([k, p]) => '<label class="fila" style="gap:8px;align-items:center;margin:6px 0"><span class="grow"><b>' + esc(p.nombre) + '</b><br><span class="sub">' +
-          (p.modulos === '*' ? 'Todos (los que entran en packs)' : (p.modulos || []).length + ' módulos') + '</span></span><input data-pack="' + esc(k) + '" inputmode="numeric" style="width:92px" value="' + esc(String(p.precio || '')) + '"></label>').join('') + '</div>' +
+        '<div class="card"><h3>📦 Packs</h3>' + Object.entries(packs).map(([k, p]) => '<div class="fila" style="gap:8px;align-items:center;margin:6px 0"><span class="grow"><b>' + esc(p.nombre) + '</b><br><span class="sub">' +
+          (p.modulos === '*' ? 'Todos (los que entran en packs)' : (p.modulos || []).length + ' módulos') + '</span>' +
+          // G198 #6 💎 pagado trae ⭐ Premium gratis los mismos días (de fábrica: el pack con todos)
+          '<br><label class="fila" style="gap:6px;align-items:center;margin:2px 0"><input type="checkbox" data-pprem="' + esc(k) + '" style="width:auto"' + ((p.premium ?? p.modulos === '*') ? ' checked' : '') + '><span class="sub">⭐ Trae Premium gratis</span></label></span>' +
+          '<input data-pack="' + esc(k) + '" inputmode="numeric" style="width:92px" aria-label="Precio de ' + esc(p.nombre) + '" value="' + esc(String(p.precio || '')) + '"></div>').join('') + '</div>' +
         '<p class="err" id="pErr"></p><div class="btns"><button type="button" id="pOk">💾 Guardar precios</button></div>';
       c.querySelector('#pOk').onclick = async () => {
         const v = (id) => c.querySelector('#' + id).value.trim(), n = (id) => v(id) === '' ? null : Math.round(Number(v(id)));
         const cantidad = v('pC') ? v('pC').split(',').map((x) => x.split(':').map((y) => Math.round(Number(y)))).filter((x) => x.length === 2 && x[0] && x[1]).map(([a, b]) => ({ n: a, pct: b })) : [];
         const pk = JSON.parse(JSON.stringify(packs)); c.querySelectorAll('[data-pack]').forEach((x) => { pk[x.dataset.pack].precio = Math.round(Number(x.value) || 0); });
+        c.querySelectorAll('[data-pprem]').forEach((x) => { pk[x.dataset.pprem].premium = x.checked; });
         const p = { precio: n('pP'), descuento_premium: n('pD'), prueba_dias: n('pT'), anual_meses: n('pA'), cantidad, retener_meses: n('pR'), referido_dias: n('pF'), gracia_dias: n('pG'), aviso_precio_dias: n('pV'), packs: pk };
         try { await rpc('cfx_venta_guardar', { p }); toast('💾 Precios guardados'); cargar(); } catch (x) { c.querySelector('#pErr').textContent = nf(x); }
       };
