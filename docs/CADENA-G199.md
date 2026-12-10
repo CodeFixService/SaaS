@@ -28,7 +28,7 @@ Riesgos a cubrir: sesión vencida (cuenta.js ya da 7 días offline) · iPhone bo
 1. Lee primero `SaaS/PROMPT.md` y este archivo. Lee SOLO el APP.md del repo que tocas. NO releas lo que no necesitas.
 2. Repos en /home/user: SaaS, Aplicaciones, Barberia, Emprendedor, Taller, Estacionamiento. Si falta: `add_repo` (owner CodeFixService, access push) y clónalo en /home/user/<Nombre>.
 3. Rama: en CADA repo parte de la rama de la parte anterior (`git fetch origin <RAMA_ANTERIOR> && git checkout -B <tu rama de sesión> FETCH_HEAD`; si no existe en ese repo, usa main). Empuja SOLO a tu rama de sesión, en los 6 repos aunque no los toques.
-4. Haz SOLO tu parte. Prueba g199a.js, g199b.js… (una letra por parte) que FALLE con lo viejo; usar `context.setOffline(true)` de Playwright para el modo avión. Si tocaste núcleo: `sincronizar.py` + `git checkout icons/badge.png`. Commit + push. Marca tu parte ✅ aquí abajo con tu rama y 1 línea por cosa hecha/decidida. Si un permiso bloquea: NO rodearlo; anotarlo en "Bloqueado".
+4. Haz SOLO tu parte. 🧪 PEDIDO DE JOSUÉ: pocas pruebas, **solo ~3 verificaciones clave** por parte (nada de baterías largas ni humo extra). Prueba g199a.js, g199b.js… (una letra por parte) que FALLE con lo viejo; usar `context.setOffline(true)` de Playwright para el modo avión. Si tocaste núcleo: `sincronizar.py` + `git checkout icons/badge.png`. Commit + push. Marca tu parte ✅ aquí abajo con tu rama y 1 línea por cosa hecha/decidida. Si un permiso bloquea: NO rodearlo; anotarlo en "Bloqueado".
 5. 🛡️ Nada de lo que existe se pierde. 320 px y oscuro. Todo funciona igual CON internet que hoy.
 6. Al terminar, lanza el siguiente chat con `create_session` (mismo entorno, sin source_url), title "CodeFix G199 · Parte N/6", prompt corto:
    `Continúa la CADENA G199 (apps sin internet). Eres la parte N de 6. Rama anterior: <TU_RAMA>. Lee SaaS/docs/CADENA-G199.md en esa rama (git fetch origin <TU_RAMA> en /home/user/SaaS y checkout) y sigue sus reglas.`
@@ -50,7 +50,7 @@ Riesgos a cubrir: sesión vencida (cuenta.js ya da 7 días offline) · iPhone bo
     `CFX_COLA.leer(clave, () => sb.rpc(...))` → `{datos, viejo, hace}` (clave con uid/negocio) · `CFX_COLA.al(fn)` / evento `cfx-cola` para pintar ⏳ · `CFX_COLA.necesitaRed(boton, nota)` 🔴.
   · Guarda 1º en IndexedDB `cfx-offline` (ops, lecturas; sin IDB → localStorage). Envía en orden (navigator.locks entre pestañas), al abrir, `online`, volver a la pestaña y cada 30 s; renueva sesión si vence en <2 min; 401 → renueva y queda ⏳.
   · Red caída/5xx/429 → sigue ⏳; rechazo (4xx o `{error}` en data) → ⚠️ con motivo, Reintentar/Descartar (CFX_DIALOGO). Indicador arriba bajo CFX_FIJO.arriba(): "📴 Sin conexión · ⏳ N pendientes · ⚠️ N rechazados" → bandeja.
-  · g199b.js (pruebas/, por defecto Billetera; `node g199b.js Taller` etc.): 22 ✅ en modo avión; falla con lo viejo. Humo: las 6 cargan cola.js sin errores y muestran 📴.
+  · g199b.js (pruebas/, por defecto Billetera): 3 verificaciones en modo avión (⏳ sin red · sube solo en orden con p_op_id · rechazo ⚠️); falla con lo viejo. Humo: las 6 cargan cola.js sin errores y muestran 📴.
   · ⚠️ Para la parte 6/Josué: `?cfx-cero` (🧹 Limpiar y abrir, carga.js) borra IndexedDB → borraría pendientes sin subir. Si importa, que avise antes (no tocado aquí).
 - ✅ **3/6 · Servidor** · `nucleo/sql/cola.sql` (cfx_ops + helper `cfx_op_hecha/guardar`) y `p_op_id` en las RPC 🟢 de las 5 apps (instalar.sql/schema de cada una); probado en la base local.
   ✅ Rama `claude/g199-p3-servidor-1796883173` (en los 6 repos). Sin subir versiones (al publicar: SQL del núcleo cambió → `versiones.py --subir` bd en las 6).
@@ -62,7 +62,7 @@ Riesgos a cubrir: sesión vencida (cuenta.js ya da 7 días offline) · iPhone bo
     Helpers para RPC que quieran p_op_id propio: `cfx_op_hecha(op_id)` / `cfx_op_guardar(op_id, rpc, resultado)`.
   · `nucleo/cola.js`: `poner()` ahora envía por `cfx_op` (ya NO agrega p_op_id a los args); base sin cfx_op (PGRST202) → RPC directo como hoy. `{opId:false}` = directo.
     👉 Partes 4-6: solo usar `CFX_COLA.poner('rpc_de_siempre', args)`; no tocar SQL de las RPC para idempotencia.
-  · g199c.js (base local, 6 bases + Billetera real `crear_cliente` 2× = 1 cliente): 92 ✅; falla con lo viejo. g199b.js: +1 (base vieja → directo) y ahora corre en las 6 (`node g199b.js <Repo>`: 24 ✅ c/u).
+  · g199c.js (base local, 6 bases; clave: mismo op_id 2× = 1 vez · raise/{error} reintentable · Billetera real `crear_cliente` 2× = 1 cliente); falla con lo viejo. g199b.js (3 verif. de la parte 2) adaptado a cfx_op y corre en las 6 (`node g199b.js <Repo>`).
 - ⬜ **4/6 · Piloto: Billetera + Despega** · Billetera completa por CFX_COLA. Despega: Caja (ventas/productos) y Diseños pasan a la cola (se mantiene el respaldo diario como red de seguridad).
 - ⬜ **5/6 · BiciTaller + Estaciona**.
 - ⬜ **6/6 · Barbería (reservas 🟡) + CIERRE** · Prueba modo avión de las 6 (g199a…f) → informe final (qué funciona sin red por app, ramas, SQL a correr, pasos de Josué para publicar) →
