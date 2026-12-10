@@ -35,7 +35,7 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     ok(/25\.000/.test(bal) && /30\.000/.test(bal) && /5\.000/.test(bal), 'balance del día 25.000 (entró 30.000 · salió 5.000)');
     ok(!/12\.000/.test(await p.locator('#cjDiaMovs').innerText()), 'lo de hoy no se mezcla con ayer');
     ok(await p.locator('#cjDiaMovs .item').count() === 2, '2 movimientos de ese día');
-    ok(await p.locator('#cjCerrar').count() === 1, '🔒 botón para cerrar ese día');
+    ok(await p.locator('#cjCerrar').count() === 0, 'G198 #20: un día pasado ya no se cierra (la caja se abre y cierra por turno, hoy)');
 
     // 3) Anotar en ese día: el formulario llega con la fecha y vuelve al día
     await p.click('a.btn.verde'); await p.waitForTimeout(1200);
@@ -48,12 +48,16 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     ok(fx && fx.d === ayer, '💾 servidor guarda el ingreso con fecha de ayer');
 
     // 4) Cerrar el día (cierre de caja de esa fecha) y verlo cerrado
-    await p.click('#cjCerrar'); await p.waitForTimeout(1500);
-    ok(await p.inputValue('#ccDia') === ayer, 'el cierre se abre en ese día');
-    ok(await p.locator('#ccVerDia').count() === 1, '📆 desde el cierre se puede volver a ver el día');
-    await p.fill('#ccIni', '0'); await p.fill('#ccCont', '33000'); await p.click('#ccGuardar'); await p.waitForTimeout(1500);
-    const ci = (await su('select dia::text, diferencia from public.cierres_caja where negocio = $1', [neg]))[0];
-    ok(ci && ci.dia === ayer && ci.diferencia === 0, '🔒 día cerrado en el servidor y cuadra');
+    // G198 #20: desde HOY → 💵 Abrir o cerrar caja (caja universal) → cerrar → el día de hoy se ve 🔒
+    await p.evaluate((d) => { location.hash = '#caja/' + d; }, hoy); await p.waitForTimeout(1500);
+    await p.click('#cjCerrar'); await p.waitForTimeout(2000);
+    ok(p.url().endsWith('#cierre') && await p.locator('[data-cj="cerrada"]').count() === 1, 'el botón abre la caja (cerrada, con 🔓 Abrir)');
+    ok(await p.locator('#ccVerDia').count() === 1, '📆 desde la caja se puede volver a ver el día');
+    await p.fill('#cjIni', '0'); await p.click('[data-cj="abrir"]'); await p.waitForTimeout(2000);
+    const esp = (await p.locator('#cjEsp').innerText()).replace(/\D/g, '');
+    await p.fill('#cjCont', esp); await p.click('[data-cj="cerrar"]'); await p.waitForTimeout(1500);
+    const ci = (await su('select diferencia from public.cfx_caja_turnos where negocio = $1 and cerrada is not null', [neg]))[0];
+    ok(ci && ci.diferencia === 0, '🔒 caja cerrada en el servidor y cuadra');
     await p.click('#ccVerDia'); await p.waitForTimeout(1500);
     ok(await p.locator('#cjCerrado').count() === 1 && await p.locator('#cjCerrar').count() === 0, 'el día se ve 🔒 cerrado');
     await t.foto('g191-dia'); ok(await t.anchoOk(p), 'ancho ok');
@@ -66,9 +70,9 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     await p.click('#cjModo .chip:has-text("Por mes")'); await p.waitForTimeout(1200);
     await p.goto(t.base + '/app/#inicio'); await p.waitForTimeout(800); await p.goto(t.base + '/app/#caja'); await p.waitForTimeout(1500);
     ok(await p.locator('#cjDiaBal').count() === 0 && /Balance del mes/.test(await p.locator('.kpi.hero').innerText()), 'volver a "por mes" también se recuerda');
-    // mes de ayer: el día cerrado lleva 🔒
-    await p.goto(t.base + '/app/#caja/' + ayer.slice(0, 7)); await p.waitForTimeout(1500);
-    ok(await p.locator('#cjDias [data-dia="' + ayer + '"] .tag[title="Día cerrado"]').count() === 1, 'en el mes, el día cerrado lleva 🔒');
+    // mes de hoy: el día con la caja cerrada lleva 🔒 (G198 #20: se cerró hoy)
+    await p.goto(t.base + '/app/#caja/' + hoy.slice(0, 7)); await p.waitForTimeout(1500);
+    ok(await p.locator('#cjDias [data-dia="' + hoy + '"] .tag[title="Día cerrado"]').count() === 1, 'en el mes, el día cerrado lleva 🔒');
     const err = t.errores.filter((e) => !/favicon|ERR_|turnstile/i.test(e));
     ok(!err.length, 'sin errores de consola ' + err.slice(0, 3).join(' | '));
   } catch (e) { console.log('✗ ERROR', e.message); f++; }

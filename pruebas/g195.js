@@ -62,7 +62,7 @@ async function migracionBarberia() {
     const adm = (expr, args) => como(ADM, expr, args);
     // 1) Registro
     const R = await su("select clave, prendido, premium from public.cfx_modulos_registro order by orden");
-    ok(R.length === 21 && R.every((x) => x.prendido), '📋 Despega: 21 fichas en el registro, prendidas como antes');
+    ok(R.length === 22 && R.every((x) => x.prendido), '📋 Despega: 22 fichas (G198: + 💵 caja) en el registro, prendidas como antes');
     ok(R.filter((x) => x.premium).map((x) => x.clave).sort().join() === 'cupones,equipo,estadisticas', '⭐ Premium de fábrica: 📈 estadísticas · 🏷️ cupones · 🧑‍🍳 equipo');
     // 1 b) 🆕 módulo nuevo: trae su ficha y se registra solo → APAGADO, de pago, precio general; aparece en el CM
     await su("update public.cfx_config set valor = jsonb_set(valor, '{desde}', to_jsonb(now() - interval '1 hour')) where clave = 'modulos_registro'");
@@ -155,7 +155,7 @@ async function migracionBarberia() {
     const lp = await su("select count(*)::int n from public.cfx_modulos_negocio where modulo = 'promos' and hasta = 'infinity'");
     ok(lt.negocios >= 2 && lp[0].n === lt.negocios, '🎁 regalo en lote PARA SIEMPRE a los Free (' + lt.negocios + ')');
     const M = await adm('public.cfx_modulos_metricas()');
-    ok(M.modulos.length === 21 && M.ingresos_mes >= 800, '📊 métricas por módulo (ingresos del mes ' + M.ingresos_mes + ')');
+    ok(M.modulos.length === 22 && M.ingresos_mes >= 800, '📊 métricas por módulo (ingresos del mes ' + M.ingresos_mes + ')');
     ok(/Sin acceso/.test(await falla(su('select public.cfx_tunel_modulos()'))), '🔧 túnel de módulos: sin llave, nada');
     // 13) 🔀 transición: vista previa y prender
     await su("update public.cfx_config set valor = valor || '{\"activo\": false}' where clave = 'modulos_venta'");
@@ -207,7 +207,7 @@ async function panelCM() {
     await card.locator('[data-a=con]').click(); await p.waitForTimeout(400);
     await p.fill('dialog #ce', ADM); await p.fill('dialog #cp', 'admin123'); await p.click('dialog #cok'); await p.waitForTimeout(2500);
     await card.locator('[data-a=mod]').click(); await p.waitForTimeout(2500);
-    ok(/Módulos/.test(await p.locator('[data-s].on').textContent()) && await p.locator('#ctlCuerpo [data-ficha]').count() === 21, '🛸 Apps → 🧩 Módulos lleva a Control → 🧩 Módulos (21 fichas)');
+    ok(/Módulos/.test(await p.locator('[data-s].on').textContent()) && await p.locator('#ctlCuerpo [data-ficha]').count() === 22, '🛸 Apps → 🧩 Módulos lleva a Control → 🧩 Módulos (22 fichas)');
     await p.click('#mCuerpo [data-f=premium]'); await p.waitForTimeout(300);
     ok(await p.locator('#ctlCuerpo [data-ficha]').count() === 3, '🛸 filtro ⭐ Premium: 3');
     await p.click('#ctlCuerpo [data-ficha=cupones]'); await p.waitForTimeout(400);

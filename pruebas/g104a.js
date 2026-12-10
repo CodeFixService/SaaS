@@ -21,11 +21,11 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     // 🧩 Más muestra los 3 y la tienda los vende
     await p.goto(t.base + '/app/#mas'); await p.waitForTimeout(1800); await t.sinModales(p);
     const mas = await p.locator('main').innerText();
-    ok(/Cuentas por pagar/.test(mas) && /Cierre de caja/.test(mas) && /Aviso de vencimiento/.test(mas), '📋 Más → los 3 módulos nuevos');
+    ok(/Cuentas por pagar/.test(mas) && /Cierre de caja|Caja: abrir y cerrar/.test(mas) && /Aviso de vencimiento/.test(mas), '📋 Más → los 3 módulos nuevos');
     await su("update public.cfx_config set valor = jsonb_set(valor, '{activo}', 'true') where clave = 'modulos_venta'");
     await p.goto(t.base + '/app/#modulos'); await p.reload(); await p.waitForTimeout(2200); await t.sinModales(p);
     const tienda = await p.locator('main').innerText();
-    ok(/Cuentas por pagar/.test(tienda) && /Cierre de caja/.test(tienda) && /Aviso de vencimiento automático/.test(tienda), '🧩 tienda con los 3 módulos nuevos');
+    ok(/Cuentas por pagar/.test(tienda) && /Cierre de caja|Caja: abrir y cerrar/.test(tienda) && /Aviso de vencimiento automático/.test(tienda), '🧩 tienda con los 3 módulos nuevos');
     await t.foto('g104a-tienda'); ok(await t.anchoOk(p), 'ancho ok tienda');
     await su("update public.cfx_config set valor = jsonb_set(valor, '{activo}', 'false') where clave = 'modulos_venta'");
     // 📤 Cuentas por pagar
@@ -53,12 +53,14 @@ let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c
     await su("insert into public.caja (id, negocio, tipo, monto, categoria, medio) values (gen_random_uuid(), $1, 'ingreso', 85000, 'Ventas', 'efectivo'), (gen_random_uuid(), $1, 'gasto', 15000, 'Mercadería', 'efectivo'), (gen_random_uuid(), $1, 'ingreso', 40000, 'Ventas', 'tarjeta')", [neg]);
     await su("insert into public.movimientos (id, negocio, cliente, tipo, signo, monto, medio) values (gen_random_uuid(), $1, $2, 'abono', -1, 30000, 'efectivo')", [neg, cliId]);
     await p.goto(t.base + '/app/#cierre'); await p.reload(); await p.waitForTimeout(2000); await t.sinModales(p);
-    await p.fill('#ccIni', '20000'); await p.fill('#ccCont', '118000'); await p.waitForTimeout(300);
-    ok(/120\.000/.test(await p.locator('#ccEsp').innerText()), '💵 debería haber $120.000 (sin contar la tarjeta)');
-    ok(/Faltan \$?2\.000/.test(await p.locator('#ccDif').innerText()), '⬇️ en vivo: faltan $2.000');
+    // G198 #20: caja universal (🔓 abrir → 🔒 cerrar). Cuenta desde las 00:00 de hoy (lo de recién entra aunque se abra después).
+    await p.fill('#cjIni', '20000'); await p.click('[data-cj="abrir"]'); await p.waitForTimeout(2000);
+    await p.fill('#cjCont', '118000'); await p.waitForTimeout(300);
+    ok(/120\.000/.test(await p.locator('#cjEsp').innerText()), '💵 debería haber $120.000 (sin contar la tarjeta)');
+    ok(/Faltan \$?2\.000/.test(await p.locator('#cjDif').innerText()), '⬇️ en vivo: faltan $2.000');
     await t.foto('g104a-cierre'); ok(await t.anchoOk(p), 'ancho ok cierre');
-    await p.click('#ccGuardar'); await p.waitForTimeout(1500);
-    const ci = (await su('select * from public.cierres_caja where negocio = $1', [neg]))[0];
+    await p.click('[data-cj="cerrar"]'); await p.waitForTimeout(1500);
+    const ci = (await su('select * from public.cfx_caja_turnos where negocio = $1 and cerrada is not null', [neg]))[0];
     ok(ci && ci.esperado === 120000 && ci.contado === 118000 && ci.diferencia === -2000, '🔒 servidor calcula el esperado y guarda −2.000');
     // 🔔 Aviso de vencimiento: cliente con avisos activos y vence mañana
     await su("update public.clientes set saldo = 60000, prox_venc = current_date + 1, aviso_auto = null where id = $1", [cliId]);
