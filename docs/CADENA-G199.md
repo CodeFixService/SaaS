@@ -36,7 +36,13 @@ Riesgos a cubrir: sesión vencida (cuenta.js ya da 7 días offline) · iPhone bo
 7. Respuestas cortas, en español. Nada de datos personales de Josué (correo incluido) en commits ni en el repo (es público).
 
 ## Partes
-- ⬜ **1/6 · Inventario** · Por app (Despega, Barbería, BiciTaller, Estaciona, Billetera): lista de cada escritura (`.rpc/.insert/.update/.delete`) y lectura clave, clasificada 🟢 sin red / 🟡 se confirma después / 🔴 necesita red, con archivo:línea. Va en `docs/OFFLINE-INVENTARIO.md` (una tabla por app, corta). Sin código de apps.
+- ✅ **1/6 · Inventario** · Por app (Despega, Barbería, BiciTaller, Estaciona, Billetera): lista de cada escritura (`.rpc/.insert/.update/.delete`) y lectura clave, clasificada 🟢 sin red / 🟡 se confirma después / 🔴 necesita red, con archivo:línea. Va en `docs/OFFLINE-INVENTARIO.md` (una tabla por app, corta). Sin código de apps.
+  ✅ Rama `claude/g199-p1-inventario-1796882827` (en los 6 repos; solo SaaS cambia). `docs/OFFLINE-INVENTARIO.md`: 🟢135 🟡73 🔴230 📖208 (llamadas distintas, por app con archivo:línea).
+  · Billetera YA tiene cola propia `lc-cola-<uid>` (movimientos y caja) + lecturas guardadas → parte 4 la migra a CFX_COLA sin perder pendientes.
+  · Despega: Caja/Diseños locales en localStorage; caja.json pisa el archivo entero (choca con varios celulares).
+  · BiciTaller usa `.from().insert/update/delete` directo (servicios/promos/bloqueos/notificaciones) → pasarlos a RPC/upsert por id para que sean idempotentes.
+  · Sin g199a.js: parte sin código (la letra a queda para la prueba modo avión de la parte 6).
+
 - ⬜ **2/6 · Núcleo** · `nucleo/cola.js` (CFX_COLA + lecturas guardadas + indicador), agregado a sw.js de las 6 vía sincronizar.py; g199b.js en modo avión.
 - ⬜ **3/6 · Servidor** · `nucleo/sql/cola.sql` (cfx_ops + helper `cfx_op_hecha/guardar`) y `p_op_id` en las RPC 🟢 de las 5 apps (instalar.sql/schema de cada una); probado en la base local.
 - ⬜ **4/6 · Piloto: Billetera + Despega** · Billetera completa por CFX_COLA. Despega: Caja (ventas/productos) y Diseños pasan a la cola (se mantiene el respaldo diario como red de seguridad).
