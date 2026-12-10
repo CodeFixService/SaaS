@@ -58,7 +58,12 @@ las pruebas sueltas (g199b…f, g200, central.js) se miran SOLO si una global fa
   - ⚠️ `versiones.py` NO sube `bd` → subida +1 a mano en los lugares de PROMPT.md (VERSIONES), porque main (G200) ya la había subido y G199 agrega `cola.sql` al núcleo: CM bd 4.90 · Despega 6.16 · Barbería 3.46 · Billetera 98 · BiciTaller 2.92 (`generar.mjs`) · Estaciona 93.
   - `notas` de version.json = las de main (⚡ Optimizar); el paso 6 puede sumar "📴 sin internet" si quiere.
   - Chequeos: node --check, diff --check, sin marcas ✔.
-- ⬜ **5/6 · Las 3 pruebas globales** (base local; arranca con INDUCCION §2). Ninguna otra.
+- ✅ **5/6 · Las 3 pruebas globales** · rama `claude/g201-p5-pruebas-1796915600` (en los 6 repos; solo SaaS cambia).
+  - G1 · Base ✅: `instalar.sql` de las 6 corrió 2 veces seguidas sin ERROR (solo NOTICE "already exists"); en las 6: `cfx_ops` + `cfx_opt_historial`, 4 `cfx_op*` + 17 `cfx_opt_*`.
+  - G2 · Sin internet ✅: `node pruebas/g199g.js` completa (g199b en las 6 + g199c…f) → "✓ g199g OK" (~2 min).
+  - G3 · Lo de main ✅: nueva `pruebas/g201.js` (g199a + g200 + g200_ui a 320 px) → "✓ g201 OK".
+  - ⚠️ g199a fallaba (ficha promos prendida): tomaba la base vieja de `origin/main~1`, que desde G200 ya trae 📣 → falso negativo de la prueba. Arreglo: base vieja fija `8a5fabb~1` (antes de G199 a). Código sin cambios.
+  - (Referencia de lo que era el paso:) Las 3 pruebas globales (base local; arranca con INDUCCION §2). Ninguna otra.
   1. **G1 · Base**: `instalar.sql`/`schema.sql` de las 6 corre 2 veces seguidas en la base local sin error (re-ejecutable; `cfx_op` y `cfx_opt_*` existen juntos).
   2. **G2 · Sin internet**: `node pruebas/g199g.js` (modo avión de las 6). Si es larga, recortarla a 3 verificaciones: ⏳ sin red en las 6 → sube 1 sola vez por `cfx_op` → rechazo ⚠️ con motivo (Barbería hora tomada).
   3. **G3 · Lo de main sigue**: `node pruebas/g199a.js` (📣 promos Estaciona) + `node pruebas/g200*.js` si existe (⚡ Optimizar). Si hay más de una, juntar en `pruebas/g201.js` con 3 verificaciones.

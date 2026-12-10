@@ -5,8 +5,8 @@ const db = 'g199a';
 let fallas = 0;
 const ok = (c, m) => { if (!c) { fallas++; console.log('FALLA: ' + m); } else console.log('ok', m); };
 const q = (s) => { try { return execSync(PSQL + db, { input: s, stdio: ['pipe', 'pipe', 'pipe'] }).toString().trim(); } catch (e) { return 'ERROR'; } };
-// Base como la de hoy (main) y encima la nueva: así llega a las bases reales.
-execSync('rm -rf /tmp/g199a_viejo && mkdir -p /tmp/g199a_viejo/supabase && git -C /home/user/Estacionamiento show origin/main~1:supabase/instalar.sql > /tmp/g199a_viejo/supabase/instalar.sql');
+// Base como la de antes de G199 a (8a5fabb~1, fijo: main~1 se movió con G200) y encima la nueva: así llega a las bases reales.
+execSync('rm -rf /tmp/g199a_viejo && mkdir -p /tmp/g199a_viejo/supabase && git -C /home/user/Estacionamiento show 8a5fabb~1:supabase/instalar.sql > /tmp/g199a_viejo/supabase/instalar.sql');
 execSync(__dirname + '/base.sh /tmp/g199a_viejo ' + db, { stdio: 'ignore' });
 const nueva = () => execSync("sed -E 's/create extension if not exists (http|pg_cron|pg_net)[^;]*;/create schema if not exists extensions;/I' /home/user/Estacionamiento/supabase/instalar.sql > /tmp/instalar_" + db + '.sql && ' + PSQL + db + ' -f /tmp/instalar_' + db + '.sql', { stdio: 'ignore' });
 nueva();
