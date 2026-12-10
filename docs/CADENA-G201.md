@@ -1,0 +1,53 @@
+# ⛓️ CADENA G201 · Publicar G199 "apps sin internet" en main (6 chats seguidos, cada uno lanza el siguiente)
+
+Pedido de Josué (10/12/2026): revisar lo pendiente (G199 sin internet, terminado en ramas) y publicarlo con un plan de 6 pasos automáticos.
+**El paso 6 sube directo a main.** Contexto mínimo. **Solo 3 pruebas globales** (paso 5); NO correr las baterías de la base:
+las pruebas sueltas (g199b…f, g200, central.js) se miran SOLO si una global falla, y solo la del área que falló.
+
+## Punto de partida (revisado en el paso 0)
+- Rama G199: `claude/g199-p6-barberia-cierre-1796909314` (en los 6 repos; trae partes 1–5). Informe: `docs/G199-INFORME.md`.
+- main avanzó DESPUÉS con G200 ⚡ Optimizar (núcleo 4.05, `optimizar.sql`) y G199 a 📣 (promos → Estaciona). La rama NO tiene eso → hay que unir.
+- Choques al unir main en la rama (git merge-tree):
+  - SaaS: `PROMPT.md`, `nucleo/sincronizar.py`, `supabase/instalar.sql`, `pruebas/g199a.js` (add/add: dos pruebas distintas con el mismo nombre).
+  - Aplicaciones, Emprendedor, Barberia, Estacionamiento: `supabase/instalar.sql`.
+  - Taller: `supabase/schema.sql`, `supabase/instalar.sql`, `supabase/functions/servidor/instalar.ts` (generados: `node supabase/generar.mjs`).
+- Casi todo choque de SQL es el bloque del núcleo (`cola.sql` vs `optimizar.sql`) + líneas de versión → se arregla regenerando, no a mano.
+
+## Decisiones ya tomadas (no re-preguntar)
+- 🔀 **Unir main en la rama (merge, nunca rebase ni force-push).** En el bloque del núcleo y en las versiones gana lo de main; después se agrega lo de G199 (cola.sql + SQL propio de cada app) y se regenera con `sincronizar.py`.
+- 🧪 `pruebas/g199a.js` de main (📣 promos) se queda con su nombre. La de la rama (modo avión de las 6) pasa a `pruebas/g199g.js`.
+- 🗄️ SQL solo en la base local (INDUCCION §2, `./base.sh`). **NUNCA** en los Supabase de producción (entra con Cloudflare Listo + Actualizar base).
+- 🔢 Versiones: UNA vez, en el paso 4, con `python3 SaaS/nucleo/versiones.py --subir` en las 6 (código + bd: cambió el SQL del núcleo). Nunca a mano.
+- 🛡️ Nada de lo que existe se pierde: G200, G199 a y G199 sin internet quedan los tres.
+
+## Reglas para cada chat (cortas: ahorrar contexto)
+1. Lee SOLO este archivo y las líneas de `SaaS/PROMPT.md` que necesites (PUBLICAR / VERSIONES / REGLAS). No leas APP.md, PLAN.md ni informes salvo que un choque lo pida.
+2. Repos en /home/user: SaaS, Aplicaciones, Barberia, Emprendedor, Taller, Estacionamiento. Si falta: `add_repo` (owner CodeFixService, access push) y clónalo en /home/user/<Nombre> **sin** `--depth 1` (hace falta la historia para unir).
+3. Rama: en cada repo parte de la rama del paso anterior (`git fetch origin <RAMA_ANTERIOR> && git checkout -B <tu rama de sesión> FETCH_HEAD`; si no existe en ese repo, usa `claude/g199-p6-barberia-cierre-1796909314`). Empuja SOLO a tu rama de sesión, en los 6 repos aunque no los toques.
+4. 🧪 Pasos 1–4: **cero pruebas** de navegador o de base. Solo chequeos baratos: `node --check` de los .js tocados, `git diff --check`, sin marcas `<<<<<<<` (`git grep -n '^<<<<<<<\|^>>>>>>>'`). Las 3 pruebas son del paso 5.
+5. Núcleo tocado → scratchpad/sync con symlinks (saas Aplicaciones barberia emprendedor taller estacionamiento) → `python3 SaaS/nucleo/sincronizar.py <sync>` → `git checkout icons/badge.png`.
+6. Si un permiso bloquea: NO rodearlo; anotarlo en "Bloqueado" y seguir con lo demás.
+7. Marca tu paso ✅ aquí abajo con tu rama y 1 línea por cosa hecha/decidida. Commit + push.
+8. Al terminar, lanza el siguiente con `create_session` (mismo entorno, sin source_url), title "CodeFix G201 · Paso N/6", prompt:
+   `Continúa la CADENA G201 (publicar G199 sin internet). Eres el paso N de 6. Rama anterior: <TU_RAMA>. Lee SaaS/docs/CADENA-G201.md en esa rama (git fetch origin <TU_RAMA> en /home/user/SaaS y checkout) y sigue sus reglas.`
+   Si create_session falla, deja ese prompt en tu respuesta final para que Josué lo pegue.
+9. Respuestas cortas, en español. Nada de datos personales de Josué (correo incluido) en commits ni en el repo (es público).
+
+## Pasos
+- ⬜ **1/6 · Núcleo (SaaS)** · `git merge origin/main` en SaaS. `nucleo/sincronizar.py`: lista con `cola.sql` Y `optimizar.sql` (orden de main + cola). `supabase/instalar.sql`: lo de main + regenerar núcleo. `PROMPT.md`: lo de main + la línea G199 de la rama. `pruebas/g199a.js` = el de main; el de la rama → `pruebas/g199g.js` (corregir su comentario de uso). Núcleo = 4.05 de main (sin subir aún). NO correr sincronizar sobre las otras 5 todavía.
+- ⬜ **2/6 · Despega + Billetera** (Aplicaciones, Emprendedor) · `git merge origin/main`; en `supabase/instalar.sql` quedarse con main en el bloque del núcleo y versiones, conservar el SQL propio de G199 (Despega: `caja_registros`, `caja_registro_guardar`, `caja_registros_desde`). Luego `sincronizar.py` solo con saas + estos 2 en el sync.
+- ⬜ **3/6 · BiciTaller + Estaciona** (Taller, Estacionamiento) · igual que el 2. Taller: arreglar `schema.sql` (conservar `taller_fila_guardar/borrar`) y regenerar `instalar.sql` + `functions/servidor/instalar.ts` con `node supabase/generar.mjs` (no editarlos a mano). `sincronizar.py` con saas + estos 2.
+- ⬜ **4/6 · Barbería + versiones** · `git merge origin/main` en Barberia (mismo criterio). Luego `sincronizar.py` con las 6 juntas (1 vez) + `git checkout icons/badge.png` y `python3 SaaS/nucleo/versiones.py --subir` en las 6 (núcleo y bd). `versiones.py` sin argumentos = sin diferencias.
+- ⬜ **5/6 · Las 3 pruebas globales** (base local; arranca con INDUCCION §2). Ninguna otra.
+  1. **G1 · Base**: `instalar.sql`/`schema.sql` de las 6 corre 2 veces seguidas en la base local sin error (re-ejecutable; `cfx_op` y `cfx_opt_*` existen juntos).
+  2. **G2 · Sin internet**: `node pruebas/g199g.js` (modo avión de las 6). Si es larga, recortarla a 3 verificaciones: ⏳ sin red en las 6 → sube 1 sola vez por `cfx_op` → rechazo ⚠️ con motivo (Barbería hora tomada).
+  3. **G3 · Lo de main sigue**: `node pruebas/g199a.js` (📣 promos Estaciona) + `node pruebas/g200*.js` si existe (⚡ Optimizar). Si hay más de una, juntar en `pruebas/g201.js` con 3 verificaciones.
+  - Si una global falla → correr SOLO la prueba suelta de esa área (g199b…f / g200) para ubicar, arreglar, y volver a correr esa global. Anotar qué falló aquí.
+- ⬜ **6/6 · Publicar en main** · Si el paso 5 quedó ✅: en cada uno de los 6 repos `git push origin HEAD:main` (los 5 de apps primero, SaaS al final) y luego push a la rama de sesión.
+  Si main cambió entre medio: `git fetch origin main && git merge origin/main` + `node --check` y reintentar (NUNCA force-push; si algo se rompe: `git revert` en main).
+  `PROMPT.md`: HECHO += "G201 · G199 sin internet publicado (6 apps)"; PENDIENTE DE JOSUÉ arriba de todo = los pasos de abajo. Marcar esta cadena ✅.
+  Cierre: informe corto como página privada (artifact) + aviso al teléfono, con los pasos de Josué:
+  1) Cloudflare → **Listo** en las 6 · 2) en cada app Ajustes → **Actualizar base** (o esperar) · 3) teléfono: modo avión → anotar → "1 pendiente" → quitar modo avión → sube solo · 4) clientes con iPhone: **instalar la app** · 5) LANZAMIENTO "G200" y "G199 a" siguen pendientes como antes.
+
+## Bloqueado
+(nada aún)
