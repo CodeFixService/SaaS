@@ -33,7 +33,9 @@ Foto: `SALIDA=<scratchpad> node SaaS/tunel/fallas.mjs foto <app> <id>` (app: saa
 8. Respuestas cortas, en español. Nada de datos personales de Josué (correo incluido) en commits ni en el repo (es público).
 
 ## Pasos
-- ⬜ **1/6 · Despega: barra fija + texto de packs** · #24 ↩️ (sin parpadeo al hacer scroll largo) + #27 (texto de cupos de packs no se corta).
+- ✅ **1/6 · Despega: barra fija + texto de packs** · rama `claude/g203-paso1-despega` (en los 6 repos)
+  - #24: `Aplicaciones/shared/config.js` → `window.CFX_BARRA_FIJA = true` (el núcleo `barra.js` ya lo respeta: la barra de abajo de Despega ya no se esconde/aparece con el scroll → no parpadea). Núcleo sin cambio de conducta en las otras apps.
+  - #27: núcleo `equipos.js` (chips +1/+3/+5 "Para partir/Más elegido/Equipo grande"): botón en columna (número arriba, texto abajo), padding 6px 4px, sin cortar palabras → cabe en 320 px. Sincronizado a las 6 (núcleo 4.05).
 - ⬜ **2/6 · Despega: buscar una sola vez** · #25 ↩️ (🔎 solo arriba de la lista de ajustes; quitarla de dentro de cada opción, ➕ y ⋯). Si es del núcleo (CFX_FILTRO) → núcleo + sincronizar.
 - ⬜ **3/6 · BiciTaller: Premium a $0** · #22 ↩️ (precio 0 activa sin pago y no queda pegado; precio >0 igual que antes). SQL solo si hace falta (re-ejecutable, schema.sql → `node supabase/generar.mjs`).
 - ⬜ **4/6 · CM: razón social** · #8 (aviso dice dónde; si es simple, campo en el CM guardado en la base con `empresa.js` de respaldo).
