@@ -46,15 +46,9 @@ Foto: `SALIDA=<scratchpad> node SaaS/tunel/fallas.mjs foto <app> <id>` (app: saa
   - #9: causa → con Premium el núcleo `premium.js` pintaba el ➕ **dorado fijo** (celular y PC), por eso no seguía el color elegido; en ReservaAki se veía con el color de la app. Núcleo `premium.js`: fuera las reglas doradas del ➕ (queda `var(--brand)` de `tema.css` + degradado `--cfx-marca2` si hay; Premium se nota en la cinta dorada de arriba). `ayuda.js` `pintarCols`: el `--cfx-mas-ink` (color del +) se calcula sobre el color de la app también con Premium. Sincronizado a las 6.
   - Versiones (versiones.py --subir, las 6): CM 6.32 · Despega 7.64 · Reservaki 4.25 · Billetera 1.21.179 · BiciTaller 3.106 · Estaciona 2.94.
   - `bd` (SQL cambió en 3 y 4), a mano con Edit puntual: CM 4.91 · Despega 6.17 · Reservaki 3.47 · Billetera 99 · BiciTaller 2.94 (+ generar.mjs; version.json traía 2.92 atrasado) · Estaciona 94 (`config.js BD: 28` es el mínimo, sin tocar).
-- ⬜ **6/6 · 5 pruebas globales + main + túnel** (base local; INDUCCION §2). Ninguna otra prueba.
-  1. **G1 · Sintaxis**: `node --check` de todos los .js cambiados vs main en los 6 repos + `versiones.py` sin args OK.
-  2. **G2 · Base**: el SQL de las apps que cambiaron SQL corre 2 veces seguidas sin ERROR (si ninguna cambió SQL: solo Taller `schema.sql`).
-  3. **G3 · Despega**: `pruebas/g203.js` (Playwright, 320 px oscuro): la barra de abajo no cambia de visibilidad en un scroll largo · texto de packs sin cortar (scrollWidth ≤ clientWidth) · 🔎 aparece 1 sola vez en Ajustes.
-  4. **G4 · BiciTaller**: misma g203.js: Premium del cliente con precio 0 se activa y la ventana se cierra.
-  5. **G5 · CM + ➕**: misma g203.js: el aviso de razón social nombra dónde ponerla · el ➕ del menú usa el color de la app (cambiar el color cambia el ➕) en 2 apps.
-  Si todo ✅: en cada repo `git push origin HEAD:main` (las 5 apps primero, SaaS al final; si main se movió: `git fetch origin main && git merge origin/main`, `node --check`, reintentar; NUNCA force-push; si algo se rompe: `git revert`).
-  Luego: túnel `listo` para cada falla arreglada · `PROMPT.md`: HECHO += "G203 · fallas túnel (Despega #24 #25 #27, BiciTaller #22, CM #8 #9)" y PENDIENTE DE JOSUÉ arriba = Cloudflare Listo en las apps tocadas (+ Actualizar base si hubo SQL) + revisar en el CM las fallas 🔧 y cerrarlas · marcar esta cadena ✅.
-  Cierre: informe corto como página privada (artifact) + aviso al teléfono con los pasos de Josué.
+- ✅ **6/6 · 5 pruebas globales + main + túnel** · rama `claude/g203-paso6-main` (en los 6 repos) · **publicado en main (los 6)**
+  - G1 Sintaxis ✅ (`node --check` de 43 .js cambiados vs main en los 6 + `versiones.py` al día) · G2 Base ✅ (instalar.sql de las 6 corre 2 veces sin ERROR; `cfx_premium_gratis` y `cfx_empresa` creadas).
+  - G3 Despega ✅ (barra fija en 37 pasos de scroll, 0 cambios · packs +1/+3/+5 sin cortar ni partir palabras · 🔎 1 sola vez arriba, negocio y cliente) · G4 BiciTaller ✅ (precio $0 → "Activar Premium gratis" → "Eres Premium hasta…" → Continuar cierra) · G5 ✅ (aviso CM "Dónde: … Pagos → 🏢 Datos de tu empresa" + ✏️ enfoca el campo · ➕ sigue el color con Premium en Despega y CM). Prueba: `pruebas/g203.js`.
 
 ## Bloqueado
 (nada aún)
