@@ -1,0 +1,52 @@
+# ⛓️ CADENA G203 · Fallas nuevas del túnel (6 chats seguidos, cada uno lanza el siguiente)
+
+Pedido de Josué (11/12/2026): revisar las fallas nuevas y arreglarlas en 6 pasos automáticos. **El paso 6 sube directo a main.**
+Contexto mínimo. **5 pruebas globales en el paso 6** y nada más. Las pruebas sueltas de la base se corren solo si una global falla, y solo la de esa área.
+
+## Fallas (leídas con `node tunel/fallas.mjs` el 11/12 03:20)
+Foto: `SALIDA=<scratchpad> node SaaS/tunel/fallas.mjs foto <app> <id>` (app: saas, Aplicaciones, taller). **Mírala antes de arreglar** (3 son ↩️ "sigue fallando": el arreglo de G202 no bastó).
+- Despega #24 ↩️: el **menú/botón de abajo sigue parpadeando**; tras cierto scroll hacia abajo no queda fijo. Debe quedar fijo (sin ocultar/mostrar con el scroll, o con histéresis real). Ver qué hizo G202 2/6 (`git show 7f0c4c0 --stat` en Aplicaciones/SaaS) y por qué no bastó.
+- Despega #25 ↩️ (cliente /#cuenta y negocio Ajustes): la barra 🔎 Buscar **aparece debajo en cada opción** del menú de ajustes (botón ➕ y los 3 puntos). Debe salir **una sola vez, arriba** de la lista de ajustes, no repetida dentro de cada opción/ventana.
+- Despega #27 (negocio, Ajustes): el texto con la **cantidad de cupos/"quiero" de los packs** se ve **cortado** → que envuelva/quepa en 320 px.
+- BiciTaller #22 ↩️ (cliente /cliente/): si el **precio de la cuenta de cliente es 0** (promoción), comprar Premium se pega; con 1 funciona. Precio 0 → activar directo sin pasar por el pago (o el camino gratis que ya exista), con mensaje claro.
+- CM #8 (admin /admin/): el aviso "falta razón social" no dice **dónde** ponerla (hoy va en `shared/empresa.js` / `nucleo/empresa.js`, código). Que el aviso diga exactamente dónde y, si es simple, que se pueda **escribir desde el CM** (Ajustes/Pagos) guardado en la base, usando `empresa.js` como respaldo.
+- CM #9 (admin): el **botón grande ➕ del menú de abajo** en ReservaAki cambia de color según el color elegido de la app. Hacer lo mismo **en las 6 apps** (usar `var(--cfx-*)` del tema; ReservaAki como base). Si el menú es del núcleo → núcleo + sincronizar.
+
+## Decisiones ya tomadas (no volver a preguntar)
+- 🧪 **Pasos 1–5: cero pruebas** de navegador o de base. Solo chequeos baratos: `node --check` de los .js tocados, `git diff --check`, sin marcas `<<<<<<<`.
+- 🧪 **Paso 6: 5 pruebas globales** (abajo) y ninguna más. Si una falla → solo la prueba suelta de esa área, arreglar, repetir esa global.
+- 🗄️ SQL solo en la base local (INDUCCION §2, `./base.sh`). **NUNCA** en los Supabase de producción.
+- 🔢 Versiones: UNA vez, en el paso 5, con `python3 SaaS/nucleo/versiones.py --subir <apps tocadas>` (+ `bd` solo si cambió SQL, según VERSIONES de PROMPT.md). Nunca a mano.
+- 🔧 Túnel: marcar `listo` SOLO en el paso 6, después de publicar.
+- 🧩 Respetar REGLAS de PROMPT.md (CFX_FILTRO para buscar, colores var(--cfx-*), 320 px y oscuro, núcleo → sincronizar.py).
+
+## Reglas para cada chat (cortas: ahorrar contexto)
+1. Lee SOLO este archivo y las líneas de `SaaS/PROMPT.md` que necesites (REGLAS / VERSIONES / PUBLICAR). No leas APP.md, PLAN.md ni informes salvo que la falla lo pida. Busca con grep, no leas archivos enteros.
+2. Repos en /home/user: SaaS, Aplicaciones, Barberia, Emprendedor, Taller, Estacionamiento. Si falta: `add_repo` (owner CodeFixService, access push) y clónalo en /home/user/<Nombre> (`--depth 30` basta).
+3. Rama: en cada repo parte de la rama del paso anterior (`git fetch origin <RAMA_ANTERIOR> && git checkout -B <tu rama de sesión> FETCH_HEAD`; si no existe en ese repo, parte de `origin/main`). Empuja SOLO a tu rama de sesión, **en los 6 repos aunque no los toques** (así el siguiente siempre encuentra la rama).
+4. Núcleo tocado → scratchpad/sync con symlinks (saas Aplicaciones barberia emprendedor taller estacionamiento) → `python3 SaaS/nucleo/sincronizar.py <sync>` → `git checkout icons/badge.png`.
+5. Si un permiso bloquea o una falla no se entiende sin preguntar: NO rodearlo; anotarlo en "Bloqueado" y seguir con lo demás.
+6. Marca tu paso ✅ aquí abajo con tu rama y 1 línea por falla (qué archivo/qué cambió). Commit + push.
+7. Al terminar, lanza el siguiente con `create_session` (mismo entorno, sin source_url), title "CodeFix G203 · Paso N/6", prompt:
+   `Continúa la CADENA G203 (fallas nuevas del túnel). Eres el paso N de 6. Rama anterior: <TU_RAMA>. Lee SaaS/docs/CADENA-G203.md en esa rama (git fetch origin <TU_RAMA> en /home/user/SaaS y checkout) y sigue sus reglas.`
+   Si create_session falla, deja ese prompt en tu respuesta final para que Josué lo pegue.
+8. Respuestas cortas, en español. Nada de datos personales de Josué (correo incluido) en commits ni en el repo (es público).
+
+## Pasos
+- ⬜ **1/6 · Despega: barra fija + texto de packs** · #24 ↩️ (sin parpadeo al hacer scroll largo) + #27 (texto de cupos de packs no se corta).
+- ⬜ **2/6 · Despega: buscar una sola vez** · #25 ↩️ (🔎 solo arriba de la lista de ajustes; quitarla de dentro de cada opción, ➕ y ⋯). Si es del núcleo (CFX_FILTRO) → núcleo + sincronizar.
+- ⬜ **3/6 · BiciTaller: Premium a $0** · #22 ↩️ (precio 0 activa sin pago y no queda pegado; precio >0 igual que antes). SQL solo si hace falta (re-ejecutable, schema.sql → `node supabase/generar.mjs`).
+- ⬜ **4/6 · CM: razón social** · #8 (aviso dice dónde; si es simple, campo en el CM guardado en la base con `empresa.js` de respaldo).
+- ⬜ **5/6 · ➕ del color de la app en las 6 + versiones** · #9 (ReservaAki como base). Luego **versiones UNA vez** en todas las apps tocadas en 1–5.
+- ⬜ **6/6 · 5 pruebas globales + main + túnel** (base local; INDUCCION §2). Ninguna otra prueba.
+  1. **G1 · Sintaxis**: `node --check` de todos los .js cambiados vs main en los 6 repos + `versiones.py` sin args OK.
+  2. **G2 · Base**: el SQL de las apps que cambiaron SQL corre 2 veces seguidas sin ERROR (si ninguna cambió SQL: solo Taller `schema.sql`).
+  3. **G3 · Despega**: `pruebas/g203.js` (Playwright, 320 px oscuro): la barra de abajo no cambia de visibilidad en un scroll largo · texto de packs sin cortar (scrollWidth ≤ clientWidth) · 🔎 aparece 1 sola vez en Ajustes.
+  4. **G4 · BiciTaller**: misma g203.js: Premium del cliente con precio 0 se activa y la ventana se cierra.
+  5. **G5 · CM + ➕**: misma g203.js: el aviso de razón social nombra dónde ponerla · el ➕ del menú usa el color de la app (cambiar el color cambia el ➕) en 2 apps.
+  Si todo ✅: en cada repo `git push origin HEAD:main` (las 5 apps primero, SaaS al final; si main se movió: `git fetch origin main && git merge origin/main`, `node --check`, reintentar; NUNCA force-push; si algo se rompe: `git revert`).
+  Luego: túnel `listo` para cada falla arreglada · `PROMPT.md`: HECHO += "G203 · fallas túnel (Despega #24 #25 #27, BiciTaller #22, CM #8 #9)" y PENDIENTE DE JOSUÉ arriba = Cloudflare Listo en las apps tocadas (+ Actualizar base si hubo SQL) + revisar en el CM las fallas 🔧 y cerrarlas · marcar esta cadena ✅.
+  Cierre: informe corto como página privada (artifact) + aviso al teléfono con los pasos de Josué.
+
+## Bloqueado
+(nada aún)
