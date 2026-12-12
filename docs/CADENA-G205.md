@@ -62,13 +62,21 @@ Script: `SaaS/pruebas/universales.js` (lo crea el paso 6; uso `node universales.
   - Barbería `instalar.sql`: negocio = barberia_id (yo_activo/es_staff/bar_tiene), la venta entra a `caja` como antes, copia `bar_giftcards`/`bar_giftcard_usos` → núcleo, `giftcard_*` = atajos (lista sigue devolviendo arreglo). `equipo.js` secGiftcards → `CFX_GIFTCARDS.panel`.
   - BiciTaller `schema.sql` (→ `generar.mjs`): ganchos (negocio = taller_oficina, dueño = es_dueno, venta → caja de mostrador) + ficha `giftcards` al final (APAGADA). `taller.js` Caja: tarjeta 🎁 (dueño o con módulo).
   - SQL de las 6 corrido 2 veces en base local sin ERROR; copia/uso/devolución/gancho probados a mano en Despega. `pruebas/g205d.js` (3 verificaciones) sin correr.
-- ⬜ **5/6 · G199 f 🟢 sueltos + versiones** · en este orden, hasta donde alcance (lo que no, a "Pendiente"): cupones → Barbería/BiciTaller · domicilio → Barbería · presupuesto + garantías → Despega · cuentas_pagar → Despega · antifalta + portafolio → BiciTaller. Reusar el módulo que ya existe en la otra app (núcleo si sirve a 2+). Fichas al final (APAGADO). Prueba `g205e.js`. **Luego versiones** (`versiones.py --subir` de las apps tocadas + `bd` en las 6 si cambió SQL del núcleo).
+- ✅ **5/6 · G199 f 🟢 sueltos + versiones** · rama `claude/g205-paso5` (las 6) · hecho solo 🏷️ cupones → Barbería (lo demás a "Pendiente"):
+  - Núcleo `cupones.js` (`CFX_CUPONES.panel(zona, {rpc, probar})`: crear código + % + vence, lista con usos y borrar; usa `cfx_desc_*` de `sql/fidelidad.sql`, sin SQL nuevo en el núcleo). `ayuda.js` lo carga al abrirlo; `sincronizar.py`: `cupones.js` en OPCIONAL de Aplicaciones/barberia/taller.
+  - Barbería `instalar.sql`: `cupones` en `bar_nuevos()` + ficha al final de la lista G195 (APAGADA); ganchos `cfx_fid_dueno` (negocio = dueño de la barbería activa; owner/admin/socio), `cfx_fid_activo` (= `cfx_modulo_de`), `cfx_fid_cliente`; columnas `reservas.cupon` / `descuento`; `reserva_cupon(token, código)` (anon) rebaja el total una vez y suma el uso; `vista_publica` y `mi_cuenta` traen `cupones` (bar_tiene).
+  - Barbería pantallas: equipo Más → 🏷️ Cupones (solo dueño, upsell si no está), `shared/cuenta.js` NUEVOS + cupones, campo "🏷️ Cupón (opcional)" al confirmar la hora en `b/b.js` (invitado) y `cliente/cliente.js` (con cuenta) → `reserva_cupon` con el token tras reservar.
+  - SQL de Barbería corrido 2 veces en base local sin ERROR; flujo probado a mano (10000 → 8000 con 20 %, 1 uso, no se repite). `pruebas/g205e.js` (3 verificaciones) sin correr.
+  - Versiones: `versiones.py --subir` en las 6 (CM 6.34 · Billetera 1.21.181 · Despega 7.66 · Barbería 4.27 · BiciTaller 3.108 · Estaciona 2.96) + bd en las 6 (Despega 6.18 · CM 4.92 · Barbería 3.48 · Billetera 100 · BiciTaller 2.95 · Estaciona 95; BiciTaller regenerado con `generar.mjs`). `versiones.py` sin diferencias.
 - ⬜ **6/6 · 5 pruebas universales + main** · crear `pruebas/universales.js` (U1–U5) → correr → arreglar lo que falle → `git push origin HEAD:main` en los 6 repos → push a tu rama. Actualizar `SaaS/PROMPT.md` (ESTADO, HECHO G205, PENDIENTE DE JOSUÉ: Cloudflare Listo en las 6 + ⬆️ Actualizar base + CM → Control → 🧩 Módulos: prender y probar contador/resenas/giftcards y los sueltos; ORDEN siguiente = COLA) y `LANZAMIENTO.md` "G205". Respuesta final: el prompt nuevo completo en bloque de código.
 
 ## Pendiente
 - (paso 3) Barbería y BiciTaller siguen con su pantalla vieja del link y su hoja vieja al cliente (funcionan y escriben al núcleo); pasarlas a `CFX_RESENAS.panel/pedir` cuando se toquen.
 
 - (paso 4) `sw.js` no precarga `giftcards.js` (igual que contador/resenas: se carga al abrir). Cuentas borradas: `cfx_giftcards` no tiene FK al negocio (revisar limpieza si hace falta).
+
+- (paso 5) G199 f sin hacer (para la próxima cadena): 🏷️ cupones → BiciTaller (ojo: su total lo recalcula `orden_total(items, plan_desc)`; el cupón debe entrar ahí, no tocando `total` directo; mismo patrón que `reserva_domicilio` con token en `t/index.html`) · 🚐 domicilio → Barbería · ✅ presupuesto + 🛡️ garantías → Despega · 📤 cuentas_pagar → Despega · 💳 antifalta + 🖼️ portafolio → BiciTaller.
+- (paso 5) `sw.js` no precarga `cupones.js` (se carga al abrir, como giftcards). Barbería: el r/ del invitado no muestra el cupón aplicado (solo el total ya rebajado); si el cupón no sirve, el invitado no ve aviso (la hora queda igual).
 
 ## Bloqueado
 (nada aún)
