@@ -1,0 +1,48 @@
+# ⛓️ CADENA G205 · Módulos al núcleo (G199 b, d, e, f) + 5 pruebas universales (6 chats seguidos)
+
+Pedido de Josué (12/12/2026): seguir el ORDEN de `SaaS/PROMPT.md`; Turnstile y la venta de módulos quedan al final (los hace Josué). Dividir en 6 pasos que se lanzan solos; **el paso 6 sube directo a main**. Pruebas: **5 pruebas universales** (abajo), no pruebas exhaustivas.
+Estado al empezar: túnel sin fallas nuevas (12/12: solo Despega #28 y BiciTaller #22 en 🔧 Lista, esperando a Josué). main = G204 (núcleo 4.06).
+Fuente de los bloques: `SaaS/docs/MODULOS.md` §4. Formato/lecciones: `docs/CADENA-G203.md`.
+
+## Decisiones ya tomadas (no volver a preguntar)
+- 🧩 Núcleo primero: motor en `SaaS/nucleo/` (sql + js) → gancho por app (`cfx_<x>_app`, opcional con `to_regprocedure`) → ficha al final de la lista G195 de cada app (`cfx_modulos_fichas`), **llega APAGADO** al precio general. Nada a mano en código (REGLA G195).
+- 🛡️ Unir módulos SIN perder datos ni links: lo viejo de cada app sigue leyéndose (vista/migración re-ejecutable `insert … on conflict do nothing`); nunca `drop table` de datos. Ante la duda: dejar lo viejo y anotar.
+- 🧪 Pasos 1–5: cero pruebas de navegador. Solo chequeos baratos: `node --check` de los .js tocados, `git diff --check`, sin marcas `<<<<<<<`, y el SQL tocado corrido 2 veces en base local (INDUCCION §2) si el entorno lo permite. Cada bloque deja su `pruebas/g205<letra>.js` (máx. 3 verificaciones que FALLEN con lo viejo) **sin correrlo** (lo corre el paso 6 dentro de U5).
+- 🗄️ SQL solo en base local. **NUNCA** en los Supabase de producción.
+- 🔢 Versiones: UNA vez, en el paso 5, con `python3 SaaS/nucleo/versiones.py --subir <apps tocadas>` + `bd` (cambió SQL del núcleo → las 6) según VERSIONES de PROMPT.md. Nunca a mano el version.json solo.
+- Bloque que no cabe en su paso: dejar lo hecho funcionando, anotar lo que falta en "Pendiente" y seguir (no alargar el chat).
+
+## 🧪 Las 5 pruebas universales (U1–U5) · se corren en el paso 6 y desde ahora en TODO cierre de bloque
+Script: `SaaS/pruebas/universales.js` (lo crea el paso 6; uso `node universales.js [U1..U5] [gNNN.js…]`). Si una falla → solo la prueba suelta de esa área, arreglar, repetir esa universal. Nada más.
+- **U1 🧾 Código**: en los 6 repos, `node --check` de todo .js cambiado vs `origin/main` (`.ts` con `node --experimental-strip-types --check`), `git diff --check`, sin `<<<<<<<`, y `python3 SaaS/nucleo/versiones.py` (sin argumentos) sin diferencias.
+- **U2 🗄️ Base**: el SQL de las 6 (instalar.sql; BiciTaller schema.sql) corre 2 veces seguidas en base local sin ERROR (re-ejecutable) y las funciones nuevas existen.
+- **U3 🚪 Arranque**: las 6 apps abren a 320 px en oscuro sin errores de consola ni de página, con el ingreso visible.
+- **U4 🔑 Entrar y recorrer**: ingreso en las 6 (como `g66.js`) y tocar cada pestaña del menú de abajo: cero errores JS y ninguna pantalla vacía o caída.
+- **U5 🆕 Lo nuevo**: las `gNNN.js` del cambio (aquí `g205a.js`…`g205e.js`), cada una con máx. 3 verificaciones.
+
+## Reglas para cada chat (cortas: ahorrar contexto)
+1. Lee SOLO este archivo y las líneas de `SaaS/PROMPT.md` que necesites (REGLAS / VERSIONES / PUBLICAR). APP.md solo del repo que tocas y solo con grep. Busca con grep, no leas archivos enteros.
+2. Repos en /home/user: SaaS, Aplicaciones, Barberia, Emprendedor, Taller, Estacionamiento. Si falta: `add_repo` (owner CodeFixService, access push) y `git clone --depth 30` en /home/user/<Nombre>.
+3. Rama: en cada repo parte de la rama del paso anterior (`git fetch origin <RAMA_ANTERIOR> && git checkout -B <tu rama de sesión> FETCH_HEAD`; si no existe en ese repo, parte de `origin/main`). Empuja SOLO a tu rama de sesión, **en los 6 repos aunque no los toques**. **Main SOLO en el paso 6.**
+4. Núcleo tocado → scratchpad/sync con symlinks (saas Aplicaciones barberia emprendedor taller estacionamiento) → `python3 SaaS/nucleo/sincronizar.py <sync>` → `git checkout icons/badge.png` en cada repo.
+5. Si un permiso bloquea o algo no se entiende sin preguntar: NO rodearlo; anotarlo en "Bloqueado" y seguir.
+6. Marca tu paso ✅ aquí abajo con tu rama y 1 línea por cosa hecha (archivo/qué cambió). Commit + push.
+7. Al terminar, lanza el siguiente con `create_session` (mismo entorno, sin source_url), title "CodeFix G205 · Paso N/6", prompt:
+   `Continúa la CADENA G205 (módulos al núcleo + 5 pruebas universales). Eres el paso N de 6. Rama anterior: <TU_RAMA>. Lee SaaS/docs/CADENA-G205.md en esa rama (git fetch origin <TU_RAMA> en /home/user/SaaS y checkout) y sigue sus reglas.`
+   Si create_session falla, deja ese prompt en tu respuesta final para que Josué lo pegue.
+8. Respuestas cortas, en español. Nada de datos personales de Josué (correo incluido) en commits ni en el repo (es público).
+
+## Pasos
+- ✅ **0 · Plan** · rama `claude/g205-cadena` (solo SaaS): este archivo + PROMPT.md (ORDEN y 5 pruebas universales).
+- ⬜ **1/6 · G199 b 🧮 contador: motor al núcleo** · `nucleo/sql/contador.sql` + `nucleo/contador.js` tomando como base el contador de Billetera (`grep -rn contador /home/user/Emprendedor --include=*.js --include=*.sql -l`). Gancho `cfx_contador_app(negocio, mes)` → ventas/gastos/cobros. **Billetera pasa a usar el del núcleo sin perder links** (los links viejos siguen abriendo). Sincronizar. Prueba `g205a.js`.
+- ⬜ **2/6 · G199 b 🧮 contador: ganchos** · `cfx_contador_app` en Despega, Barbería, BiciTaller y Estaciona (cada uno con SUS tablas de ventas/gastos/cobros; grep antes) + ficha `contador` al final de la lista G195 de cada una (APAGADO). Prueba `g205b.js`.
+- ⬜ **3/6 · G199 d ⭐ reseñas al núcleo** · unir Barbería + BiciTaller en `nucleo/sql/resenas.sql` + `nucleo/resenas.js` (datos viejos se siguen viendo) → Despega con gancho + ficha `resenas` (APAGADO). Prueba `g205c.js`.
+- ⬜ **4/6 · G199 e 🎁 giftcards al núcleo** · unir Despega + Barbería en `nucleo/sql/giftcards.sql` + `nucleo/giftcards.js` (venta con CFX_VENTA, G194) → BiciTaller con gancho + ficha `giftcards` (APAGADO). Prueba `g205d.js`.
+- ⬜ **5/6 · G199 f 🟢 sueltos + versiones** · en este orden, hasta donde alcance (lo que no, a "Pendiente"): cupones → Barbería/BiciTaller · domicilio → Barbería · presupuesto + garantías → Despega · cuentas_pagar → Despega · antifalta + portafolio → BiciTaller. Reusar el módulo que ya existe en la otra app (núcleo si sirve a 2+). Fichas al final (APAGADO). Prueba `g205e.js`. **Luego versiones** (`versiones.py --subir` de las apps tocadas + `bd` en las 6 si cambió SQL del núcleo).
+- ⬜ **6/6 · 5 pruebas universales + main** · crear `pruebas/universales.js` (U1–U5) → correr → arreglar lo que falle → `git push origin HEAD:main` en los 6 repos → push a tu rama. Actualizar `SaaS/PROMPT.md` (ESTADO, HECHO G205, PENDIENTE DE JOSUÉ: Cloudflare Listo en las 6 + ⬆️ Actualizar base + CM → Control → 🧩 Módulos: prender y probar contador/resenas/giftcards y los sueltos; ORDEN siguiente = COLA) y `LANZAMIENTO.md` "G205". Respuesta final: el prompt nuevo completo en bloque de código.
+
+## Pendiente
+(nada aún)
+
+## Bloqueado
+(nada aún)
