@@ -47,13 +47,20 @@ Script: `SaaS/pruebas/universales.js` (lo crea el paso 6; uso `node universales.
   - Páginas `contador/index.html` (config + supabase + contador.js) en Despega, Barbería, BiciTaller, Estaciona.
   - Panel del dueño: Despega Caja → Reporte (`apps/caja`), Barbería equipo → Caja (dueño), BiciTaller → Caja (dueño), Estaciona Más → 🧮.
   - SQL de las 4 corrido 2 veces en base local sin ERROR; gancho probado a mano en Despega. `pruebas/g205b.js` (3 verificaciones) sin correr.
-- ⬜ **3/6 · G199 d ⭐ reseñas al núcleo** · unir Barbería + BiciTaller en `nucleo/sql/resenas.sql` + `nucleo/resenas.js` (datos viejos se siguen viendo) → Despega con gancho + ficha `resenas` (APAGADO). Prueba `g205c.js`.
+- ✅ **3/6 · G199 d ⭐ reseñas al núcleo** · rama `claude/g205-paso3` (las 6):
+  - `nucleo/sql/resenas.sql`: tabla `cfx_resenas` (negocio = dueño, link; '' = borrado) + `_cfx_resenas_de(n)` (núcleo o, si no hay fila, gancho `cfx_resenas_app(n)` = link viejo de la app), `cfx_resenas_link(n)` público (solo con módulo), `cfx_resenas_estado()` / `cfx_resenas_guardar(link)` (dueño; se puede guardar con el módulo apagado), `_cfx_resenas_poner` interno.
+  - `nucleo/sql/calificaciones.sql`: `cfx_calificar` devuelve `google` (link) si el cliente pone 4-5 ★ y el negocio tiene `resenas`.
+  - `nucleo/resenas.js` (`CFX_RESENAS.pedir(link, {nombre})` hoja al cliente feliz + `.panel(zona, {rpc, probar})` del dueño); `ayuda.js` lo carga al usarlo; `sincronizar.py`: `resenas.sql` en el SQL común y `resenas.js` en OPCIONAL de Aplicaciones/barberia/taller.
+  - Barbería `instalar.sql`: gancho `cfx_resenas_app` (barberias.google_resenas) + copia re-ejecutable al núcleo (on conflict do nothing); `guardar_barberia` también guarda en el núcleo; `mi_cuenta`/`reserva_ver` = link de la barbería o el del núcleo (la columna NO se borra; con 2 barberías manda la de cada una).
+  - BiciTaller `schema.sql` (→ `generar.mjs`): igual (talleres.google_resenas); `taller_google_guardar` copia al núcleo; `reserva_calificar` = columna o núcleo.
+  - Despega: ficha `resenas` al final de la lista G195 (APAGADA); menú del dueño ⭐ Reseñas en Google (`index.html` → `CFX_RESENAS.panel`); cliente que califica 4-5 ★ ve la hoja (`apps/catalogo`, `r/`).
+  - SQL de las 6 corrido 2 veces en base local sin ERROR; funciones probadas a mano. `pruebas/g205c.js` (3 verificaciones) sin correr. `g205b.js` check 1: 🧮 ya no tiene que ser la ÚLTIMA ficha (solo después de cierre_caja).
 - ⬜ **4/6 · G199 e 🎁 giftcards al núcleo** · unir Despega + Barbería en `nucleo/sql/giftcards.sql` + `nucleo/giftcards.js` (venta con CFX_VENTA, G194) → BiciTaller con gancho + ficha `giftcards` (APAGADO). Prueba `g205d.js`.
 - ⬜ **5/6 · G199 f 🟢 sueltos + versiones** · en este orden, hasta donde alcance (lo que no, a "Pendiente"): cupones → Barbería/BiciTaller · domicilio → Barbería · presupuesto + garantías → Despega · cuentas_pagar → Despega · antifalta + portafolio → BiciTaller. Reusar el módulo que ya existe en la otra app (núcleo si sirve a 2+). Fichas al final (APAGADO). Prueba `g205e.js`. **Luego versiones** (`versiones.py --subir` de las apps tocadas + `bd` en las 6 si cambió SQL del núcleo).
 - ⬜ **6/6 · 5 pruebas universales + main** · crear `pruebas/universales.js` (U1–U5) → correr → arreglar lo que falle → `git push origin HEAD:main` en los 6 repos → push a tu rama. Actualizar `SaaS/PROMPT.md` (ESTADO, HECHO G205, PENDIENTE DE JOSUÉ: Cloudflare Listo en las 6 + ⬆️ Actualizar base + CM → Control → 🧩 Módulos: prender y probar contador/resenas/giftcards y los sueltos; ORDEN siguiente = COLA) y `LANZAMIENTO.md` "G205". Respuesta final: el prompt nuevo completo en bloque de código.
 
 ## Pendiente
-(nada aún)
+- (paso 3) Barbería y BiciTaller siguen con su pantalla vieja del link y su hoja vieja al cliente (funcionan y escriben al núcleo); pasarlas a `CFX_RESENAS.panel/pedir` cuando se toquen.
 
 ## Bloqueado
 (nada aún)

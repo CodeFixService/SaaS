@@ -39,7 +39,9 @@ begin
           nullif(left(r ->> 'cliente_ref', 60), ''), p_estrellas, left(trim(coalesce(p_comentario, '')), 300))
   on conflict (ref, de_negocio) do nothing;
   if not found then return jsonb_build_object('ok', false, 'error', 'Ya fue calificado'); end if;
-  return jsonb_build_object('ok', true);
+  -- G205 c ⭐ cliente feliz (4-5 ★): el link de Google del negocio si tiene el módulo 'resenas' (CFX_RESENAS.pedir lo muestra).
+  return jsonb_build_object('ok', true, 'google', case when p_estrellas >= 4 and not coalesce((r ->> 'de_negocio')::boolean, false)
+    and to_regprocedure('public.cfx_resenas_link(uuid)') is not null then public.cfx_resenas_link((r ->> 'negocio')::uuid) end);
 end $$;
 
 -- ¿Ya calificó ese lado? (con el módulo apagado: true, para no pedirlo)

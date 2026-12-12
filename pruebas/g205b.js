@@ -24,7 +24,7 @@ const faltan = [];
 for (const app of ['Aplicaciones', 'Barberia', 'Taller', 'Estacionamiento']) {
   const q = Q(DB[app] = base(app));
   const r = q(`select to_regprocedure('public.cfx_contador_app(uuid,date)') is not null
-    and (select clave from public.cfx_modulos_registro order by orden desc, clave limit 1) = 'contador'
+    and (select orden from public.cfx_modulos_registro where clave = 'contador') > (select orden from public.cfx_modulos_registro where clave = 'cierre_caja')  -- G205 c: ya no es la última (después vienen ⭐ y más)
     and not (select prendido from public.cfx_modulos_registro where clave = 'contador')`);
   if (r !== 't') faltan.push(app);
 }
