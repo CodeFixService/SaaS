@@ -8,13 +8,14 @@ const { execSync } = require('child_process');
 const PSQL = 'psql -h /var/tmp/pgb -p 54329 -U postgres -tA -v ON_ERROR_STOP=1 -q -d ';
 let fallas = 0;
 const ok = (c, m) => { if (!c) { fallas++; console.log('✗ ' + m); } else console.log('✓ ' + m); };
-const base = (app) => { const db = 'g205b_' + app.toLowerCase(); execSync(__dirname + '/base.sh /home/user/' + app + ' ' + db, { stdio: 'ignore' }); return db; };
+const base = (app) => { const db = 'g205b_' + app.toLowerCase(); execSync(__dirname + '/base.sh /home/user/' + app + ' ' + db, { stdio: 'ignore' }); require('./fichas')(db, '/home/user/' + app, ['contador']); return db; };  // como producción (G195 ya migrado)
 const Q = (db) => (s) => { try { return execSync(PSQL + db, { input: s, stdio: ['pipe', 'pipe', 'pipe'] }).toString().trim().split('\n').filter((l) => l && !/^(SET|BEGIN|ROLLBACK|COMMIT|INSERT.*|DO|set_config)$/.test(l)).pop() || ''; } catch (e) { return 'ERROR ' + String(e.stderr || e.message).split('\n')[0]; } };
 const J = (t) => { try { return JSON.parse(t); } catch (x) { return {}; } };
 const mes = new Date().toISOString().slice(0, 7);
 const tot = (D, t) => (D.caja || []).filter((x) => x.tipo === t).reduce((a, x) => a + +x.total, 0);
 // Da el módulo 'contador' al negocio y le crea un link; devuelve lo que ve el contador.
-const verLink = (q, ng, tk) => J(q(`insert into public.cfx_modulos_negocio (negocio, modulo, hasta, origen) values ('${ng}', 'contador', now() + interval '30 days', 'regalo');
+const verLink = (q, ng, tk) => J(q(`update public.cfx_modulos_registro set prendido = true where clave = 'contador';  -- Josué la prende en el CM
+  insert into public.cfx_modulos_negocio (negocio, modulo, hasta, origen) values ('${ng}', 'contador', now() + interval '30 days', 'regalo');
   insert into public.cfx_contador (negocio, token) values ('${ng}', '${tk}') on conflict do nothing;
   select public.cfx_contador_ver('${tk}', '${mes}');`));
 const DB = {};

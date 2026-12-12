@@ -8,7 +8,7 @@ const { execSync } = require('child_process');
 const PSQL = 'psql -h /var/tmp/pgb -p 54329 -U postgres -tA -v ON_ERROR_STOP=1 -q -d ';
 let fallas = 0;
 const ok = (c, m) => { if (!c) { fallas++; console.log('✗ ' + m); } else console.log('✓ ' + m); };
-const base = (app) => { const db = 'g205d_' + app.toLowerCase(); execSync(__dirname + '/base.sh /home/user/' + app + ' ' + db, { stdio: 'ignore' }); return db; };
+const base = (app) => { const db = 'g205d_' + app.toLowerCase(); execSync(__dirname + '/base.sh /home/user/' + app + ' ' + db, { stdio: 'ignore' }); if (app === 'Taller') require('./fichas')(db, '/home/user/' + app, ['giftcards']); return db; };  // como producción (G195 ya migrado)
 const reinstalar = (db) => execSync(PSQL + db + ' -f /tmp/instalar_' + db + '.sql', { stdio: 'ignore' });
 const Q = (db) => (s) => { try { return execSync(PSQL + db, { input: s, stdio: ['pipe', 'pipe', 'pipe'] }).toString().trim().split('\n').filter((l) => l && !/^(SET|BEGIN|ROLLBACK|COMMIT|INSERT.*|UPDATE.*|DO|set_config)$/.test(l)).pop() || ''; } catch (e) { return 'ERROR ' + String(e.stderr || e.message).split('\n')[0]; } };
 const J = (t) => { try { return JSON.parse(t); } catch (x) { return {}; } };
@@ -59,11 +59,12 @@ const DB = {};
   const malos = [], db = DB.Aplicaciones, q = Q(db);
   const DA = 'e7e7e7e7-0000-4000-8000-000000000001', CL = 'e7e7e7e7-0000-4000-8000-000000000002';
   q(`set session_replication_role = replica;
-     insert into auth.users (id) values ('${DA}'), ('${CL}') on conflict do nothing;
+     insert into auth.users (id, email) values ('${DA}', 'tienda@g205d.cl'), ('${CL}', 'cliente@g205d.cl') on conflict do nothing;
      insert into public.profiles (id, email, empresa) values ('${DA}', 'tienda@g205d.cl', 'Tienda G205d') on conflict do nothing;
-     insert into public.profiles (id, email, role, negocio_id) values ('${CL}', 'cliente@g205d.cl', 'client', '${DA}') on conflict do nothing;
+     insert into public.profiles (id, email, empresa, role, negocio_id) values ('${CL}', 'cliente@g205d.cl', '', 'client', '${DA}') on conflict do nothing;  -- empresa es not null
      insert into public.giftcards (negocio_id, codigo, monto, saldo, vence) values ('${DA}', 'GCDESP01', 20000, 12000, current_date + 60) on conflict do nothing;
      set session_replication_role = origin;
+     insert into public.cfx_config (clave, valor) values ('modulos_venta', '{"activo": true}') on conflict (clave) do update set valor = public.cfx_config.valor || '{"activo": true}';  -- tienda de módulos prendida (si no: solo Pro)
      ${dar(DA, 'giftcards')}`);
   try { reinstalar(db); } catch (e) { malos.push('re-instalar falló'); }
   let r = J(q(`${como(CL)} select public.giftcard_saldo('${DA}', 'GCDESP01')`));

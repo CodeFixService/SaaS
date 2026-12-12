@@ -13,7 +13,7 @@ const Q = (db) => (s) => { try { return execSync(PSQL + db, { input: s, stdio: [
 const J = (t) => { try { return JSON.parse(t); } catch (x) { return {}; } };
 const como = (u) => `select set_config('request.jwt.claims', '{"sub":"${u}","role":"authenticated"}', false);`;
 const db = 'g205e_barberia';
-execSync(__dirname + '/base.sh /home/user/Barberia ' + db, { stdio: 'ignore' });
+execSync(__dirname + '/base.sh /home/user/Barberia ' + db, { stdio: 'ignore' }); require('./fichas')(db, '/home/user/Barberia', ['cupones']);  // como producción (G195 ya migrado)
 const q = Q(db);
 
 // 1) Ficha + ganchos + función

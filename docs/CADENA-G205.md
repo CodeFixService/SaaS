@@ -68,7 +68,11 @@ Script: `SaaS/pruebas/universales.js` (lo crea el paso 6; uso `node universales.
   - Barbería pantallas: equipo Más → 🏷️ Cupones (solo dueño, upsell si no está), `shared/cuenta.js` NUEVOS + cupones, campo "🏷️ Cupón (opcional)" al confirmar la hora en `b/b.js` (invitado) y `cliente/cliente.js` (con cuenta) → `reserva_cupon` con el token tras reservar.
   - SQL de Barbería corrido 2 veces en base local sin ERROR; flujo probado a mano (10000 → 8000 con 20 %, 1 uso, no se repite). `pruebas/g205e.js` (3 verificaciones) sin correr.
   - Versiones: `versiones.py --subir` en las 6 (CM 6.34 · Billetera 1.21.181 · Despega 7.66 · Barbería 4.27 · BiciTaller 3.108 · Estaciona 2.96) + bd en las 6 (Despega 6.18 · CM 4.92 · Barbería 3.48 · Billetera 100 · BiciTaller 2.95 · Estaciona 95; BiciTaller regenerado con `generar.mjs`). `versiones.py` sin diferencias.
-- ⬜ **6/6 · 5 pruebas universales + main** · crear `pruebas/universales.js` (U1–U5) → correr → arreglar lo que falle → `git push origin HEAD:main` en los 6 repos → push a tu rama. Actualizar `SaaS/PROMPT.md` (ESTADO, HECHO G205, PENDIENTE DE JOSUÉ: Cloudflare Listo en las 6 + ⬆️ Actualizar base + CM → Control → 🧩 Módulos: prender y probar contador/resenas/giftcards y los sueltos; ORDEN siguiente = COLA) y `LANZAMIENTO.md` "G205". Respuesta final: el prompt nuevo completo en bloque de código.
+- ✅ **6/6 · 5 pruebas universales + main** · rama `claude/g205-paso6` (las 6) → **main en las 6**:
+  - `pruebas/universales.js` (U1–U5; `node universales.js [U1..U5] [gNNN.js…]`): U1 node --check/diff --check/marcas vs origin/main + versiones.py + BiciTaller instalar.sql = generar.mjs · U2 instalar.sql 2 veces + funciones del núcleo · U3 320 px oscuro con ingreso visible · U4 login (apps6.js) + cada pestaña (cierra tour/aviso de notificaciones) · U5 gNNN.js.
+  - `pruebas/fichas.js`: base de prueba "como producción" (en base NUEVA la migración G195 prende TODAS las fichas; esto re-registra las nuevas → APAGADAS).
+  - Arreglos SOLO en pruebas (las apps estaban bien): g205a caja con id (Billetera no tiene default) · g205b/c/d/e fichas.js + prender la ficha al darla · g205c/d cliente con empresa '' y auth.users con correo · g205d tienda de módulos prendida (si no, giftcards = solo Pro).
+  - Resultado: ✅ universales OK (U1–U5, g205a…e 15/15). Push a main en las 6.
 
 ## Pendiente
 - (paso 3) Barbería y BiciTaller siguen con su pantalla vieja del link y su hoja vieja al cliente (funcionan y escriben al núcleo); pasarlas a `CFX_RESENAS.panel/pedir` cuando se toquen.

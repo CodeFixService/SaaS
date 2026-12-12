@@ -90,6 +90,17 @@ Logo y nombre → WhatsApp → productos con foto → link de pago o ⚡ Mercado
 - Boleta automática (OpenFactura) va como **beta**: prueba 1 boleta real antes de ofrecerla.
 - Mercado Pago automático para tu cobro: falta tu **Access Token de producción**.
 
+## G205 🧩 Módulos al núcleo: 🧮 contador · ⭐ reseñas · 🎁 giftcards · 🏷️ cupones en Barbería (CM 6.34 bd 4.92 · Despega 7.66 bd 6.18 · Barbería 4.27 bd 3.48 · Billetera 1.21.181 bd 100 · BiciTaller 3.108 bd 2.95 · Estaciona 2.96 bd 95; Edge SIN cambio)
+Todo llega APAGADO (nadie lo ve hasta que tú lo prendas). Links y datos viejos siguen funcionando.
+1. Cloudflare → las 6 en **Listo**.
+2. En cada app: Ajustes → **⬆️ Actualizar base** (cambió el SQL en las 6).
+3. CM → Control → elige la app → 🧩 Módulos → prende y prueba (con tu cuenta de prueba):
+   - 🧮 **contador** (Despega, Barbería, BiciTaller, Estaciona; Billetera ya lo tenía): dueño → Caja → 🧮 → crear link → abrirlo en otra pestaña → ve ventas/gastos del mes, sin nombres de clientes.
+   - ⭐ **resenas** (Despega nuevo; Barbería y BiciTaller ya tenían el link): Más → ⭐ Reseñas en Google → pegar link → un cliente califica 5 ★ → le aparece "Déjanos tu reseña en Google".
+   - 🎁 **giftcards** (BiciTaller nuevo; Despega y Barbería pasan al núcleo con sus tarjetas viejas): vender una → canjear parte → ver saldo.
+   - 🏷️ **cupones** (Barbería nuevo): equipo → Más → 🏷️ Cupones → crear VERANO10 20 % → reservar como cliente con el cupón → total rebajado.
+4. Si algo falla: CM → Mensajes → 🐞 Fallas (Claude lo ve por el túnel).
+
 ## G200 ⚡ Optimizar (núcleo optimizar.sql + CM → Control → ⚡ Optimizar)
 1. Cloudflare en **Listo** en las 6 (las bases se actualizan solas en máx. 10 min).
 2. CM → **Control** → pestaña **⚡ Optimizar** → **📏 Peso de cada app**: toca **Conectar** en las que falten.

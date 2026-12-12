@@ -29,7 +29,7 @@ q(`set session_replication_role = replica;
    insert into public.negocios (id, nombre, dueno, contador_token) values ('${NG}', 'Almacén G205', '${DU}', '${VIEJO}') on conflict do nothing;
    insert into public.miembros (negocio, usuario, rol) values ('${NG}', '${DU}', 'dueno') on conflict do nothing;
    insert into public.cfx_modulos_negocio (negocio, modulo, hasta, origen) values ('${NG}', 'contador', now() + interval '30 days', 'regalo');
-   insert into public.caja (negocio, tipo, categoria, monto, medio, fecha) values ('${NG}', 'ingreso', 'Ventas', 15000, 'efectivo', now()), ('${NG}', 'gasto', 'Luz', 4000, 'efectivo', now());
+   insert into public.caja (id, negocio, tipo, categoria, monto, medio, fecha) values (gen_random_uuid(), '${NG}', 'ingreso', 'Ventas', 15000, 'efectivo', now()), (gen_random_uuid(), '${NG}', 'gasto', 'Luz', 4000, 'efectivo', now());  -- Billetera: el id lo pone la app
    set session_replication_role = origin;`);
 // La copia re-ejecutable del instalar.sql (como al ⬆️ Actualizar base con links ya mandados)
 q(`insert into public.cfx_contador (negocio, token) select id, contador_token from public.negocios where contador_token ~ '^[A-Za-z0-9_=-]{20,40}$' on conflict do nothing`);

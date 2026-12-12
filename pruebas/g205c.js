@@ -8,7 +8,7 @@ const { execSync } = require('child_process');
 const PSQL = 'psql -h /var/tmp/pgb -p 54329 -U postgres -tA -v ON_ERROR_STOP=1 -q -d ';
 let fallas = 0;
 const ok = (c, m) => { if (!c) { fallas++; console.log('✗ ' + m); } else console.log('✓ ' + m); };
-const base = (app) => { const db = 'g205c_' + app.toLowerCase(); execSync(__dirname + '/base.sh /home/user/' + app + ' ' + db, { stdio: 'ignore' }); return db; };
+const base = (app) => { const db = 'g205c_' + app.toLowerCase(); execSync(__dirname + '/base.sh /home/user/' + app + ' ' + db, { stdio: 'ignore' }); if (app === 'Aplicaciones') require('./fichas')(db, '/home/user/' + app, ['resenas']); return db; };  // como producción (G195 ya migrado)
 const Q = (db) => (s) => { try { return execSync(PSQL + db, { input: s, stdio: ['pipe', 'pipe', 'pipe'] }).toString().trim().split('\n').filter((l) => l && !/^(SET|BEGIN|ROLLBACK|COMMIT|INSERT.*|UPDATE.*|DO|set_config)$/.test(l)).pop() || ''; } catch (e) { return 'ERROR ' + String(e.stderr || e.message).split('\n')[0]; } };
 const J = (t) => { try { return JSON.parse(t); } catch (x) { return {}; } };
 // Prende la ficha y le da el módulo al negocio (como en el CM).
@@ -67,7 +67,7 @@ const DB = {};
   const tk = (n) => 'g205cPedido' + n + 'abcdefghijkl'.slice(0, 13 - String(n).length);  // 24 caracteres
   q(`set session_replication_role = replica;
      insert into auth.users (id) values ('${DA}'), ('${CL}') on conflict do nothing;
-     insert into public.profiles (id, email, empresa) values ('${DA}', 'tienda@g205c.cl', 'Tienda G205c'), ('${CL}', 'cliente@g205c.cl', null) on conflict do nothing;
+     insert into public.profiles (id, email, empresa) values ('${DA}', 'tienda@g205c.cl', 'Tienda G205c'), ('${CL}', 'cliente@g205c.cl', '') on conflict do nothing;  -- empresa es not null
      insert into public.pedidos (negocio_id, cliente_id, lineas, subtotal, total, entrega, estado, token) values
        ('${DA}', '${CL}', '[]', 1000, 1000, 'retiro', 'entregado', '${tk(1)}'), ('${DA}', '${CL}', '[]', 1000, 1000, 'retiro', 'entregado', '${tk(2)}');
      insert into public.cfx_resenas (negocio, link) values ('${DA}', '${G}') on conflict (negocio) do update set link = excluded.link;
