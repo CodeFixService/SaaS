@@ -34,7 +34,13 @@ Script: `SaaS/pruebas/universales.js` (lo crea el paso 6; uso `node universales.
 
 ## Pasos
 - ✅ **0 · Plan** · rama `claude/g205-cadena` (solo SaaS): este archivo + PROMPT.md (ORDEN y 5 pruebas universales).
-- ⬜ **1/6 · G199 b 🧮 contador: motor al núcleo** · `nucleo/sql/contador.sql` + `nucleo/contador.js` tomando como base el contador de Billetera (`grep -rn contador /home/user/Emprendedor --include=*.js --include=*.sql -l`). Gancho `cfx_contador_app(negocio, mes)` → ventas/gastos/cobros. **Billetera pasa a usar el del núcleo sin perder links** (los links viejos siguen abriendo). Sincronizar. Prueba `g205a.js`.
+- ✅ **1/6 · G199 b 🧮 contador: motor al núcleo** · rama `claude/g205-paso1` (las 6):
+  - `nucleo/sql/contador.sql`: tabla `cfx_contador` (negocio, token) + `cfx_contador_estado()`, `cfx_contador_link(bool)` (solo dueño, módulo `contador`), `cfx_contador_ver(token, mes)` público → gancho `cfx_contador_app(negocio uuid, mes date)` → `{negocio, caja:[{tipo,categoria,total,n}], cobros:[{t,v}], filas:[…]}`.
+  - `nucleo/contador.js` (`CFX_CONTADOR`): página pública sola en `<main id="contador">` con `?t=` (usa `LC.rpc` o crea cliente anónimo con LC/CFX/BARB/BT/EST_CONFIG) + `CFX_CONTADOR.panel(zona, {rpc, base})` para el dueño.
+  - `sincronizar.py`: `contador.sql` en el SQL común; `contador.js` en OPCIONAL de emprendedor (reemplaza `js/contador.js`, mismos ids).
+  - Billetera `instalar.sql`: copia re-ejecutable `negocios.contador_token → cfx_contador` (on conflict do nothing; la columna NO se borra), gancho `cfx_contador_app` con su caja/fiado/abonos/por cobrar, `contador_link`/`contador_ver` quedan como atajos al núcleo (links viejos siguen abriendo).
+  - SQL de las 6 corrido 2 veces en base local sin ERROR. `pruebas/g205a.js` (3 verificaciones) sin correr.
+  - Para el paso 2: cada app necesita su página `contador/index.html` (como la de Billetera: config.js + vendor/supabase.js + `<main id="contador">` + contador.js; `contador/` ya está en SALTAR) + `contador.js` en su OPCIONAL + `CFX_CONTADOR.panel` en su menú.
 - ⬜ **2/6 · G199 b 🧮 contador: ganchos** · `cfx_contador_app` en Despega, Barbería, BiciTaller y Estaciona (cada uno con SUS tablas de ventas/gastos/cobros; grep antes) + ficha `contador` al final de la lista G195 de cada una (APAGADO). Prueba `g205b.js`.
 - ⬜ **3/6 · G199 d ⭐ reseñas al núcleo** · unir Barbería + BiciTaller en `nucleo/sql/resenas.sql` + `nucleo/resenas.js` (datos viejos se siguen viendo) → Despega con gancho + ficha `resenas` (APAGADO). Prueba `g205c.js`.
 - ⬜ **4/6 · G199 e 🎁 giftcards al núcleo** · unir Despega + Barbería en `nucleo/sql/giftcards.sql` + `nucleo/giftcards.js` (venta con CFX_VENTA, G194) → BiciTaller con gancho + ficha `giftcards` (APAGADO). Prueba `g205d.js`.
