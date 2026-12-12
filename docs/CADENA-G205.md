@@ -55,12 +55,20 @@ Script: `SaaS/pruebas/universales.js` (lo crea el paso 6; uso `node universales.
   - BiciTaller `schema.sql` (→ `generar.mjs`): igual (talleres.google_resenas); `taller_google_guardar` copia al núcleo; `reserva_calificar` = columna o núcleo.
   - Despega: ficha `resenas` al final de la lista G195 (APAGADA); menú del dueño ⭐ Reseñas en Google (`index.html` → `CFX_RESENAS.panel`); cliente que califica 4-5 ★ ve la hoja (`apps/catalogo`, `r/`).
   - SQL de las 6 corrido 2 veces en base local sin ERROR; funciones probadas a mano. `pruebas/g205c.js` (3 verificaciones) sin correr. `g205b.js` check 1: 🧮 ya no tiene que ser la ÚLTIMA ficha (solo después de cierre_caja).
-- ⬜ **4/6 · G199 e 🎁 giftcards al núcleo** · unir Despega + Barbería en `nucleo/sql/giftcards.sql` + `nucleo/giftcards.js` (venta con CFX_VENTA, G194) → BiciTaller con gancho + ficha `giftcards` (APAGADO). Prueba `g205d.js`.
+- ✅ **4/6 · G199 e 🎁 giftcards al núcleo** · rama `claude/g205-paso4` (las 6):
+  - `nucleo/sql/giftcards.sql`: tablas `cfx_giftcards` / `cfx_giftcard_usos` (negocio = "local": el gancho de la app lo dice) + `cfx_giftcard_crear/_lista/_buscar/_canjear/_anular` (dueño vende y anula, staff canjea) + internas `cfx_giftcard_valida`, `_cfx_giftcard_usar`, `_cfx_giftcard_devolver`. Ganchos opcionales: `cfx_giftcards_yo_app()` {negocio, dueno, staff}, `cfx_giftcards_modulo_app(n)`, `cfx_giftcards_vendida_app(id, medio)` (venta → caja de la app).
+  - `nucleo/giftcards.js` (`CFX_GIFTCARDS.panel(zona, {rpc, probar, dueno})`): resumen, 🛒 vender con `CFX_VENTA.montar` (montos sugeridos + Otro; cada línea × cant = 1 tarjeta), canjear y lista con anular; equipo (dueno:false) solo canjea. `ayuda.js` lo carga al abrirlo; `sincronizar.py`: `giftcards.sql` en el SQL común y `giftcards.js` en OPCIONAL de Aplicaciones/barberia/taller.
+  - Despega `instalar.sql`: ganchos (negocio_de / equipo_puede('caja') / pro_o_modulo), copia re-ejecutable `giftcards`/`giftcard_usos` → núcleo con el MISMO id (on conflict do nothing; tablas viejas NO se borran), `giftcard_*` = atajos al núcleo, `guardar_pedido` (las 2 copias) usa `cfx_giftcard_valida` + `_cfx_giftcard_usar`, trigger de devolución usa `_cfx_giftcard_devolver`. `extras.js` → `CFX_GIFTCARDS.panel` (lo viejo queda de respaldo).
+  - Barbería `instalar.sql`: negocio = barberia_id (yo_activo/es_staff/bar_tiene), la venta entra a `caja` como antes, copia `bar_giftcards`/`bar_giftcard_usos` → núcleo, `giftcard_*` = atajos (lista sigue devolviendo arreglo). `equipo.js` secGiftcards → `CFX_GIFTCARDS.panel`.
+  - BiciTaller `schema.sql` (→ `generar.mjs`): ganchos (negocio = taller_oficina, dueño = es_dueno, venta → caja de mostrador) + ficha `giftcards` al final (APAGADA). `taller.js` Caja: tarjeta 🎁 (dueño o con módulo).
+  - SQL de las 6 corrido 2 veces en base local sin ERROR; copia/uso/devolución/gancho probados a mano en Despega. `pruebas/g205d.js` (3 verificaciones) sin correr.
 - ⬜ **5/6 · G199 f 🟢 sueltos + versiones** · en este orden, hasta donde alcance (lo que no, a "Pendiente"): cupones → Barbería/BiciTaller · domicilio → Barbería · presupuesto + garantías → Despega · cuentas_pagar → Despega · antifalta + portafolio → BiciTaller. Reusar el módulo que ya existe en la otra app (núcleo si sirve a 2+). Fichas al final (APAGADO). Prueba `g205e.js`. **Luego versiones** (`versiones.py --subir` de las apps tocadas + `bd` en las 6 si cambió SQL del núcleo).
 - ⬜ **6/6 · 5 pruebas universales + main** · crear `pruebas/universales.js` (U1–U5) → correr → arreglar lo que falle → `git push origin HEAD:main` en los 6 repos → push a tu rama. Actualizar `SaaS/PROMPT.md` (ESTADO, HECHO G205, PENDIENTE DE JOSUÉ: Cloudflare Listo en las 6 + ⬆️ Actualizar base + CM → Control → 🧩 Módulos: prender y probar contador/resenas/giftcards y los sueltos; ORDEN siguiente = COLA) y `LANZAMIENTO.md` "G205". Respuesta final: el prompt nuevo completo en bloque de código.
 
 ## Pendiente
 - (paso 3) Barbería y BiciTaller siguen con su pantalla vieja del link y su hoja vieja al cliente (funcionan y escriben al núcleo); pasarlas a `CFX_RESENAS.panel/pedir` cuando se toquen.
+
+- (paso 4) `sw.js` no precarga `giftcards.js` (igual que contador/resenas: se carga al abrir). Cuentas borradas: `cfx_giftcards` no tiene FK al negocio (revisar limpieza si hace falta).
 
 ## Bloqueado
 (nada aún)
